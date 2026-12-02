@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" fill="none">
+  <defs>
+    <radialGradient id="g3" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#090a0f" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid3" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="600" fill="#090a0f"/>
+  <rect width="1200" height="600" fill="url(#grid3)"/>
+  <rect width="1200" height="600" fill="url(#g3)"/>
+  <!-- Minimal Bento Wireframe -->
+  <rect x="330" y="160" width="540" height="270" rx="18" fill="#0f1117" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="2"/>
+  <rect x="362" y="194" width="190" height="110" rx="10" fill="#161922" stroke="#ffffff" stroke-opacity="0.1"/>
+  <rect x="572" y="194" width="266" height="110" rx="10" fill="#161922" stroke="#a78bfa" stroke-opacity="0.28"/>
+  <rect x="362" y="324" width="476" height="72" rx="10" fill="#161922" stroke="#ffffff" stroke-opacity="0.08"/>
+  <circle cx="394" cy="230" r="14" fill="#a78bfa" fill-opacity="0.3" stroke="#a78bfa" stroke-width="1.5"/>
+  <rect x="596" y="220" width="160" height="10" rx="5" fill="#e2e8f0" fill-opacity="0.65"/>
+  <rect x="596" y="244" width="210" height="8" rx="4" fill="#94a3b8" fill-opacity="0.35"/>
+  <rect x="596" y="264" width="140" height="8" rx="4" fill="#94a3b8" fill-opacity="0.25"/>
+  <!-- Corner Metadata -->
+  <text x="64" y="84" fill="#a78bfa" fill-opacity="0.75" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" letter-spacing="3">AYUSHARYAN.IN // PORTFOLIO</text>
+  <text x="64" y="536" fill="#94a3b8" fill-opacity="0.55" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15">REACT 19 · VITE 8 · MOTION · LENIS</text>
+</svg>

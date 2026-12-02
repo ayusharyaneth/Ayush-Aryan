@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" fill="none">
+  <defs>
+    <radialGradient id="g2" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#090a0f" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#ffffff" fill-opacity="0.08"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="600" fill="#090a0f"/>
+  <rect width="1200" height="600" fill="url(#dots)"/>
+  <rect width="1200" height="600" fill="url(#g2)"/>
+  <!-- Heartbeat Pulse Line -->
+  <path d="M120 300 H420 L465 235 L515 375 L575 185 L635 395 L685 265 L725 300 H1080" stroke="#34d399" stroke-opacity="0.25" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M120 300 H420 L465 235 L515 375 L575 185 L635 395 L685 265 L725 300 H1080" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="635" cy="395" r="5" fill="#34d399"/>
+  <circle cx="575" cy="185" r="5" fill="#34d399"/>
+  <!-- Corner Metadata -->
+  <text x="64" y="84" fill="#34d399" fill-opacity="0.75" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" letter-spacing="3">KEEPALIVE // VPS HEARTBEAT</text>
+  <text x="64" y="536" fill="#94a3b8" fill-opacity="0.55" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15">PURE BASH · ROOT-FREE · TMUX &amp; SYSTEMD</text>
+</svg>

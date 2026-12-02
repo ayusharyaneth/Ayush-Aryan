@@ -1,0 +1,450 @@
+import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
+import { AnimatePresence } from 'motion/react';
+import Navbar from './components/Navbar';
+import MobileBottomNav from './components/MobileBottomNav';
+import HeroSection from './components/HeroSection';
+import ProjectsSection from './components/ProjectsSection';
+// import ExperienceSection from './components/ExperienceSection';
+// import TheCollection from './components/TheCollection';
+import ContactSection from './components/ContactSection';
+import Footer from './components/Footer';
+import Toast from './components/Toast';
+import DotGridSpotlight from './components/DotGridSpotlight';
+import ScrollEdgeVignettes from './components/ScrollEdgeVignettes';
+import GithubHeatmap from './components/GithubHeatmap';
+import { ScrollReveal } from './components/ScrollReveal';
+import SupportPage from './components/SupportPage';
+import AboutPage from './components/AboutPage';
+import SkillsPage from './components/SkillsPage';
+import LegalPage from './components/LegalPage';
+import SettingsBar from './components/SettingsBar';
+import { legalDocuments } from './data/legalData';
+
+// Secondary Modals & Drawers: Split into asynchronous chunks to keep initial bundle ultra-light
+const CommandPalette = lazy(() => import('./components/CommandPalette'));
+const CaseStudyModal = lazy(() => import('./components/CaseStudyModal'));
+
+import { portfolioData } from './data/portfolioData';
+import { sound } from './utils/soundEffects';
+import { haptic } from './utils/haptic';
+import { initSmoothScroll, initAnchorScrollListener, smoothScrollTo, resizeSmoothScroll } from './utils/smoothScroll';
+
+const ALLOWED_THEMES = ['dark', 'light'];
+const ALLOWED_FONTS = ['sans', 'serif', 'mono'];
+const ALLOWED_PALETTES = ['azure', 'violet', 'amber', 'rose', 'monochrome'];
+
+export default function App() {
+  // Theme & Appearance State (validated against allowlists)
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem('portfolio-theme');
+    return ALLOWED_THEMES.includes(saved) ? saved : 'dark';
+  });
+  const [font, setFont] = useState(() => {
+    const saved = localStorage.getItem('portfolio-font');
+    return ALLOWED_FONTS.includes(saved) ? saved : 'sans';
+  });
+  const [palette, setPalette] = useState(() => {
+    let saved = localStorage.getItem('portfolio-palette');
+    if (saved === 'emerald') saved = 'azure';
+    return ALLOWED_PALETTES.includes(saved) ? saved : 'azure';
+  });
+  const [soundMuted, setSoundMuted] = useState(() => sound.isMuted());
+
+  // Modal & Drawer State
+  const [isCommandOpen, setIsCommandOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [selectedCaseStudy, setSelectedCaseStudy] = useState(null);
+  const [toast, setToast] = useState(null);
+  const [isCopiedActive, setIsCopiedActive] = useState(false);
+  const copiedTimerRef = useRef(null);
+  const toastTimerRef = useRef(null);
+
+  // View Routing: 'home' | 'about' | 'skills' | 'support' | 'privacy' | 'terms' | 'cookies'
+  const [currentView, setCurrentView] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const path = window.location.pathname.toLowerCase();
+      const hash = window.location.hash.toLowerCase();
+      for (const route of ['support', 'about', 'skills', 'privacy', 'terms', 'cookies']) {
+        if (path === `/${route}` || hash === `#${route}` || hash === `#/${route}`) {
+          return route;
+        }
+      }
+    }
+    return 'home';
+  });
+
+  // Synchronize smooth scroll engine dimensions whenever view switches
+  useEffect(() => {
+    resizeSmoothScroll();
+    const timer = setTimeout(() => {
+      resizeSmoothScroll();
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [currentView]);
+
+  // Handle browser Back/Forward buttons and hash changes
+  useEffect(() => {
+    const handleLocationChange = () => {
+      const path = window.location.pathname.toLowerCase();
+      const hash = window.location.hash.toLowerCase();
+      const matchedRoute = ['support', 'about', 'skills', 'privacy', 'terms', 'cookies'].find(
+        (route) => path === `/${route}` || hash === `#${route}` || hash === `#/${route}`
+      );
+      if (matchedRoute) {
+        setCurrentView(matchedRoute);
+      } else {
+        setCurrentView('home');
+        if (hash && hash !== '#' && hash !== '#top') {
+          const sectionId = hash.replace(/^#/, '');
+          requestAnimationFrame(() => {
+            resizeSmoothScroll();
+            smoothScrollTo(sectionId);
+          });
+        }
+      }
+    };
+
+    window.addEventListener('popstate', handleLocationChange);
+    window.addEventListener('hashchange', handleLocationChange);
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+      window.removeEventListener('hashchange', handleLocationChange);
+    };
+  }, []);
+
+  const navigateTo = useCallback((view, targetSection = '') => {
+    if (['support', 'about', 'skills', 'privacy', 'terms', 'cookies'].includes(view)) {
+      setCurrentView(view);
+      window.history.pushState(null, '', `/${view}`);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (window.lenis) {
+        window.lenis.scrollTo(0, { immediate: true });
+      }
+      return;
+    }
+
+    // Navigating to 'home'
+    const cleanSection = targetSection && targetSection !== 'top' ? targetSection.replace(/^#/, '') : '';
+    const newUrl = cleanSection ? `/#${cleanSection}` : '/';
+    window.history.pushState(null, '', newUrl);
+
+    setCurrentView('home');
+
+    if (cleanSection) {
+      // Synchronize dimensions and smoothly glide to destination element
+      requestAnimationFrame(() => {
+        resizeSmoothScroll();
+        smoothScrollTo(cleanSection, {
+          onComplete: () => {
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, '', `/#${cleanSection}`);
+            }
+          }
+        });
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (window.lenis) {
+        window.lenis.scrollTo(0, { immediate: true });
+      }
+    }
+  }, []);
+
+  // Clean up copied & toast timers on unmount
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  // Sync Theme, Font, and Palette to Document Element
+  useEffect(() => {
+    const html = document.documentElement;
+    html.className = `theme-${theme} font-${font} palette-${palette}`;
+    html.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+
+    localStorage.setItem('portfolio-theme', theme);
+    localStorage.setItem('portfolio-font', font);
+    localStorage.setItem('portfolio-palette', palette);
+  }, [theme, font, palette]);
+
+  // Instant Theme Switcher (pure state updater; useEffect syncs DOM & localStorage)
+  const handleThemeChange = useCallback((nextTheme) => {
+    setTheme((currentTheme) => {
+      const targetTheme = typeof nextTheme === 'function' ? nextTheme(currentTheme) : nextTheme;
+      return ALLOWED_THEMES.includes(targetTheme) ? targetTheme : currentTheme;
+    });
+  }, []);
+
+  const showToast = useCallback((message, type = 'info') => {
+    setToast({ message, type });
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, 2800);
+  }, []);
+
+  const handleCopyEmail = useCallback((targetEmail) => {
+    const emailToCopy =
+      typeof targetEmail === 'string' && targetEmail
+        ? targetEmail
+        : portfolioData.personal.chanhCard?.email || portfolioData.personal.email;
+    try {
+      if (navigator?.clipboard?.writeText) {
+        navigator.clipboard.writeText(emailToCopy);
+      }
+    } catch {
+      // handled
+    }
+    haptic(45);
+    sound.playSuccess();
+    showToast('Copied', 'copy');
+
+    // Notify mobile dock of active copy action
+    setIsCopiedActive(true);
+    if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+    copiedTimerRef.current = setTimeout(() => {
+      setIsCopiedActive(false);
+    }, 2200);
+  }, [showToast]);
+
+  // Global Keyboard Shortcuts Listener
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // Ignore if user is currently typing in an input or textarea
+      const tag = e.target.tagName.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) {
+        return;
+      }
+
+      // ⌘K or Ctrl+K -> Command Palette
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        sound.playClick();
+        setIsCommandOpen((prev) => !prev);
+      }
+
+      // 'c' or 'C' -> Copy Email
+      if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        handleCopyEmail();
+      }
+
+      // 'd' or 'D' -> Toggle Dark / Light Theme (with circle blur top left transition)
+      if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        sound.playToggle();
+        handleThemeChange((prev) => (prev === 'dark' ? 'light' : 'dark'));
+        showToast(`Theme switched to ${theme === 'dark' ? 'light' : 'dark'} mode`);
+      }
+
+      // 'm' or 'M' -> Toggle Sound Mute
+      if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        const isMuted = sound.toggleMute();
+        setSoundMuted(isMuted);
+        showToast(isMuted ? 'Interface audio muted' : 'Interface audio enabled');
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleCopyEmail, theme, showToast, handleThemeChange]);
+
+  // Initialize Lenis Smooth Scrolling (ossium.in inertial scroll engine)
+  useEffect(() => {
+    const cleanup = initSmoothScroll();
+    return () => cleanup?.();
+  }, []);
+
+  // Pause Lenis smooth scroll while blocking modal dialogs are open
+  useEffect(() => {
+    const isModalOpen = Boolean(selectedCaseStudy) || isCommandOpen;
+    if (isModalOpen) {
+      window.lenis?.stop();
+    } else {
+      window.lenis?.start();
+    }
+  }, [selectedCaseStudy, isCommandOpen]);
+
+  // Global Anchor Smooth Scroll Interceptor
+  useEffect(() => {
+    const unbind = initAnchorScrollListener();
+    return () => unbind();
+  }, []);
+
+  // Idle prefetch overlay modals for instant response on user interaction
+  useEffect(() => {
+    const prefetchModals = () => {
+      import('./components/CommandPalette');
+      import('./components/CaseStudyModal');
+      import('./components/SettingsBar');
+    };
+    if (typeof window !== 'undefined') {
+      if ('requestIdleCallback' in window) {
+        const id = window.requestIdleCallback(prefetchModals, { timeout: 3000 });
+        return () => window.cancelIdleCallback(id);
+      } else {
+        const timer = setTimeout(prefetchModals, 2000);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, []);
+
+  return (
+    <div className="bg-schematic-grid" style={{ minHeight: '100vh', position: 'relative' }}>
+      {/* Interactive Dot Grid Spotlight Canvas (Chanh Dai) */}
+      <DotGridSpotlight theme={theme} />
+
+      {/* Subtle Adaptive Scroll Edge Vignettes (Top & Bottom Blur) */}
+      <ScrollEdgeVignettes />
+
+      {/* Sticky Navigation Bar (Desktop) */}
+      <Navbar
+        theme={theme}
+        setTheme={handleThemeChange}
+        onOpenCommand={() => setIsCommandOpen(true)}
+        onToggleSettings={() => setIsSettingsOpen((prev) => !prev)}
+        isSettingsOpen={isSettingsOpen}
+        currentView={currentView}
+        onNavigate={navigateTo}
+      />
+
+      {/* Mobile Bottom Navigation Pill & Expandable Menu (srbh.site reference) */}
+      <MobileBottomNav
+        isCopiedActive={isCopiedActive}
+        currentView={currentView}
+        onNavigate={navigateTo}
+      />
+
+      {/* Header layout spacer so page flow begins naturally beneath fixed navbar on desktop */}
+      <div className="navbar-spacer" style={{ height: 'var(--header-height)' }} aria-hidden="true" />
+
+      {/* Floating Interface Customizer Panel */}
+      <AnimatePresence>
+        {isSettingsOpen && (
+          <SettingsBar
+            key="settings-bar"
+            theme={theme}
+            setTheme={handleThemeChange}
+            font={font}
+            setFont={setFont}
+            palette={palette}
+            setPalette={setPalette}
+            soundMuted={soundMuted}
+            setSoundMuted={setSoundMuted}
+            isOpen={isSettingsOpen}
+            setIsOpen={setIsSettingsOpen}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Main Content Assembly */}
+      <main style={{ position: 'relative', zIndex: 1 }}>
+        {currentView === 'support' ? (
+          <SupportPage
+            supportData={portfolioData.support}
+            showToast={showToast}
+            onNavigate={navigateTo}
+          />
+        ) : currentView === 'about' ? (
+          <AboutPage
+            aboutData={portfolioData.about}
+            personal={portfolioData.personal}
+            onCopyEmail={handleCopyEmail}
+            onNavigate={navigateTo}
+          />
+        ) : currentView === 'skills' ? (
+          <SkillsPage
+            skillsData={portfolioData.skills}
+            onNavigate={navigateTo}
+          />
+        ) : legalDocuments[currentView] ? (
+          <LegalPage
+            doc={legalDocuments[currentView]}
+            onNavigate={navigateTo}
+            onCopyEmail={handleCopyEmail}
+            showToast={showToast}
+          />
+        ) : (
+          <>
+            {/* Hero Section */}
+            <HeroSection
+              personal={portfolioData.personal}
+              onCopyEmail={handleCopyEmail}
+              onNavigateSupport={() => navigateTo('support')}
+            />
+
+            {/* Open Source Activity (GitHub Heatmap) */}
+            <section id="activity" style={{ paddingTop: '4px', paddingBottom: '24px' }}>
+              <div className="container">
+                <ScrollReveal variant="fade-up" distance={18} duration={0.65}>
+                  <GithubHeatmap />
+                </ScrollReveal>
+              </div>
+            </section>
+
+            {/* Featured Projects Section */}
+            <ProjectsSection
+              projects={portfolioData.projects}
+              onSelectProject={(project) => setSelectedCaseStudy(project)}
+            />
+
+            {/* Experience Timeline (hidden)
+            <ExperienceSection experience={portfolioData.experience} />
+            */}
+
+            {/* The Collection: Security Research, Milestones & Writing (hidden)
+            <TheCollection collection={portfolioData.theCollection} />
+            */}
+
+            {/* Contact CTA (Editorial Headline & Graphic Stickers) */}
+            <ContactSection
+              personal={portfolioData.personal}
+              onCopyEmail={handleCopyEmail}
+              showToast={showToast}
+            />
+          </>
+        )}
+      </main>
+
+      {/* Footer & Signature (Only shown on Home view) */}
+      {currentView === 'home' && (
+        <Footer
+          personal={portfolioData.personal}
+          currentView={currentView}
+          onNavigate={navigateTo}
+        />
+      )}
+
+      {/* Secondary Modals & Overlays Wrapped in Suspense */}
+      <Suspense fallback={null}>
+        {isCommandOpen && (
+          <CommandPalette
+            isOpen={isCommandOpen}
+            setIsOpen={setIsCommandOpen}
+            onCopyEmail={handleCopyEmail}
+            theme={theme}
+            setTheme={handleThemeChange}
+            soundMuted={soundMuted}
+            setSoundMuted={setSoundMuted}
+            projects={portfolioData.projects}
+            onOpenCaseStudy={(project) => setSelectedCaseStudy(project)}
+            onNavigate={navigateTo}
+          />
+        )}
+
+        {selectedCaseStudy && (
+          <CaseStudyModal
+            project={selectedCaseStudy}
+            onClose={() => setSelectedCaseStudy(null)}
+          />
+        )}
+      </Suspense>
+
+      {/* Instant Toast Notification */}
+      <Toast toast={toast} onClose={() => setToast(null)} />
+    </div>
+  );
+}

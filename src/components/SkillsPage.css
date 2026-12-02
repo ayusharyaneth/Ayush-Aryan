@@ -1,0 +1,290 @@
+/* ==========================================================================
+   SKILLS PAGE — BLUEPRINT MATRIX + REPOSITORY EVIDENCE
+   Distinct composition sharing AboutPage/HeroSection blueprint tokens
+   ========================================================================== */
+
+.skills-page {
+  width: 100%;
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  padding: 24px 20px 36px;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+}
+
+.skills-hero-frame {
+  padding: 28px 32px;
+  margin-bottom: 24px;
+}
+
+.skills-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.skills-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-family-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  padding: 4px 0;
+  transition: color var(--duration-fast) var(--ease-smooth);
+}
+
+.skills-back-btn:hover {
+  color: var(--accent);
+}
+
+.skills-title-badge {
+  font-family: var(--font-family-mono), monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.skills-title-slash {
+  color: var(--accent);
+}
+
+.skills-headline {
+  font-family: var(--font-heading);
+  font-size: clamp(1.65rem, 3.6vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+  color: var(--text-primary);
+  margin: 0 0 12px 0;
+  max-width: 660px;
+}
+
+.skills-intro {
+  font-family: var(--font-body);
+  font-size: 0.96rem;
+  line-height: 1.68;
+  color: var(--text-secondary);
+  margin: 0 0 20px 0;
+  max-width: 640px;
+}
+
+/* Filter Bar */
+.skills-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.skills-filter-pill {
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  font-family: var(--font-body);
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-muted);
+  border: 1px solid var(--border-line);
+  transition: all var(--duration-fast) var(--ease-smooth);
+  white-space: nowrap;
+}
+
+.skills-filter-pill:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+  border-color: var(--border-glow);
+}
+
+.skills-filter-pill.active {
+  background: var(--accent);
+  color: #000000;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+/* 2-Column Technical Matrix (Distinct from About's Narrative Split) */
+.skills-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 36px;
+  padding: 8px 0 28px;
+  border-bottom: 1px dashed var(--border-dashed);
+}
+
+.skills-group {
+  display: flex;
+  flex-direction: column;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-primary);
+}
+
+.skills-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.skills-group-label {
+  font-family: var(--font-family-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.skills-status-tag {
+  font-family: var(--font-family-mono);
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-line);
+  color: var(--text-muted);
+  background: var(--bg-muted);
+  white-space: nowrap;
+}
+
+.skills-status-tag.practical {
+  border-color: var(--accent-border);
+  background: var(--accent-tint);
+  color: var(--text-primary);
+}
+
+.skills-group-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.skills-item-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 8px;
+  margin: 0 -8px;
+  border-radius: var(--radius-sm);
+  border-bottom: 1px solid var(--border-secondary);
+  transition: background-color var(--duration-fast) var(--ease-smooth);
+}
+
+.skills-item-row:last-child {
+  border-bottom: none;
+}
+
+.skills-item-row:hover {
+  background: var(--bg-muted);
+}
+
+.skills-item-name {
+  font-family: var(--font-body);
+  font-size: 0.93rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.skills-item-note {
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Evidence Strip Footer */
+.skills-evidence-section {
+  padding: 28px 0 8px;
+}
+
+.skills-evidence-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.skills-evidence-heading {
+  font-family: var(--font-family-serif);
+  font-style: italic;
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.skills-about-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-family-mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+  padding: 4px 0;
+  transition: opacity var(--duration-fast) var(--ease-smooth);
+}
+
+.skills-about-link:hover {
+  opacity: 0.8;
+}
+
+.skills-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.skills-evidence-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-dashed);
+  background: var(--bg-card);
+  transition: all var(--duration-fast) var(--ease-smooth);
+}
+
+.skills-evidence-link:hover {
+  border-color: var(--accent);
+  background: var(--bg-card-hover);
+}
+
+.skills-evidence-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.skills-evidence-detail {
+  font-family: var(--font-family-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 760px) {
+  .skills-hero-frame {
+    padding: 22px 20px;
+  }
+
+  .skills-matrix {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .skills-evidence-grid {
+    grid-template-columns: 1fr;
+  }
+}

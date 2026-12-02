@@ -1,0 +1,510 @@
+/* ==========================================================================
+   ABOUT PAGE — EDITORIAL NARRATIVE + BLUEPRINT FRAME
+   Inherits site blueprint crosshair borders, typography, and spacing tokens
+   ========================================================================== */
+
+.about-page {
+  width: 100%;
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  padding: 24px 20px 36px;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+}
+
+/* Blueprint Intro Frame */
+.about-hero-frame {
+  padding: 28px 32px;
+  margin-bottom: 12px;
+}
+
+.about-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.about-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-family-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  padding: 4px 0;
+  transition: color var(--duration-fast) var(--ease-smooth);
+}
+
+.about-back-btn:hover {
+  color: var(--accent);
+}
+
+.about-title-badge {
+  font-family: var(--font-family-mono), monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.about-title-slash {
+  color: var(--accent);
+}
+
+.about-headline {
+  font-family: var(--font-heading);
+  font-size: clamp(1.65rem, 3.6vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+  color: var(--text-primary);
+  margin: 0 0 14px 0;
+  max-width: 680px;
+}
+
+.about-intro {
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin: 0 0 22px 0;
+  max-width: 650px;
+}
+
+.about-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border-dashed);
+}
+
+.about-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.about-meta-label {
+  font-family: var(--font-family-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.about-meta-value {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   BELOW-HEADER EDITORIAL COMPOSITION
+   ========================================================================== */
+
+/* Band 1: Asymmetric Story + Serif Lead */
+.about-story-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  gap: 20px 44px;
+  padding: 36px 0;
+  border-bottom: 1px dashed var(--border-dashed);
+}
+
+.about-story-lead {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-eyebrow {
+  font-family: var(--font-family-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.about-pull-quote {
+  font-family: var(--font-family-serif);
+  font-style: italic;
+  font-size: clamp(1.35rem, 2.4vw, 1.65rem);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.about-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.about-prose p {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.96rem;
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+/* Band 2: Interactive Areas of Interest Split */
+.about-explore-band {
+  padding: 36px 0;
+  border-bottom: 1px dashed var(--border-dashed);
+}
+
+.about-band-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+}
+
+.about-band-title {
+  font-family: var(--font-family-serif);
+  font-style: italic;
+  font-size: 1.32rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.about-explore-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr);
+  gap: 24px 40px;
+  align-items: start;
+}
+
+.about-explore-tabs {
+  display: flex;
+  flex-direction: column;
+}
+
+.about-explore-tab {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 10px;
+  margin: 0 -10px;
+  border-radius: var(--radius-md);
+  border-bottom: 1px solid var(--border-secondary);
+  color: var(--text-secondary);
+  transition: background-color var(--duration-fast) var(--ease-smooth),
+              color var(--duration-fast) var(--ease-smooth);
+}
+
+.about-explore-tab:last-child {
+  border-bottom: none;
+}
+
+.about-explore-tab:hover {
+  background: var(--bg-muted);
+  color: var(--text-primary);
+}
+
+.about-explore-tab.active {
+  background: var(--bg-muted);
+  color: var(--text-primary);
+}
+
+.about-explore-num {
+  font-family: var(--font-family-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: color var(--duration-fast) var(--ease-smooth);
+}
+
+.about-explore-tab.active .about-explore-num {
+  color: var(--accent);
+}
+
+.about-explore-label {
+  font-family: var(--font-body);
+  font-size: 0.93rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.about-explore-tab.active .about-explore-label {
+  font-weight: 600;
+}
+
+.about-explore-detail-pane {
+  padding: 20px 24px;
+  border-left: 2px solid var(--accent);
+  background: transparent;
+  min-height: 148px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.about-explore-detail-kicker {
+  font-family: var(--font-family-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.about-explore-detail-title {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.about-explore-detail-text {
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Mobile inline fallback for explore list */
+.about-explore-mobile-list {
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.about-explore-mobile-item {
+  padding-left: 12px;
+  border-left: 1px dashed var(--border-dashed);
+}
+
+.about-explore-mobile-title {
+  font-family: var(--font-body);
+  font-size: 0.93rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 4px 0;
+}
+
+.about-explore-mobile-text {
+  font-family: var(--font-body);
+  font-size: 0.89rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Band 3: 3-Column Principles Ledger + Current Focus Strip */
+.about-approach-band {
+  padding: 36px 0;
+  border-bottom: 1px dashed var(--border-dashed);
+}
+
+.about-ledger {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.about-ledger-col {
+  padding-left: 16px;
+  border-left: 1px dashed var(--border-dashed);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.about-ledger-col:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.about-ledger-num {
+  font-family: var(--font-family-mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+}
+
+.about-ledger-title {
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.about-ledger-text {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.about-focus-strip {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-secondary);
+}
+
+.about-focus-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 580px;
+}
+
+.about-focus-text {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.about-next-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-family-mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+  white-space: nowrap;
+  padding: 6px 0;
+  transition: opacity var(--duration-fast) var(--ease-smooth);
+}
+
+.about-next-link:hover {
+  opacity: 0.8;
+}
+
+/* Band 4: Minimal Closing Connect Bar */
+.about-connect-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  padding: 32px 0 8px;
+}
+
+.about-connect-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.about-connect-heading {
+  font-family: var(--font-family-serif);
+  font-style: italic;
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.about-connect-sub {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.about-connect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.about-connect-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 500;
+  transition: all var(--duration-fast) var(--ease-smooth);
+}
+
+.about-connect-link:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background: var(--bg-card-hover);
+}
+
+.about-connect-link.primary {
+  border-color: var(--accent-border);
+  background: var(--accent-tint);
+  color: var(--text-primary);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 760px) {
+  .about-hero-frame {
+    padding: 22px 20px;
+  }
+
+  .about-story-band {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 28px 0;
+  }
+
+  .about-explore-split {
+    display: none;
+  }
+
+  .about-explore-mobile-list {
+    display: flex;
+  }
+
+  .about-ledger {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .about-ledger-col {
+    padding-left: 12px;
+    border-left: 1px dashed var(--border-dashed);
+  }
+
+  .about-ledger-col:first-child {
+    padding-left: 12px;
+    border-left: 1px dashed var(--border-dashed);
+  }
+
+  .about-focus-strip {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .about-connect-band {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

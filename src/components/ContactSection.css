@@ -1,0 +1,240 @@
+/* ==========================================================================
+   EDITORIAL CONTACT SECTION
+   Balanced 2-column blueprint layout matching Hero, About, and Skills
+   ========================================================================== */
+
+.editorial-contact-section {
+  position: relative;
+  padding-top: 8px;
+  padding-bottom: 12px;
+  overflow: visible;
+  background: transparent;
+  color: var(--text-primary);
+  width: 100%;
+}
+
+.contact-editorial-card {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: none !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  padding: 28px 32px;
+  transition: box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+  box-shadow: var(--shadow-card);
+}
+
+.contact-editorial-card:hover,
+.contact-editorial-card.is-hovered {
+  box-shadow: 0 0 32px -4px var(--hero-card-glow, rgba(255, 255, 255, 0.07)), 0 16px 40px -12px rgba(0, 0, 0, 0.45);
+}
+
+.theme-light .contact-editorial-card:hover,
+[data-theme="light"] .contact-editorial-card:hover,
+.theme-light .contact-editorial-card.is-hovered,
+[data-theme="light"] .contact-editorial-card.is-hovered {
+  box-shadow: 0 0 32px -4px var(--hero-card-glow, rgba(0, 0, 0, 0.04)), 0 14px 32px -10px rgba(0, 0, 0, 0.08);
+}
+
+/* Architectural Overshooting Dashed Lines */
+.contact-editorial-card .blueprint-border-line {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.contact-editorial-card .blueprint-line-top {
+  top: 0;
+  left: -12px;
+  right: -12px;
+  height: 0;
+  border-top: 1.5px dashed var(--hero-bp-border, #444444);
+}
+
+.contact-editorial-card .blueprint-line-bottom {
+  bottom: 0;
+  left: -12px;
+  right: -12px;
+  height: 0;
+  border-bottom: 1.5px dashed var(--hero-bp-border, #444444);
+}
+
+.contact-editorial-card .blueprint-line-left {
+  left: 0;
+  top: -12px;
+  bottom: -12px;
+  width: 0;
+  border-left: 1.5px dashed var(--hero-bp-border, #444444);
+}
+
+.contact-editorial-card .blueprint-line-right {
+  right: 0;
+  top: -12px;
+  bottom: -12px;
+  width: 0;
+  border-right: 1.5px dashed var(--hero-bp-border, #444444);
+}
+
+.contact-editorial-card:hover .blueprint-border-line,
+.contact-editorial-card.is-hovered .blueprint-border-line {
+  border-color: var(--hero-bp-border-hover, #888888);
+}
+
+.contact-editorial-card .blueprint-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.35s ease;
+}
+
+/* 2-Column Editorial Grid */
+.contact-editorial-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 24px 36px;
+  align-items: center;
+}
+
+.contact-editorial-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contact-eyebrow {
+  font-family: var(--font-family-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.contact-heading {
+  font-family: var(--font-heading);
+  font-size: clamp(1.6rem, 3.2vw, 2.05rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.contact-heading-serif {
+  font-family: var(--font-family-serif), "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.contact-statement-text {
+  font-family: var(--font-body);
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 2px 0 0 0;
+  max-width: 360px;
+}
+
+/* Right Column: Primary Email & Secondary Socials */
+.contact-editorial-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.contact-method-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.contact-method-label {
+  font-family: var(--font-family-mono), monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.contact-email-bar {
+  max-width: 100%;
+}
+
+.contact-social-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.contact-social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease-smooth),
+              color var(--duration-fast) var(--ease-smooth),
+              background-color var(--duration-fast) var(--ease-smooth);
+}
+
+.contact-social-pill:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background: var(--bg-card-hover);
+}
+
+.contact-social-arrow {
+  color: var(--text-muted);
+  transition: color var(--duration-fast) var(--ease-smooth);
+}
+
+.contact-social-pill:hover .contact-social-arrow {
+  color: var(--accent);
+}
+
+/* Responsive Tablet & Mobile */
+@media (max-width: 760px) {
+  .contact-editorial-card {
+    padding: 22px 20px;
+  }
+
+  .contact-editorial-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .contact-statement-text {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .contact-editorial-card .blueprint-line-top,
+  .contact-editorial-card .blueprint-line-bottom {
+    left: -8px;
+    right: -8px;
+  }
+
+  .contact-editorial-card .blueprint-line-left,
+  .contact-editorial-card .blueprint-line-right {
+    top: -8px;
+    bottom: -8px;
+  }
+}

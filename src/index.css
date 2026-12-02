@@ -1,0 +1,750 @@
+/* ==========================================================================
+   ULTRA-CRAFT DESIGN SYSTEM & THEME TOKENS
+   Synthesizing Chanh Dai, Artem Astakhov, Rahul M, Mukund Kapoor, etc.
+   ========================================================================== */
+
+:root {
+  /* Base Spacing & Geometry */
+  --header-height: 56px;
+  --max-content-width: 860px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Fluid Typography */
+  --font-family-sans: "Inter", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family-serif: "Instrument Serif", Georgia, Cambria, "Times New Roman", serif;
+  --font-family-mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, Monaco, monospace;
+  --font-family-hand: "Caveat", cursive, sans-serif;
+
+  /* Default Active Font Family (Overridden by .font-sans, .font-serif, .font-mono) */
+  --font-body: var(--font-family-sans);
+  --font-heading: var(--font-family-sans);
+
+  /* Animation Timings */
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 400ms;
+}
+
+/* ==========================================================================
+   COLOR PALETTES & THEMES
+   ========================================================================== */
+
+/* DARK THEME (Default) */
+.theme-dark {
+  --bg-primary: #09090b;
+  --bg-secondary: #121215;
+  --bg-card: rgba(20, 20, 25, 0.72);
+  --bg-card-hover: rgba(28, 28, 35, 0.85);
+  --bg-surface: #18181b;
+  --bg-muted: rgba(255, 255, 255, 0.05);
+  --bg-glass: rgba(12, 12, 15, 0.75);
+
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --text-dim: #52525b;
+
+  --border-primary: rgba(255, 255, 255, 0.08);
+  --border-secondary: rgba(255, 255, 255, 0.04);
+  --border-line: rgba(255, 255, 255, 0.12);
+  --border-dashed: rgba(255, 255, 255, 0.14);
+  --border-glow: rgba(255, 255, 255, 0.15);
+
+  --grid-line: rgba(255, 255, 255, 0.03);
+  --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-primary);
+  --shadow-popover: 0 16px 36px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--border-primary);
+
+  --kbd-bg: rgba(255, 255, 255, 0.08);
+  --kbd-border: rgba(255, 255, 255, 0.14);
+
+  /* Accent System Tokens (Dark Mode) */
+  --accent: #38BDF8;
+  --accent-rgb: 56, 189, 248;
+  --accent-hover: #7DD3FC;
+  --accent-light: #7DD3FC;
+  --accent-tint: #082F49;
+  --accent-bg-subtle: #082F49;
+  --accent-border: #075985;
+  --accent-glow: rgba(56, 189, 248, 0.35);
+}
+
+/* LIGHT THEME */
+.theme-light {
+  --bg-primary: #fafafa;
+  --bg-secondary: #f4f4f5;
+  --bg-card: rgba(255, 255, 255, 0.82);
+  --bg-card-hover: rgba(255, 255, 255, 0.98);
+  --bg-surface: #ffffff;
+  --bg-muted: rgba(0, 0, 0, 0.04);
+  --bg-glass: rgba(255, 255, 255, 0.85);
+
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --text-dim: #a1a1aa;
+
+  --border-primary: rgba(0, 0, 0, 0.08);
+  --border-secondary: rgba(0, 0, 0, 0.04);
+  --border-line: rgba(0, 0, 0, 0.1);
+  --border-dashed: rgba(0, 0, 0, 0.12);
+  --border-glow: rgba(0, 0, 0, 0.15);
+
+  --grid-line: rgba(0, 0, 0, 0.03);
+  --shadow-card: 0 4px 16px -2px rgba(0, 0, 0, 0.06), 0 0 0 1px var(--border-primary);
+  --shadow-popover: 0 16px 32px -4px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--border-primary);
+
+  --kbd-bg: rgba(0, 0, 0, 0.06);
+  --kbd-border: rgba(0, 0, 0, 0.12);
+
+  /* Accent System Tokens (Light Mode) */
+  --accent: #0284C7;
+  --accent-rgb: 2, 132, 199;
+  --accent-hover: #0369A1;
+  --accent-light: #0369A1;
+  --accent-tint: #E0F2FE;
+  --accent-bg-subtle: #E0F2FE;
+  --accent-border: #BAE6FD;
+  --accent-glow: rgba(2, 132, 199, 0.3);
+}
+
+/* ACCENT PALETTES */
+.palette-azure,
+.palette-emerald {
+  --accent: #38BDF8;
+  --accent-rgb: 56, 189, 248;
+  --accent-hover: #7DD3FC;
+  --accent-light: #7DD3FC;
+  --accent-tint: #082F49;
+  --accent-bg-subtle: #082F49;
+  --accent-border: #075985;
+  --accent-glow: rgba(56, 189, 248, 0.35);
+}
+.theme-light.palette-azure,
+.theme-light.palette-emerald {
+  --accent: #0284C7;
+  --accent-rgb: 2, 132, 199;
+  --accent-hover: #0369A1;
+  --accent-light: #0369A1;
+  --accent-tint: #E0F2FE;
+  --accent-bg-subtle: #E0F2FE;
+  --accent-border: #BAE6FD;
+  --accent-glow: rgba(2, 132, 199, 0.3);
+}
+
+.palette-violet {
+  --accent: #8b5cf6;
+  --accent-rgb: 139, 92, 246;
+  --accent-hover: #a78bfa;
+  --accent-light: #a78bfa;
+  --accent-tint: rgba(139, 92, 246, 0.14);
+  --accent-bg-subtle: rgba(139, 92, 246, 0.14);
+  --accent-border: rgba(139, 92, 246, 0.45);
+  --accent-glow: rgba(139, 92, 246, 0.35);
+}
+
+.palette-amber {
+  --accent: #f59e0b;
+  --accent-rgb: 245, 158, 11;
+  --accent-hover: #fbbf24;
+  --accent-light: #fbbf24;
+  --accent-tint: rgba(245, 158, 11, 0.14);
+  --accent-bg-subtle: rgba(245, 158, 11, 0.14);
+  --accent-border: rgba(245, 158, 11, 0.45);
+  --accent-glow: rgba(245, 158, 11, 0.35);
+}
+
+.palette-rose {
+  --accent: #f43f5e;
+  --accent-rgb: 244, 63, 94;
+  --accent-hover: #fb7185;
+  --accent-light: #fb7185;
+  --accent-tint: rgba(244, 63, 94, 0.14);
+  --accent-bg-subtle: rgba(244, 63, 94, 0.14);
+  --accent-border: rgba(244, 63, 94, 0.45);
+  --accent-glow: rgba(244, 63, 94, 0.35);
+}
+
+.palette-monochrome {
+  --accent: #ffffff;
+  --accent-rgb: 255, 255, 255;
+  --accent-hover: #e4e4e7;
+  --accent-light: #e4e4e7;
+  --accent-tint: rgba(255, 255, 255, 0.14);
+  --accent-bg-subtle: rgba(255, 255, 255, 0.14);
+  --accent-border: rgba(255, 255, 255, 0.35);
+  --accent-glow: rgba(255, 255, 255, 0.25);
+}
+.theme-light.palette-monochrome {
+  --accent: #18181b;
+  --accent-rgb: 24, 24, 27;
+  --accent-hover: #3f3f46;
+  --accent-light: #3f3f46;
+  --accent-tint: rgba(24, 24, 27, 0.1);
+  --accent-bg-subtle: rgba(24, 24, 27, 0.1);
+  --accent-border: rgba(24, 24, 27, 0.3);
+  --accent-glow: rgba(24, 24, 27, 0.2);
+}
+
+/* FONT VARIANTS */
+.font-sans {
+  --font-body: var(--font-family-sans);
+  --font-heading: var(--font-family-sans);
+}
+.font-serif {
+  --font-body: var(--font-family-sans);
+  --font-heading: var(--font-family-serif);
+}
+.font-mono {
+  --font-body: var(--font-family-mono);
+  --font-heading: var(--font-family-mono);
+}
+
+/* ==========================================================================
+   GLOBAL RESET & BASE STYLES
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Lenis Smooth Scroll Optimization (ossium.in standard) */
+html.lenis {
+  scroll-behavior: auto !important;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip !important;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+  min-height: 100vh;
+  transition: background-color var(--duration-normal) var(--ease-smooth), color var(--duration-normal) var(--ease-smooth);
+}
+
+/* Background Technical Grid */
+.bg-schematic-grid {
+  background-image: 
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Performance: Skip rendering and paint work for off-screen sections until scrolled into view */
+#activity,
+#work,
+#experience,
+#collection,
+#contact {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px;
+}
+
+/* Hardware accelerated composition for animated cards */
+.screen-box,
+.deck-card {
+  transform: translateZ(0);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-line);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Selection Highlight */
+::selection {
+  background: var(--accent);
+  color: #000;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+/* ==========================================================================
+   UTILITY CLASSES & SCHEMATIC BORDERS
+   ========================================================================== */
+
+.container {
+  width: 100%;
+  max-width: var(--max-content-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+/* Dotted & Dashed Framework Lines (Chanh Dai aesthetic) */
+.screen-line-top {
+  border-top: 1px dashed var(--border-dashed);
+}
+.screen-line-bottom {
+  border-bottom: 1px dashed var(--border-dashed);
+}
+.screen-line-left {
+  border-left: 1px dashed var(--border-dashed);
+}
+.screen-line-right {
+  border-right: 1px dashed var(--border-dashed);
+}
+
+.screen-box {
+  border: 1px dashed var(--border-dashed);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color var(--duration-fast) var(--ease-smooth);
+}
+
+.screen-box:hover {
+  border-color: var(--border-glow);
+}
+
+/* Glassmorphism Surface */
+.glass-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px) saturate(1.8);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* Technical Label Tags */
+.tech-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-family-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-muted);
+  border: 1px solid var(--border-secondary);
+  color: var(--text-secondary);
+  transition: all var(--duration-fast) var(--ease-smooth);
+}
+
+.tech-tag:hover {
+  border-color: var(--border-glow);
+  color: var(--text-primary);
+}
+
+/* Experience & Collection Accordion Expander Button */
+.experience-expander-btn,
+.collection-expander-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-secondary);
+  background: var(--bg-muted);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+  outline: none;
+}
+
+.experience-expander-btn:hover,
+.collection-expander-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.08);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.16);
+  transform: translateY(-1px);
+}
+
+.experience-expander-btn:active,
+.collection-expander-btn:active {
+  transform: scale(0.94);
+}
+
+.experience-expander-btn[aria-expanded="true"],
+.collection-expander-btn[aria-expanded="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.screen-box:hover .experience-expander-btn,
+.screen-box:hover .collection-expander-btn {
+  border-color: var(--border-glow);
+  color: var(--text-secondary);
+}
+
+.screen-box:hover .experience-expander-btn:hover,
+.screen-box:hover .collection-expander-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.collection-item-card:hover {
+  border-color: var(--border-glow) !important;
+  transform: translateY(-1px);
+}
+
+/* Keyboard Shortcut Key Chip */
+.kbd-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-family-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--kbd-bg);
+  border: 1px solid var(--kbd-border);
+  color: var(--text-muted);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+  line-height: 1;
+}
+
+/* Status Pulsing Dot */
+.pulsing-dot {
+  position: relative;
+  display: inline-flex;
+  width: 8px;
+  height: 8px;
+}
+
+.pulsing-dot::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.75;
+  animation: pulseRadar 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.pulsing-dot::after {
+  content: "";
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+@keyframes pulseRadar {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  70% { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* Handwritten Note Annotation (Chanh Dai & Artem style) */
+.handwritten-annotation {
+  font-family: var(--font-family-hand);
+  font-size: 1.15rem;
+  color: var(--accent-light);
+  line-height: 1.2;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Shimmer Text Effect */
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--text-secondary) 0%,
+    var(--text-primary) 50%,
+    var(--text-secondary) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmerAnim 4s ease-in-out infinite;
+}
+
+@keyframes shimmerAnim {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* Button Variants */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 18px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  border-radius: var(--radius-md);
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  border: 1px solid transparent;
+  transition: all var(--duration-fast) var(--ease-smooth);
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-primary);
+  backdrop-filter: blur(8px);
+  transition: all var(--duration-fast) var(--ease-smooth);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-glow);
+  transform: translateY(-1px);
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: var(--bg-muted);
+  border: 1px solid var(--border-secondary);
+  color: var(--text-secondary);
+  transition: all var(--duration-fast) var(--ease-smooth);
+}
+
+.btn-icon:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-glow);
+  color: var(--text-primary);
+  transform: scale(1.04);
+}
+
+/* ==========================================================================
+   AUDIO WAVEFORM ANIMATION
+   ========================================================================== */
+.waveform-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 16px;
+}
+
+.waveform-bar {
+  width: 2.5px;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: height 0.15s ease;
+}
+
+.waveform-playing .waveform-bar:nth-child(1) { animation: wave 0.8s ease-in-out infinite alternate; }
+.waveform-playing .waveform-bar:nth-child(2) { animation: wave 1.1s ease-in-out 0.2s infinite alternate; }
+.waveform-playing .waveform-bar:nth-child(3) { animation: wave 0.9s ease-in-out 0.4s infinite alternate; }
+.waveform-playing .waveform-bar:nth-child(4) { animation: wave 1.3s ease-in-out 0.1s infinite alternate; }
+.waveform-playing .waveform-bar:nth-child(5) { animation: wave 0.7s ease-in-out 0.3s infinite alternate; }
+
+@keyframes wave {
+  0% { height: 20%; }
+  100% { height: 95%; }
+}
+
+/* Toast Notification Animation */
+.toast-enter {
+  animation: slideUpFade 0.3s var(--ease-spring) forwards;
+}
+
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   THEME TOGGLE & ADAPTIVE TRANSITIONS
+   Instantaneous visual update with smooth 60fps color interpolation
+   ========================================================================== */
+
+html,
+body,
+.navbar-pill,
+.hero-card,
+.footer-card,
+.contact-editorial-card,
+.project-card,
+.btn-icon,
+.dock-item,
+.sheet-content {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-toggle-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+
+.theme-toggle-icon.is-dark {
+  transform: rotate(0deg) scale(1);
+}
+
+.theme-toggle-icon.is-light {
+  transform: rotate(360deg) scale(1);
+}
+
+.btn-icon:active {
+  transform: scale(0.92) !important;
+}
+
+/* ==========================================================================
+   SCROLL FADE EFFECT (Chanh Dai)
+   Fade content edges smoothly as you scroll
+   ========================================================================== */
+
+@property --top-mask-height {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --bottom-mask-height {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 64px;
+}
+
+@keyframes show-top-mask {
+  to {
+    --top-mask-height: var(--mask-height);
+  }
+}
+
+@keyframes hide-bottom-mask {
+  to {
+    --bottom-mask-height: 0px;
+  }
+}
+
+.scroll-fade-effect-y {
+  --mask-height: 64px;
+  --mask-offset-top: 0px;
+  --mask-offset-bottom: 0px;
+  --scroll-buffer: 3rem;
+  mask-image: 
+    linear-gradient(to top, transparent, black 90%), 
+    linear-gradient(to bottom, transparent 0%, black 100%), 
+    linear-gradient(black, black);
+  mask-size: 100% var(--top-mask-height), 100% var(--bottom-mask-height), 100% 100%;
+  mask-repeat: no-repeat;
+  mask-position: 0 var(--mask-offset-top), 0 calc(100% - var(--mask-offset-bottom)), 0 0;
+  mask-composite: exclude;
+  -webkit-mask-composite: destination-out;
+  animation-name: show-top-mask, hide-bottom-mask;
+  animation-timeline: scroll(self);
+  animation-range: 0 var(--scroll-buffer), calc(100% - var(--scroll-buffer)) 100%;
+  animation-fill-mode: both;
+}
+
+/* Site-wide top edge scroll fade vignette under header upon scrolling */
+.site-scroll-fade-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  z-index: 75;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg-primary) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.site-scroll-fade-top.visible {
+  opacity: 0.95;
+}
+

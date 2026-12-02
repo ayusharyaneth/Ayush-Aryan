@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" fill="none">
+  <defs>
+    <radialGradient id="g1" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#090a0f" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="600" fill="#090a0f"/>
+  <rect width="1200" height="600" fill="url(#grid)"/>
+  <rect width="1200" height="600" fill="url(#g1)"/>
+  <!-- Subtle Radar Rings -->
+  <circle cx="600" cy="290" r="190" stroke="#38bdf8" stroke-opacity="0.12" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <circle cx="600" cy="290" r="130" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.5"/>
+  <circle cx="600" cy="290" r="70" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5"/>
+  <!-- Shield Mark -->
+  <path d="M600 220L652 242V292C652 328 629 356 600 368C571 356 548 328 548 292V242L600 220Z" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M582 293L595 306L620 278" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Corner Metadata -->
+  <text x="64" y="84" fill="#38bdf8" fill-opacity="0.7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" letter-spacing="3">DROIDSCAN // APK SECURITY</text>
+  <text x="64" y="536" fill="#94a3b8" fill-opacity="0.55" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15">VIRUSTOTAL V3 · STREAMING &gt;20MB · NVIDIA NIM</text>
+</svg>

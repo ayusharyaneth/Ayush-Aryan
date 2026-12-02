@@ -1,0 +1,742 @@
+/* ==========================================================================
+   CHANH DAI SIGNATURE HERO SECTION + ARCHITECTURAL BLUEPRINT BORDER
+   Reference: https://www.manishx.in/ & user blueprint crosshair border design
+   ========================================================================== */
+
+:root {
+  --hero-bp-border: #444444;
+  --hero-bp-border-hover: #888888;
+  --hero-bp-corner-hover: #ffffff;
+  --hero-spotlight: rgba(255, 255, 255, 0.045);
+  --hero-card-glow: rgba(255, 255, 255, 0.07);
+}
+
+.theme-light {
+  --hero-bp-border: rgba(0, 0, 0, 0.16);
+  --hero-bp-border-hover: rgba(0, 0, 0, 0.48);
+  --hero-bp-corner-hover: #18181b;
+  --hero-spotlight: rgba(0, 0, 0, 0.035);
+  --hero-card-glow: rgba(0, 0, 0, 0.04);
+}
+
+.hero-card {
+  position: relative;
+}
+
+/* Blueprint Hero Card Container: Sharp CAD boundary with overshooting dashed lines */
+.hero-card.blueprint-hero-card {
+  border: none !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+}
+
+/* Card Elevation & Ambient Halo on Section Hover (manishx.in reference) */
+.hero-card.blueprint-hero-card:hover,
+.hero-card.blueprint-hero-card.is-hovered {
+  box-shadow: 0 0 32px -4px var(--hero-card-glow), 0 16px 40px -12px rgba(0, 0, 0, 0.45);
+}
+
+.theme-light .hero-card.blueprint-hero-card:hover,
+.theme-light .hero-card.blueprint-hero-card.is-hovered {
+  box-shadow: 0 0 32px -4px var(--hero-card-glow), 0 14px 32px -10px rgba(0, 0, 0, 0.08);
+}
+
+/* ==========================================================================
+   ARCHITECTURAL OVERSHOOTING DASHED LINES (Crosshair CAD Corners)
+   ========================================================================== */
+
+.blueprint-border-line {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Top Horizontal Line: overshoots left & right by 12px */
+.blueprint-line-top {
+  top: 0;
+  left: -12px;
+  right: -12px;
+  height: 0;
+  border-top: 1.5px dashed var(--hero-bp-border);
+}
+
+/* Bottom Horizontal Line: overshoots left & right by 12px */
+.blueprint-line-bottom {
+  bottom: 0;
+  left: -12px;
+  right: -12px;
+  height: 0;
+  border-bottom: 1.5px dashed var(--hero-bp-border);
+}
+
+/* Left Vertical Line: overshoots top & bottom by 12px */
+.blueprint-line-left {
+  left: 0;
+  top: -12px;
+  bottom: -12px;
+  width: 0;
+  border-left: 1.5px dashed var(--hero-bp-border);
+}
+
+/* Right Vertical Line: overshoots top & bottom by 12px */
+.blueprint-line-right {
+  right: 0;
+  top: -12px;
+  bottom: -12px;
+  width: 0;
+  border-right: 1.5px dashed var(--hero-bp-border);
+}
+
+/* Smooth Highlight on Hover: all 4 lines illuminate to #888888 (manishx.in reference) */
+.hero-card.blueprint-hero-card:hover .blueprint-border-line,
+.hero-card.blueprint-hero-card.is-hovered .blueprint-border-line {
+  border-color: var(--hero-bp-border-hover);
+}
+
+
+/* ==========================================================================
+   INTERACTIVE CURSOR SPOTLIGHT RADIAL GLOW
+   ========================================================================== */
+
+.blueprint-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.35s ease;
+  border-radius: 0;
+}
+
+/* Handwritten "Follow Me" placed OUTSIDE the card dashed border, pointing into first box only */
+.chanh-outside-connect {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-48px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  user-select: none;
+  z-index: 10;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.chanh-connect-text {
+  font-family: var(--font-family-hand), "Caveat", cursive, sans-serif;
+  font-size: 1.42rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  transform: rotate(-3deg);
+  white-space: nowrap;
+  margin-right: 40px; /* Positions the text 14px outside the hero card dashed line */
+  margin-bottom: 2px;
+  transition: color 0.2s ease;
+}
+
+.chanh-connect-arrow {
+  color: var(--text-muted);
+  display: inline-block;
+  opacity: 0.85;
+  transition: transform 0.2s ease, color 0.2s ease;
+  margin-right: 0; /* Arrow tip stays inside first box without crossing into second box */
+}
+
+.chanh-outside-connect:hover .chanh-connect-arrow {
+  transform: translateX(4px);
+  color: var(--text-primary);
+}
+
+.chanh-outside-connect:hover .chanh-connect-text {
+  color: var(--text-primary);
+}
+
+.chanh-hero-wrapper {
+  margin-top: 6px;
+  margin-bottom: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1.5px dashed var(--hero-bp-border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: visible;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.chanh-hero-wrapper:hover {
+  border-color: var(--hero-bp-border-hover);
+  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.18);
+}
+
+/* Top Strip: Clean, clear background with no hatch pattern */
+.chanh-top-strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 12px 18px;
+  background: transparent;
+  border-bottom: 1.5px dashed var(--hero-bp-border);
+  border-top-left-radius: var(--radius-md);
+  border-top-right-radius: var(--radius-md);
+  transition: border-color 0.3s ease;
+}
+
+.chanh-hero-wrapper:hover .chanh-top-strip {
+  border-bottom-color: var(--hero-bp-border-hover);
+}
+
+/* Social Buttons Row */
+.chanh-social-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chanh-social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-line);
+  color: var(--text-secondary);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.chanh-social-btn:hover {
+  transform: translateY(-2px);
+  color: var(--text-primary);
+  border-color: var(--accent-border, rgba(255, 255, 255, 0.25));
+  background: var(--bg-card-hover);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.chanh-social-btn:active {
+  transform: translateY(0);
+}
+
+/* Two-Column Information Grid */
+.chanh-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 36px;
+  padding: 24px 14px 20px;
+}
+
+.chanh-grid-column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.chanh-grid-column.right-col {
+  border-left: 1.5px dashed var(--hero-bp-border);
+  padding-left: 36px;
+  transition: border-color 0.3s ease;
+}
+
+.chanh-hero-wrapper:hover .chanh-grid-column.right-col {
+  border-left-color: var(--hero-bp-border-hover);
+}
+
+.chanh-about-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.chanh-about-text {
+  font-size: 0.92rem;
+  line-height: 1.68;
+  color: var(--text-secondary);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+/* Individual Grid Row Item */
+.chanh-grid-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-family-mono);
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+/* Badge Icon Container */
+.chanh-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-line);
+  color: var(--text-muted);
+  flex-shrink: 0;
+  font-family: var(--font-family-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  box-sizing: border-box;
+}
+
+.chanh-item-text {
+  font-family: var(--font-family-mono);
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.chanh-handle {
+  color: var(--text-primary);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.chanh-handle:hover {
+  color: var(--accent);
+}
+
+.chanh-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.chanh-link:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+/* Inline Email Row & Sleek Copy Action (Linear / Vercel Craft Style) */
+.chanh-email-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chanh-email-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: var(--text-muted);
+  background: var(--bg-muted);
+  border: 1px solid var(--border-line);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  line-height: 1;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.chanh-email-copy-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border-color: var(--border-glow);
+  transform: translateY(-0.5px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.chanh-email-copy-btn:active {
+  transform: translateY(0.5px) scale(0.94);
+}
+
+.chanh-email-copy-btn.copied {
+  color: var(--accent);
+  background: var(--accent-tint);
+  border-color: var(--accent-border);
+  box-shadow: 0 0 12px var(--accent-tint);
+  animation: chanhPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes chanhPop {
+  0% {
+    transform: scale(0.92);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.chanh-copy-idle-icon {
+  transition: transform 0.15s ease;
+}
+
+.chanh-email-copy-btn:hover .chanh-copy-idle-icon {
+  transform: scale(1.08);
+}
+
+.chanh-copy-check-icon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Bottom Divider between Grid and Bio/Actions */
+.chanh-bottom-divider {
+  width: 100%;
+  height: 1px;
+  border-top: 1px dashed var(--border-dashed);
+  margin: 16px 0 24px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 860px) {
+  .chanh-outside-connect {
+    position: relative;
+    right: auto;
+    top: auto;
+    transform: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin-right: 12px;
+    margin-bottom: 0;
+  }
+
+  .chanh-connect-text {
+    margin-right: 0;
+    margin-bottom: 0;
+    font-size: 1.25rem;
+  }
+
+  .chanh-connect-arrow {
+    width: 36px;
+    height: 22px;
+  }
+}
+
+/* Hide handwritten "Follow Me" only in mobile view */
+@media (max-width: 768px) {
+  .chanh-outside-connect {
+    display: none !important;
+  }
+
+  .chanh-top-strip {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-card {
+    padding: 24px 16px !important;
+  }
+
+  .blueprint-line-top,
+  .blueprint-line-bottom {
+    left: -8px;
+    right: -8px;
+  }
+
+  .blueprint-line-left,
+  .blueprint-line-right {
+    top: -8px;
+    bottom: -8px;
+  }
+
+
+
+  .chanh-top-strip {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  
+  .chanh-info-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 16px 14px;
+  }
+
+  .chanh-grid-column.right-col {
+    border-left: none;
+    border-top: 1.5px dashed var(--hero-bp-border);
+    padding-left: 0;
+    padding-top: 14px;
+  }
+
+  .chanh-hero-wrapper:hover .chanh-grid-column.right-col {
+    border-top-color: var(--hero-bp-border-hover);
+  }
+
+  .chanh-about-text {
+    font-size: 0.88rem;
+    line-height: 1.62;
+  }
+}
+
+/* ==========================================================================
+   HERO AVATAR & QR CODE TOGGLE BUTTON (manishx.in reference)
+   ========================================================================== */
+
+.hero-avatar-wrapper {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .hero-avatar-wrapper {
+    width: 70px;
+    height: 70px;
+  }
+}
+
+.avatar-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--radius-lg) + 2px);
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid var(--border-glow);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+  background-color: #18181b;
+}
+
+.theme-light .avatar-container {
+  background-color: #ffffff;
+}
+
+/* Dual Theme Avatar QR Switching */
+.hero-qr-code-light {
+  display: none !important;
+}
+.hero-qr-code-dark {
+  display: block !important;
+}
+
+.theme-light .hero-qr-code-light {
+  display: block !important;
+}
+.theme-light .hero-qr-code-dark {
+  display: none !important;
+}
+
+.avatar-container:hover {
+  transform: scale(1.02);
+  border-color: var(--accent);
+}
+
+/* QR Toggle Button at top-right of DP */
+.qr-toggle-btn {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid #444444;
+  border-radius: 9999px;
+  font-size: 13px;
+  color: #ffffff;
+  background: #1a1b1c;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.qr-toggle-btn:hover {
+  background: #2a2b2c;
+  border-color: #888888;
+  color: #ffffff;
+  transform: scale(1.1);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
+.qr-toggle-btn:active {
+  transform: scale(0.95);
+}
+
+.theme-light .qr-toggle-btn {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.2);
+  color: #18181b;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.theme-light .qr-toggle-btn:hover {
+  background: #f4f4f5;
+  border-color: rgba(0, 0, 0, 0.45);
+  color: #000000;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+}
+
+/* QR Code Modal Overlay */
+.qr-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 20px;
+  animation: qrFadeIn 0.2s ease-out;
+}
+
+.qr-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-xl);
+  padding: 22px;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--border-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: qrModalScale 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-light .qr-modal-card {
+  background: #ffffff;
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.qr-modal-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.qr-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.qr-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border-secondary);
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.qr-modal-close:hover {
+  color: var(--text-primary);
+  border-color: var(--border-line);
+  background: var(--bg-surface);
+}
+
+.qr-modal-image-wrapper {
+  width: 200px;
+  height: 200px;
+  background: #18181b;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-line);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.theme-light .qr-modal-image-wrapper {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.qr-modal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+/* Dual Theme Modal QR Switching */
+.qr-modal-img-light {
+  display: none !important;
+}
+.qr-modal-img-dark {
+  display: block !important;
+}
+
+.theme-light .qr-modal-img-light {
+  display: block !important;
+}
+.theme-light .qr-modal-img-dark {
+  display: none !important;
+}
+
+.qr-modal-caption {
+  font-family: var(--font-family-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 14px;
+  margin-bottom: 0;
+  line-height: 1.45;
+}
+
+@keyframes qrFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes qrModalScale {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+
+
