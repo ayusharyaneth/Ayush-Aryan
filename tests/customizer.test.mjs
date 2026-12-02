@@ -40,11 +40,11 @@ test('All accent palettes in index.css define --accent and --accent-border', () 
   }
 });
 
-test('App.jsx and index.html share identical theme, font, and palette allowlists', () => {
+test('App.jsx and public/theme-init.js share identical theme, font, and palette allowlists', () => {
   const app = read('src/App.jsx');
-  const html = read('index.html');
+  const themeInit = read('public/theme-init.js');
 
-  for (const source of [app, html]) {
+  for (const source of [app, themeInit]) {
     assert.match(source, /\['dark',\s*'light'\]/);
     assert.match(source, /\['sans',\s*'serif',\s*'mono'\]/);
     assert.match(source, /\['azure',\s*'violet',\s*'amber',\s*'rose',\s*'monochrome'\]/);
