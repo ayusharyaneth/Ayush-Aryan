@@ -14,12 +14,12 @@ const DEFAULT_HOME_SECTIONS = [
 const DESKTOP_MEDIA_QUERY = '(min-width: 1200px)';
 
 // Compact rail & label alignment geometry (button centers match cy = RAIL_PAD + index * ITEM_STEP)
-const ITEM_STEP = 28;
-const RAIL_PAD = 18;
-const SVG_WIDTH = 12;
-const BASE_X = 8.5;
+const ITEM_STEP = 26;
+const RAIL_PAD = 16;
+const SVG_WIDTH = 9;
+const BASE_X = 6.5;
 const MAX_BEND_X = -3.8; // Subtle 3.8px leftward bow toward the active label
-const BEND_HALF_SPAN = 10.5; // 21px active arc framed cleanly inside the 28px row
+const BEND_HALF_SPAN = 9.5; // 19px active arc framed cleanly inside the 26px row
 const SHOULDER_TANGENT = BEND_HALF_SPAN * 0.34;
 const APEX_TANGENT = BEND_HALF_SPAN * 0.36;
 const RAIL_START_Y = 3;
