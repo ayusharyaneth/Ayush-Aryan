@@ -43,5 +43,6 @@ test('BendingPageNav is desktop-only, uses IntersectionObserver, smoothScrollTo,
 
   assert.match(css, /\.bending-page-nav\s*\{\s*display:\s*none;/);
   assert.match(css, /@media\s*\(min-width:\s*1200px\)/);
+  assert.match(css, /right:\s*calc\(50%\s*\+\s*\(var\(--max-content-width\)\s*\/\s*2\)\s*\+\s*36px\)/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });

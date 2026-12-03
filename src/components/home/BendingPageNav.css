@@ -1,6 +1,6 @@
 /* ==========================================================================
    BENDING LINE PAGE NAVIGATION (Desktop Homepage Only)
-   Minimal vertical guide rail anchored in the right gutter outside content.
+   Minimal vertical guide rail anchored in the left gutter outside content.
    ========================================================================== */
 
 .bending-page-nav {
@@ -11,8 +11,8 @@
   .bending-page-nav {
     display: block;
     position: fixed;
-    top: 50%;
-    left: calc(50% + (var(--max-content-width) / 2) + 32px);
+    top: 56%;
+    right: calc(50% + (var(--max-content-width) / 2) + 36px);
     transform: translateY(-50%);
     z-index: 40;
     pointer-events: auto;
