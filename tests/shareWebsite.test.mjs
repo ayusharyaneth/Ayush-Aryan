@@ -199,11 +199,12 @@ test('ShareModal opens centered across desktop and mobile with scale-fade enter/
   assert.match(modal, /e\.key === 'Escape'/);
   assert.match(modal, /e\.key === 'Tab'/);
   assert.match(modal, /useReducedMotion/);
+  assert.match(modal, /Copy/);
 
   assert.match(css, /\.share-modal-root\s*\{[\s\S]*position:\s*fixed;[\s\S]*inset:\s*0;[\s\S]*z-index:\s*1050;/);
   assert.match(css, /\.share-modal-backdrop\s*\{[\s\S]*-webkit-backdrop-filter:\s*blur\(8px\)|@supports[\s\S]*-webkit-backdrop-filter:\s*blur\(8px\)/);
   assert.match(css, /\.share-modal-viewport\s*\{[\s\S]*align-items:\s*center;[\s\S]*justify-content:\s*center;/);
-  assert.match(css, /\.share-modal-card\s*\{[\s\S]*max-width:\s*400px;[\s\S]*border-radius:\s*20px;/);
+  assert.match(css, /\.share-modal-card\s*\{[\s\S]*max-width:\s*408px;[\s\S]*border-radius:\s*22px;/);
   assert.match(css, /env\(safe-area-inset-bottom/);
   assert.match(css, /\.share-preview-stack/);
   assert.match(css, /@media\s*\(max-width:\s*560px\)/);

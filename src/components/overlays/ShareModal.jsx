@@ -203,7 +203,7 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
                 Share this website
               </h2>
               <p className="share-modal-subtitle">
-                Pass it along or copy the link directly.
+                Pass it along or copy the canonical link below.
               </p>
             </div>
 
@@ -230,8 +230,8 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
                   <img
                     src="/avatars/avatar-primary-128.png"
                     alt={personal?.name || 'Ayush Aryan'}
-                    width="28"
-                    height="28"
+                    width="30"
+                    height="30"
                     className="share-preview-avatar"
                     onError={() => setAvatarFailed(true)}
                   />
@@ -286,7 +286,7 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
             )}
           </div>
 
-          {/* Shareable URL & Copy Link */}
+          {/* Shareable URL & Clear Primary Copy Link CTA */}
           <div className="share-link-bar">
             <span className="share-link-text" title={metadata.url}>
               {metadata.url}
@@ -296,10 +296,11 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
               className={`share-copy-btn ${copied ? 'is-copied' : ''}`}
               onMouseEnter={() => sound.playHover()}
               onClick={handleCopyLink}
-              aria-label={copied ? 'Link copied' : 'Copy website link'}
+              aria-label={copied ? 'Link copied to clipboard' : 'Copy website link'}
               title={copied ? 'Copied' : 'Copy link'}
             >
-              {copied ? <Check size={14} /> : <Link2 size={14} />}
+              {copied ? <Check size={13} /> : <Link2 size={13} />}
+              <span>{copied ? 'Copied' : 'Copy'}</span>
             </button>
           </div>
         </motion.div>
