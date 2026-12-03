@@ -6,7 +6,7 @@
 .editorial-contact-section {
   position: relative;
   padding-top: 8px;
-  padding-bottom: 12px;
+  padding-bottom: 36px;
   overflow: visible;
   background: transparent;
   color: var(--text-primary);
@@ -226,6 +226,10 @@
 }
 
 @media (max-width: 640px) {
+  .editorial-contact-section {
+    padding-bottom: 28px;
+  }
+
   .contact-editorial-card .blueprint-line-top,
   .contact-editorial-card .blueprint-line-bottom {
     left: -8px;
