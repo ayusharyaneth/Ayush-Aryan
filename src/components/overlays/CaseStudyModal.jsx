@@ -166,11 +166,45 @@ export default function CaseStudyModal({ project, onClose }) {
             )}
           </div>
 
-          <h2 id="case-study-title" className="case-study-title">
-            {project.title}
-          </h2>
+          <div className="case-study-title-row">
+            <div className="case-study-title-group">
+              <h2 id="case-study-title" className="case-study-title">
+                {project.title}
+              </h2>
+              {project.tagline && <p className="case-study-tagline">{project.tagline}</p>}
+            </div>
 
-          {project.tagline && <p className="case-study-tagline">{project.tagline}</p>}
+            {(project.githubUrl || hasLiveDemo) && (
+              <div className="case-study-header-actions">
+                {project.githubUrl && (
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onMouseEnter={() => sound.playHover()}
+                    onClick={() => sound.playClick()}
+                    className={hasLiveDemo ? 'btn-secondary' : 'btn-primary'}
+                  >
+                    <GithubIcon size={14} />
+                    <span>Source</span>
+                  </a>
+                )}
+                {hasLiveDemo && (
+                  <a
+                    href={project.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onMouseEnter={() => sound.playHover()}
+                    onClick={() => sound.playClick()}
+                    className="btn-primary"
+                  >
+                    <span>Explore Live</span>
+                    <ExternalLink size={14} />
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
 
           {project.description && project.description !== narrativeRows[0]?.text && (
             <p className="case-study-summary">{project.description}</p>
