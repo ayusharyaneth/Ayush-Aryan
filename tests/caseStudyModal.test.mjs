@@ -40,8 +40,8 @@ test('CaseStudyModal implements compact centered popup card, highlights, stack, 
   assert.match(modal, /useReducedMotion/);
   assert.match(modal, /case-study-eyebrow-num/);
   assert.match(modal, /case-study-highlights-list/);
-  assert.match(modal, /case-study-tech-list/);
   assert.match(modal, /case-study-actions-bar/);
+  assert.doesNotMatch(modal, /Built With/);
   assert.doesNotMatch(modal, /Why I Built It/);
   assert.doesNotMatch(modal, /How It Works/);
   assert.doesNotMatch(modal, /case-study-visual/);

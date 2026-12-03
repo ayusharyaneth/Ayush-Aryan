@@ -95,7 +95,6 @@ export default function CaseStudyModal({ project, onClose }) {
     : [];
   const outcomeText = project.caseStudy?.outcome;
   const hasHighlightsBlock = highlightItems.length > 0 || Boolean(outcomeText);
-  const hasTechBlock = Array.isArray(project.technologies) && project.technologies.length > 0;
   const hasActions = Boolean(project.githubUrl || hasLiveDemo);
 
   const handleClose = () => {
@@ -220,20 +219,6 @@ export default function CaseStudyModal({ project, onClose }) {
                   </ul>
                 )}
                 {outcomeText && <p className="case-study-outcome">{outcomeText}</p>}
-              </section>
-            )}
-
-            {/* Compact Stack */}
-            {hasTechBlock && (
-              <section className="case-study-section" aria-label="Built with">
-                <span className="case-study-section-label">Built With</span>
-                <ul className="case-study-tech-list">
-                  {project.technologies.map((tech) => (
-                    <li key={tech} className="case-study-tech-item">
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
               </section>
             )}
 
