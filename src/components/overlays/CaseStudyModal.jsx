@@ -268,47 +268,6 @@ export default function CaseStudyModal({ project, onClose }) {
               </section>
             )}
           </div>
-
-          {/* Footer Actions */}
-          <footer className="case-study-footer">
-            <button
-              type="button"
-              className="case-study-dismiss-btn"
-              onMouseEnter={() => sound.playHover()}
-              onClick={handleClose}
-            >
-              Close preview
-            </button>
-
-            <div className="case-study-actions">
-              {project.githubUrl && (
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onMouseEnter={() => sound.playHover()}
-                  onClick={() => sound.playClick()}
-                  className={hasLiveDemo ? 'btn-secondary' : 'btn-primary'}
-                >
-                  <GithubIcon size={14} />
-                  <span>Source Repository</span>
-                </a>
-              )}
-              {hasLiveDemo && (
-                <a
-                  href={project.demoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onMouseEnter={() => sound.playHover()}
-                  onClick={() => sound.playClick()}
-                  className="btn-primary"
-                >
-                  <span>Explore Live</span>
-                  <ExternalLink size={14} />
-                </a>
-              )}
-            </div>
-          </footer>
         </div>
       </motion.div>
     </motion.div>
