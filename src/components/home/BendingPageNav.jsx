@@ -18,8 +18,8 @@ const ITEM_STEP = 34;
 const RAIL_PAD = 22;
 const SVG_WIDTH = 18;
 const SVG_HEIGHT = RAIL_PAD * 2 + (HOME_SECTIONS.length - 1) * ITEM_STEP; // 146px
-const BASE_X = 5;
-const PEAK_X = 10; // Subtle 5px outward bow
+const BASE_X = 13;
+const PEAK_X = 8; // Subtle 5px bow leftward toward the active label
 const BEND_HALF_SPAN = 18;
 const BEZIER_TANGENT = BEND_HALF_SPAN * 0.58;
 const RAIL_START_Y = 2;
@@ -236,6 +236,25 @@ export default function BendingPageNav() {
   return (
     <nav className="bending-page-nav" aria-label="Page sections">
       <div className="bending-page-nav-inner">
+        <ul className="bending-page-nav-list">
+          {HOME_SECTIONS.map((section) => {
+            const isActive = activeId === section.id;
+            return (
+              <li key={section.id} className="bending-page-nav-item">
+                <button
+                  type="button"
+                  className={`bending-page-nav-link ${isActive ? 'is-active' : ''}`}
+                  aria-current={isActive ? 'location' : undefined}
+                  onMouseEnter={() => sound.playHover()}
+                  onClick={() => handleSelectSection(section.id)}
+                >
+                  {section.label}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+
         <svg
           className="bending-page-nav-rail"
           width={SVG_WIDTH}
@@ -273,25 +292,6 @@ export default function BendingPageNav() {
             strokeLinecap="round"
           />
         </svg>
-
-        <ul className="bending-page-nav-list">
-          {HOME_SECTIONS.map((section) => {
-            const isActive = activeId === section.id;
-            return (
-              <li key={section.id} className="bending-page-nav-item">
-                <button
-                  type="button"
-                  className={`bending-page-nav-link ${isActive ? 'is-active' : ''}`}
-                  aria-current={isActive ? 'location' : undefined}
-                  onMouseEnter={() => sound.playHover()}
-                  onClick={() => handleSelectSection(section.id)}
-                >
-                  {section.label}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
       </div>
     </nav>
   );
