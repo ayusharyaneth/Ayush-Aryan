@@ -16,6 +16,7 @@ export default function Navbar({
   theme,
   setTheme,
   onShare,
+  isShareOpen = false,
   onOpenCommand,
   onToggleSettings,
   isSettingsOpen,
@@ -427,15 +428,24 @@ export default function Navbar({
           {/* Share Website Trigger */}
           <button
             type="button"
+            data-share-trigger="true"
             onClick={() => {
               sound.playClick();
               onShare?.();
             }}
             onMouseEnter={() => sound.playHover()}
             className="btn-icon navbar-share-btn"
-            style={{ width: '32px', height: '32px' }}
-            title="Share website"
+            style={{
+              width: '32px',
+              height: '32px',
+              background: isShareOpen ? 'var(--accent-tint)' : 'var(--bg-muted)',
+              borderColor: isShareOpen ? 'var(--accent-border)' : 'var(--border-secondary)',
+              color: isShareOpen ? 'var(--accent)' : 'inherit'
+            }}
+            title={isShareOpen ? 'Close share menu' : 'Share website'}
             aria-label="Share website"
+            aria-expanded={isShareOpen}
+            aria-haspopup="dialog"
           >
             <Share2 size={15} />
           </button>

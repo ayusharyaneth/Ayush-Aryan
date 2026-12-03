@@ -29,7 +29,6 @@ const ShareModal = lazy(() => import('./components/overlays/ShareModal'));
 import { portfolioData } from './data/portfolioData';
 import { sound } from './utils/soundEffects';
 import { haptic } from './utils/haptic';
-import { canUseNativeShare, getShareMetadata, triggerNativeShare } from './utils/shareWebsite';
 import { initSmoothScroll, initAnchorScrollListener, smoothScrollTo, resizeSmoothScroll } from './utils/smoothScroll';
 
 const ALLOWED_THEMES = ['dark', 'light'];
@@ -62,7 +61,6 @@ export default function App() {
   const [isCopiedActive, setIsCopiedActive] = useState(false);
   const copiedTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
-  const isSharingRef = useRef(false);
 
   // View Routing: 'home' | 'about' | 'skills' | 'support' | 'privacy' | 'terms' | 'cookies'
   const [currentView, setCurrentView] = useState(() => {
@@ -214,28 +212,14 @@ export default function App() {
     }, 2200);
   }, [showToast]);
 
-  const handleShareWebsite = useCallback(async () => {
-    if (isSharingRef.current) return;
-    const payload = getShareMetadata(portfolioData.personal);
+  const handleToggleShare = useCallback(() => {
+    setIsSettingsOpen(false);
+    setIsShareOpen((prev) => !prev);
+  }, []);
 
-    if (canUseNativeShare(payload)) {
-      isSharingRef.current = true;
-      try {
-        const result = await triggerNativeShare(payload);
-        if (result.status === 'shared') {
-          showToast('Shared successfully', 'success');
-          return;
-        }
-        if (result.status === 'cancelled') {
-          return;
-        }
-      } finally {
-        isSharingRef.current = false;
-      }
-    }
-
-    setIsShareOpen(true);
-  }, [showToast]);
+  const handleCloseShare = useCallback(() => {
+    setIsShareOpen(false);
+  }, []);
 
   // Global Keyboard Shortcuts Listener
   useEffect(() => {
@@ -250,6 +234,8 @@ export default function App() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         sound.playClick();
+        setIsShareOpen(false);
+        setIsSettingsOpen(false);
         setIsCommandOpen((prev) => !prev);
       }
 
@@ -332,9 +318,17 @@ export default function App() {
       <Navbar
         theme={theme}
         setTheme={handleThemeChange}
-        onShare={handleShareWebsite}
-        onOpenCommand={() => setIsCommandOpen(true)}
-        onToggleSettings={() => setIsSettingsOpen((prev) => !prev)}
+        onShare={handleToggleShare}
+        isShareOpen={isShareOpen}
+        onOpenCommand={() => {
+          setIsShareOpen(false);
+          setIsSettingsOpen(false);
+          setIsCommandOpen(true);
+        }}
+        onToggleSettings={() => {
+          setIsShareOpen(false);
+          setIsSettingsOpen((prev) => !prev);
+        }}
         isSettingsOpen={isSettingsOpen}
         currentView={currentView}
         onNavigate={navigateTo}
@@ -477,14 +471,17 @@ export default function App() {
           )}
         </AnimatePresence>
 
-        {isShareOpen && (
-          <ShareModal
-            isOpen={isShareOpen}
-            onClose={() => setIsShareOpen(false)}
-            personal={portfolioData.personal}
-            showToast={showToast}
-          />
-        )}
+        <AnimatePresence>
+          {isShareOpen && (
+            <ShareModal
+              key="share-modal"
+              isOpen={isShareOpen}
+              onClose={handleCloseShare}
+              personal={portfolioData.personal}
+              showToast={showToast}
+            />
+          )}
+        </AnimatePresence>
       </Suspense>
 
       {/* Instant Toast Notification */}

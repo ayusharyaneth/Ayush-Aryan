@@ -1,23 +1,36 @@
 /* ==========================================================================
-   WEBSITE SHARE MODAL CARD (Inspired by minimal stacked preview card)
+   ANCHORED WEBSITE SHARE POPUP CARD
+   Aligned with the top navigation bar on desktop & sheet layout on mobile.
    ========================================================================== */
+
+.share-modal-root {
+  display: contents;
+}
 
 .share-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 260;
-  background: rgba(0, 0, 0, 0.56);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px 16px;
+  z-index: 75;
+  background: rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.theme-light .share-modal-backdrop {
+  background: rgba(15, 15, 20, 0.22);
 }
 
 .share-modal-card {
-  width: 100%;
-  max-width: 410px;
+  position: fixed;
+  top: var(--share-top, 66px);
+  left: var(--share-left, auto);
+  right: var(--share-right, 20px);
+  transform-origin: var(--share-origin-x, 100%) top;
+  z-index: 95;
+  width: min(380px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overflow-x: hidden;
   border-radius: 20px;
   background: var(--bg-surface);
   border: 1px solid var(--border-line);
@@ -26,7 +39,8 @@
   padding: 20px 22px 22px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 17px;
+  will-change: transform, opacity;
 }
 
 /* Header */
@@ -302,15 +316,29 @@
 /* Mobile Bottom Sheet Presentation */
 @media (max-width: 560px) {
   .share-modal-backdrop {
-    align-items: flex-end;
-    padding: 0;
+    z-index: 260;
+    background: rgba(0, 0, 0, 0.56);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .theme-light .share-modal-backdrop {
+    background: rgba(15, 15, 20, 0.36);
   }
 
   .share-modal-card {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 261;
+    width: 100%;
     max-width: 100%;
+    max-height: 90dvh;
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
     border-bottom: none;
+    transform-origin: bottom center;
     padding: 20px 18px calc(22px + env(safe-area-inset-bottom, 0px));
   }
 

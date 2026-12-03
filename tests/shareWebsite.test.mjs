@@ -13,7 +13,7 @@ import {
 const root = process.cwd();
 const read = (relPath) => fs.readFileSync(path.join(root, relPath), 'utf8');
 
-test('Navbar places Share button immediately to the left of Search button', () => {
+test('Navbar places Share button immediately to the left of Search button with dialog toggle attributes', () => {
   const navbar = read('src/components/layout/Navbar.jsx');
   const actionsIdx = navbar.indexOf('className="navbar-actions"');
   const shareIdx = navbar.indexOf('aria-label="Share website"');
@@ -22,6 +22,9 @@ test('Navbar places Share button immediately to the left of Search button', () =
   assert.ok(actionsIdx !== -1);
   assert.ok(shareIdx > actionsIdx, 'Share button must be inside navbar-actions');
   assert.ok(searchIdx > shareIdx, 'Share button must appear immediately to the left of Search');
+  assert.match(navbar, /data-share-trigger="true"/);
+  assert.match(navbar, /aria-expanded=\{isShareOpen\}/);
+  assert.match(navbar, /aria-haspopup="dialog"/);
   assert.match(navbar, /<Share2 size=\{15\} \/>/);
 });
 
@@ -172,19 +175,31 @@ test('copyShareUrl handles clipboard success and graceful failure without false 
   }
 });
 
-test('ShareModal exposes dialog ARIA attributes, keyboard trapping, scroll lock, and responsive sheet CSS', () => {
+test('ShareModal opens as primary anchored popup card with toggle, exit motion, native enhancement, and mobile sheet CSS', () => {
   const modal = read('src/components/overlays/ShareModal.jsx');
   const css = read('src/components/overlays/ShareModal.css');
+  const app = read('src/App.jsx');
+
+  assert.match(app, /setIsShareOpen\(\(prev\) => !prev\)/);
+  assert.match(app, /<AnimatePresence>[\s\S]*<ShareModal/);
 
   assert.match(modal, /role="dialog"/);
   assert.match(modal, /aria-modal="true"/);
   assert.match(modal, /aria-labelledby="share-modal-title"/);
+  assert.match(modal, /\[data-share-trigger="true"\]/);
+  assert.match(modal, /updateAnchoredPosition/);
+  assert.match(modal, /ResizeObserver/);
+  assert.match(modal, /pointerdown/);
+  assert.match(modal, /canUseNativeShare/);
+  assert.match(modal, /triggerNativeShare/);
   assert.match(modal, /previousFocusRef/);
   assert.match(modal, /document\.body\.style\.overflow = 'hidden'/);
   assert.match(modal, /e\.key === 'Escape'/);
   assert.match(modal, /e\.key === 'Tab'/);
   assert.match(modal, /useReducedMotion/);
 
+  assert.match(css, /\.share-modal-backdrop\s*\{[\s\S]*z-index:\s*75;/);
+  assert.match(css, /\.share-modal-card\s*\{[\s\S]*position:\s*fixed;[\s\S]*z-index:\s*95;/);
   assert.match(css, /\.share-preview-stack/);
   assert.match(css, /@media\s*\(max-width:\s*560px\)/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);

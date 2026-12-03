@@ -1,18 +1,22 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Link2, Mail, X } from 'lucide-react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Check, Link2, Mail, Share2, X } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { FacebookIcon, TelegramIcon, TwitterIcon, WhatsappIcon } from '../common/Icons';
 import { sound } from '../../utils/soundEffects';
 import { haptic } from '../../utils/haptic';
 import {
   buildShareTargets,
+  canUseNativeShare,
   copyShareUrl,
-  getShareMetadata
+  getShareMetadata,
+  triggerNativeShare
 } from '../../utils/shareWebsite';
 import './ShareModal.css';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+
+const MOBILE_SHEET_BREAKPOINT = 560;
 
 const CHANNEL_ICONS = {
   x: TwitterIcon,
@@ -28,11 +32,20 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
   const closeBtnRef = useRef(null);
   const previousFocusRef = useRef(null);
   const copyTimerRef = useRef(null);
+  const onCloseRef = useRef(onClose);
   const [copied, setCopied] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [isMobileSheet, setIsMobileSheet] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= MOBILE_SHEET_BREAKPOINT : false
+  );
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   const metadata = useMemo(() => getShareMetadata(personal), [personal]);
   const shareTargets = useMemo(() => buildShareTargets(metadata), [metadata]);
+  const nativeShareSupported = useMemo(() => canUseNativeShare(metadata), [metadata]);
 
   const displayHost = useMemo(() => {
     try {
@@ -44,6 +57,78 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
     }
   }, [metadata.url]);
 
+  const updateAnchoredPosition = useCallback(() => {
+    const cardEl = cardRef.current;
+    if (typeof window === 'undefined' || !cardEl) return;
+
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    if (viewportWidth <= MOBILE_SHEET_BREAKPOINT) {
+      cardEl.style.removeProperty('--share-top');
+      cardEl.style.removeProperty('--share-left');
+      cardEl.style.removeProperty('--share-right');
+      cardEl.style.removeProperty('--share-origin-x');
+      return;
+    }
+
+    const triggerEl = document.querySelector('[data-share-trigger="true"]');
+    const triggerRect = triggerEl?.getBoundingClientRect();
+
+    if (!triggerRect || (triggerRect.width === 0 && triggerRect.height === 0)) {
+      cardEl.style.removeProperty('--share-top');
+      cardEl.style.removeProperty('--share-left');
+      cardEl.style.removeProperty('--share-right');
+      cardEl.style.removeProperty('--share-origin-x');
+      return;
+    }
+
+    const gutter = 12;
+    const cardWidth = cardEl.offsetWidth || Math.min(380, viewportWidth - gutter * 2);
+    const cardHeight = cardEl.offsetHeight || 396;
+
+    const preferredLeft = triggerRect.right - cardWidth + 46;
+    const left = Math.round(
+      Math.max(gutter, Math.min(preferredLeft, viewportWidth - cardWidth - gutter))
+    );
+    const top = Math.round(
+      Math.max(gutter, Math.min(triggerRect.bottom + 10, viewportHeight - cardHeight - gutter))
+    );
+    const triggerCenterX = triggerRect.left + triggerRect.width / 2;
+    const originX = Math.round(Math.max(24, Math.min(triggerCenterX - left, cardWidth - 24)));
+
+    cardEl.style.setProperty('--share-top', `${top}px`);
+    cardEl.style.setProperty('--share-left', `${left}px`);
+    cardEl.style.setProperty('--share-right', 'auto');
+    cardEl.style.setProperty('--share-origin-x', `${originX}px`);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    updateAnchoredPosition();
+
+    const ro =
+      typeof ResizeObserver !== 'undefined' && cardRef.current
+        ? new ResizeObserver(updateAnchoredPosition)
+        : null;
+    if (ro && cardRef.current) {
+      ro.observe(cardRef.current);
+    }
+
+    const handleViewportResize = () => {
+      setIsMobileSheet(window.innerWidth <= MOBILE_SHEET_BREAKPOINT);
+      updateAnchoredPosition();
+    };
+
+    window.addEventListener('resize', handleViewportResize, { passive: true });
+    window.addEventListener('scroll', updateAnchoredPosition, { passive: true });
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', handleViewportResize);
+      window.removeEventListener('scroll', updateAnchoredPosition);
+    };
+  }, [isOpen, updateAnchoredPosition]);
+
   useEffect(() => {
     if (!isOpen) return;
     previousFocusRef.current = document.activeElement;
@@ -53,11 +138,19 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
     sound.playPop();
     const focusTimer = setTimeout(() => closeBtnRef.current?.focus(), 20);
 
+    const handlePointerDownOutside = (event) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (cardRef.current && cardRef.current.contains(target)) return;
+      if (target instanceof Element && target.closest('[data-share-trigger="true"]')) return;
+      onCloseRef.current?.();
+    };
+
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
-        onClose();
+        onCloseRef.current?.();
         return;
       }
 
@@ -77,9 +170,11 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
       }
     };
 
+    document.addEventListener('pointerdown', handlePointerDownOutside);
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       clearTimeout(focusTimer);
+      document.removeEventListener('pointerdown', handlePointerDownOutside);
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = prevOverflow;
       if (copyTimerRef.current) {
@@ -90,7 +185,7 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
         previousFocusRef.current.focus();
       }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -112,19 +207,34 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
     }, 2000);
   };
 
+  const handleNativeShare = async () => {
+    sound.playClick();
+    const result = await triggerNativeShare(metadata);
+    if (result.status === 'shared') {
+      sound.playSuccess();
+      showToast?.('Shared successfully', 'success');
+      onCloseRef.current?.();
+    } else if (result.status === 'fallback') {
+      showToast?.('Use a sharing option below to share', 'info');
+    }
+  };
+
   const handleClose = () => {
     sound.playClick();
-    onClose();
+    onCloseRef.current?.();
   };
 
   return (
-    <motion.div
-      className="share-modal-backdrop"
-      onClick={handleClose}
-      initial={shouldReduceMotion ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.18, ease: 'easeOut' }}
-    >
+    <div className="share-modal-root">
+      <motion.div
+        className="share-modal-backdrop"
+        onClick={handleClose}
+        initial={shouldReduceMotion ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
+        transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.18, ease: 'easeOut' }}
+      />
+
       <motion.div
         ref={cardRef}
         role="dialog"
@@ -133,12 +243,25 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
         data-lenis-prevent
         className="share-modal-card"
         onClick={(e) => e.stopPropagation()}
-        initial={shouldReduceMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
+        initial={
+          shouldReduceMotion
+            ? false
+            : isMobileSheet
+              ? { opacity: 0, y: 20 }
+              : { opacity: 0, y: -8, scale: 0.96 }
+        }
+        animate={isMobileSheet ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, scale: 1 }}
+        exit={
+          shouldReduceMotion
+            ? { opacity: 1 }
+            : isMobileSheet
+              ? { opacity: 0, y: 16 }
+              : { opacity: 0, y: -6, scale: 0.965 }
+        }
         transition={
           shouldReduceMotion
             ? { duration: 0 }
-            : { duration: 0.24, ease: [0.16, 1, 0.3, 1] }
+            : { duration: 0.22, ease: [0.16, 1, 0.3, 1] }
         }
       >
         {/* Header */}
@@ -196,7 +319,7 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
           </div>
         </div>
 
-        {/* Social Share Channels */}
+        {/* Social Share Channels (+ optional device native share) */}
         <div className="share-channels-row" role="group" aria-label="Share options">
           {shareTargets.map((target) => {
             const Icon = CHANNEL_ICONS[target.id];
@@ -216,6 +339,19 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
               </a>
             );
           })}
+
+          {nativeShareSupported && (
+            <button
+              type="button"
+              className="share-channel-btn share-native-btn"
+              aria-label="More sharing options"
+              title="More sharing options"
+              onMouseEnter={() => sound.playHover()}
+              onClick={handleNativeShare}
+            >
+              <Share2 size={15} />
+            </button>
+          )}
         </div>
 
         {/* Shareable URL & Copy Link */}
@@ -235,6 +371,6 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
           </button>
         </div>
       </motion.div>
-    </motion.div>
+    </div>
   );
 }
