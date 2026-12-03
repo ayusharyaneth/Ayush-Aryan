@@ -23,7 +23,7 @@
 .bending-page-nav-inner {
   display: flex;
   align-items: stretch;
-  gap: 8px;
+  gap: 6px;
 }
 
 .bending-page-nav-rail {
@@ -36,22 +36,16 @@
   transition: stroke var(--duration-normal) var(--ease-smooth);
 }
 
-.bending-rail-active {
-  stroke: var(--accent);
-  filter: drop-shadow(0 0 6px var(--accent-glow));
-  transition: stroke var(--duration-normal) var(--ease-smooth);
-}
-
 .bending-page-nav-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  padding: 4px 0;
+  padding: 5px 0;
   margin: 0;
 }
 
 .bending-page-nav-item {
-  height: 36px;
+  height: 34px;
   display: flex;
   align-items: center;
 }
@@ -59,7 +53,7 @@
 .bending-page-nav-link {
   display: inline-flex;
   align-items: center;
-  height: 28px;
+  height: 26px;
   padding: 0 4px;
   border-radius: var(--radius-sm);
   font-family: var(--font-family-mono);
@@ -70,7 +64,7 @@
   white-space: nowrap;
   transition:
     color var(--duration-fast) var(--ease-smooth),
-    transform var(--duration-fast) var(--ease-spring);
+    transform 0.28s var(--ease-spring);
 }
 
 .bending-page-nav-link:hover {
@@ -80,7 +74,7 @@
 .bending-page-nav-link.is-active {
   color: var(--text-primary);
   font-weight: 600;
-  transform: translateX(3px);
+  transform: translateX(2px);
 }
 
 .bending-page-nav-link:focus-visible {

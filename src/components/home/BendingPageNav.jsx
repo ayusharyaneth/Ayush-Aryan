@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useId, useRef, useState, useCallback } from 'react';
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'motion/react';
 import { sound } from '../../utils/soundEffects';
 import { smoothScrollTo, cancelSmoothScroll } from '../../utils/smoothScroll';
@@ -13,15 +13,15 @@ const HOME_SECTIONS = [
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 1200px)';
 
-// SVG rail & button alignment geometry (all button centers match cy = RAIL_PAD + index * ITEM_STEP)
-const ITEM_STEP = 36;
+// Subtle rail & button alignment geometry (button centers match cy = RAIL_PAD + index * ITEM_STEP)
+const ITEM_STEP = 34;
 const RAIL_PAD = 22;
-const SVG_WIDTH = 26;
-const SVG_HEIGHT = RAIL_PAD * 2 + (HOME_SECTIONS.length - 1) * ITEM_STEP; // 152px
-const BASE_X = 6;
-const PEAK_X = 18;
+const SVG_WIDTH = 18;
+const SVG_HEIGHT = RAIL_PAD * 2 + (HOME_SECTIONS.length - 1) * ITEM_STEP; // 146px
+const BASE_X = 5;
+const PEAK_X = 10; // Subtle 5px outward bow
 const BEND_HALF_SPAN = 18;
-const BEZIER_TANGENT = BEND_HALF_SPAN * 0.55;
+const BEZIER_TANGENT = BEND_HALF_SPAN * 0.58;
 const RAIL_START_Y = 2;
 const RAIL_END_Y = SVG_HEIGHT - 2;
 
@@ -52,6 +52,7 @@ function buildActiveBendPath(cy) {
 }
 
 export default function BendingPageNav() {
+  const gradId = useId();
   const shouldReduceMotion = useReducedMotion();
   const [isDesktop, setIsDesktop] = useState(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -68,16 +69,19 @@ export default function BendingPageNav() {
   );
   const targetY = RAIL_PAD + activeIndex * ITEM_STEP;
 
+  // Critically-damped spring for fluid, wobble-free travel along the vertical rail
   const rawY = useMotionValue(targetY);
   const smoothY = useSpring(rawY, {
-    stiffness: 340,
-    damping: 32,
-    mass: 0.75
+    stiffness: 200,
+    damping: 27,
+    mass: 0.85
   });
   const activeY = shouldReduceMotion ? rawY : smoothY;
 
   const fullRailPath = useTransform(activeY, buildFullRailPath);
   const activeBendPath = useTransform(activeY, buildActiveBendPath);
+  const gradY1 = useTransform(activeY, (y) => y - BEND_HALF_SPAN);
+  const gradY2 = useTransform(activeY, (y) => y + BEND_HALF_SPAN);
 
   useEffect(() => {
     rawY.set(targetY);
@@ -152,8 +156,7 @@ export default function BendingPageNav() {
         resolveActiveSection();
       },
       {
-        // Upper-middle viewport band handles sections of varying heights cleanly
-        rootMargin: '-28% 0px -48% 0px',
+        rootMargin: '-15% 0px -35% 0px',
         threshold: [0, 0.1, 0.25, 0.5, 0.75, 1]
       }
     );
@@ -204,7 +207,6 @@ export default function BendingPageNav() {
     if (clickLockTimerRef.current) {
       clearTimeout(clickLockTimerRef.current);
     }
-    // Safety release in case smooth scroll ends early or target is already aligned
     clickLockTimerRef.current = setTimeout(() => {
       isClickScrollingRef.current = false;
       clickLockTimerRef.current = null;
@@ -242,6 +244,22 @@ export default function BendingPageNav() {
           fill="none"
           aria-hidden="true"
         >
+          <defs>
+            <motion.linearGradient
+              id={gradId}
+              gradientUnits="userSpaceOnUse"
+              x1="0"
+              x2="0"
+              y1={gradY1}
+              y2={gradY2}
+            >
+              <stop offset="0%" stopColor="var(--accent)" stopOpacity="0" />
+              <stop offset="28%" stopColor="var(--accent)" stopOpacity="0.85" />
+              <stop offset="50%" stopColor="var(--accent)" stopOpacity="1" />
+              <stop offset="72%" stopColor="var(--accent)" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+            </motion.linearGradient>
+          </defs>
           <motion.path
             className="bending-rail-base"
             d={fullRailPath}
@@ -249,9 +267,9 @@ export default function BendingPageNav() {
             strokeLinecap="round"
           />
           <motion.path
-            className="bending-rail-active"
             d={activeBendPath}
-            strokeWidth="2"
+            stroke={`url(#${gradId})`}
+            strokeWidth="1.75"
             strokeLinecap="round"
           />
         </svg>
