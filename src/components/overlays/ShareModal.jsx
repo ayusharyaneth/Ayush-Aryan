@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, Link2, Mail, Share2, X } from 'lucide-react';
 import { motion, useIsPresent, useReducedMotion } from 'motion/react';
 import { FacebookIcon, TelegramIcon, TwitterIcon, WhatsappIcon } from '../common/Icons';
@@ -148,153 +149,167 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
     onCloseRef.current?.();
   };
 
-  return (
-    <motion.div
-      className="share-modal-backdrop"
+  const modalContent = (
+    <div
+      className="share-modal-root"
       style={{ pointerEvents: isPresent ? 'auto' : 'none' }}
-      onClick={handleClose}
-      initial={shouldReduceMotion ? false : { opacity: 0 }}
-      animate={{
-        opacity: 1,
-        transition: shouldReduceMotion ? { duration: 0 } : { duration: 0.22, ease: [0.16, 1, 0.3, 1] }
-      }}
-      exit={
-        shouldReduceMotion
-          ? { opacity: 0, transition: { duration: 0 } }
-          : { opacity: 0, transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }
-      }
     >
+      {/* Dedicated Non-Scrolling Viewport Backdrop Layer (Ensures Mobile GPU Blur) */}
       <motion.div
-        ref={cardRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="share-modal-title"
-        data-lenis-prevent
-        className="share-modal-card"
-        style={{
-          transformOrigin: 'center center',
-          pointerEvents: isPresent ? 'auto' : 'none'
-        }}
-        onClick={(e) => e.stopPropagation()}
-        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94 }}
+        className="share-modal-backdrop"
+        onClick={handleClose}
+        initial={shouldReduceMotion ? false : { opacity: 0 }}
         animate={{
           opacity: 1,
-          scale: 1,
-          transition: shouldReduceMotion ? { duration: 0 } : { duration: 0.24, ease: [0.16, 1, 0.3, 1] }
+          transition: shouldReduceMotion ? { duration: 0 } : { duration: 0.22, ease: [0.16, 1, 0.3, 1] }
         }}
         exit={
           shouldReduceMotion
             ? { opacity: 0, transition: { duration: 0 } }
-            : { opacity: 0, scale: 0.94, transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }
+            : { opacity: 0, transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }
         }
-      >
-        {/* Header */}
-        <div className="share-modal-header">
-          <div className="share-modal-title-group">
-            <h2 id="share-modal-title" className="share-modal-title">
-              Share this website
-            </h2>
-            <p className="share-modal-subtitle">
-              Pass it along or copy the link directly.
-            </p>
-          </div>
+      />
 
-          <button
-            ref={closeBtnRef}
-            type="button"
-            className="btn-icon share-modal-close"
-            onMouseEnter={() => sound.playHover()}
-            onClick={handleClose}
-            aria-label="Close share dialog"
-            title="Close (Esc)"
-          >
-            <X size={15} />
-          </button>
-        </div>
-
-        {/* Stacked Website Preview Card */}
-        <div className="share-preview-stack">
-          <div className="share-preview-layer share-preview-layer-back" aria-hidden="true" />
-          <div className="share-preview-layer share-preview-layer-mid" aria-hidden="true" />
-          <div className="share-preview-front">
-            <div className="share-preview-brand">
-              {!avatarFailed ? (
-                <img
-                  src="/avatars/avatar-primary-128.png"
-                  alt={personal?.name || 'Ayush Aryan'}
-                  width="28"
-                  height="28"
-                  className="share-preview-avatar"
-                  onError={() => setAvatarFailed(true)}
-                />
-              ) : (
-                <span className="share-preview-avatar-fallback" aria-hidden="true">
-                  {(personal?.name || 'A').charAt(0)}
-                </span>
-              )}
-              <div className="share-preview-brand-meta">
-                <span className="share-preview-name">{personal?.name || 'Ayush Aryan'}</span>
-                <span className="share-preview-domain">{displayHost}</span>
-              </div>
+      {/* Centered Positioning Container */}
+      <div className="share-modal-viewport" onClick={handleClose}>
+        <motion.div
+          ref={cardRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="share-modal-title"
+          data-lenis-prevent
+          className="share-modal-card"
+          style={{
+            transformOrigin: 'center center',
+            pointerEvents: isPresent ? 'auto' : 'none'
+          }}
+          onClick={(e) => e.stopPropagation()}
+          initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94 }}
+          animate={{
+            opacity: 1,
+            scale: 1,
+            transition: shouldReduceMotion ? { duration: 0 } : { duration: 0.24, ease: [0.16, 1, 0.3, 1] }
+          }}
+          exit={
+            shouldReduceMotion
+              ? { opacity: 0, transition: { duration: 0 } }
+              : { opacity: 0, scale: 0.94, transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }
+          }
+        >
+          {/* Header */}
+          <div className="share-modal-header">
+            <div className="share-modal-title-group">
+              <h2 id="share-modal-title" className="share-modal-title">
+                Share this website
+              </h2>
+              <p className="share-modal-subtitle">
+                Pass it along or copy the link directly.
+              </p>
             </div>
 
-            <p className="share-preview-headline">{personal?.title || 'Indie Builder · Crypto & Web3'}</p>
-            <p className="share-preview-bio">{metadata.text}</p>
+            <button
+              ref={closeBtnRef}
+              type="button"
+              className="btn-icon share-modal-close"
+              onMouseEnter={() => sound.playHover()}
+              onClick={handleClose}
+              aria-label="Close share dialog"
+              title="Close (Esc)"
+            >
+              <X size={15} />
+            </button>
           </div>
-        </div>
 
-        {/* Social Share Channels (+ optional device native share) */}
-        <div className="share-channels-row" role="group" aria-label="Share options">
-          {shareTargets.map((target) => {
-            const Icon = CHANNEL_ICONS[target.id];
-            return (
-              <a
-                key={target.id}
-                href={target.href}
-                target={target.external ? '_blank' : undefined}
-                rel={target.external ? 'noopener noreferrer' : undefined}
-                className="share-channel-btn"
-                aria-label={`Share via ${target.label}`}
-                title={`Share via ${target.label}`}
+          {/* Stacked Website Preview Card */}
+          <div className="share-preview-stack">
+            <div className="share-preview-layer share-preview-layer-back" aria-hidden="true" />
+            <div className="share-preview-layer share-preview-layer-mid" aria-hidden="true" />
+            <div className="share-preview-front">
+              <div className="share-preview-brand">
+                {!avatarFailed ? (
+                  <img
+                    src="/avatars/avatar-primary-128.png"
+                    alt={personal?.name || 'Ayush Aryan'}
+                    width="28"
+                    height="28"
+                    className="share-preview-avatar"
+                    onError={() => setAvatarFailed(true)}
+                  />
+                ) : (
+                  <span className="share-preview-avatar-fallback" aria-hidden="true">
+                    {(personal?.name || 'A').charAt(0)}
+                  </span>
+                )}
+                <div className="share-preview-brand-meta">
+                  <span className="share-preview-name">{personal?.name || 'Ayush Aryan'}</span>
+                  <span className="share-preview-domain">{displayHost}</span>
+                </div>
+              </div>
+
+              <p className="share-preview-headline">{personal?.title || 'Indie Builder · Crypto & Web3'}</p>
+              <p className="share-preview-bio">{metadata.text}</p>
+            </div>
+          </div>
+
+          {/* Social Share Channels (+ optional device native share) */}
+          <div className="share-channels-row" role="group" aria-label="Share options">
+            {shareTargets.map((target) => {
+              const Icon = CHANNEL_ICONS[target.id];
+              return (
+                <a
+                  key={target.id}
+                  href={target.href}
+                  target={target.external ? '_blank' : undefined}
+                  rel={target.external ? 'noopener noreferrer' : undefined}
+                  className="share-channel-btn"
+                  aria-label={`Share via ${target.label}`}
+                  title={`Share via ${target.label}`}
+                  onMouseEnter={() => sound.playHover()}
+                  onClick={() => sound.playClick()}
+                >
+                  <Icon size={15} />
+                </a>
+              );
+            })}
+
+            {nativeShareSupported && (
+              <button
+                type="button"
+                className="share-channel-btn share-native-btn"
+                aria-label="More sharing options"
+                title="More sharing options"
                 onMouseEnter={() => sound.playHover()}
-                onClick={() => sound.playClick()}
+                onClick={handleNativeShare}
               >
-                <Icon size={15} />
-              </a>
-            );
-          })}
+                <Share2 size={15} />
+              </button>
+            )}
+          </div>
 
-          {nativeShareSupported && (
+          {/* Shareable URL & Copy Link */}
+          <div className="share-link-bar">
+            <span className="share-link-text" title={metadata.url}>
+              {metadata.url}
+            </span>
             <button
               type="button"
-              className="share-channel-btn share-native-btn"
-              aria-label="More sharing options"
-              title="More sharing options"
+              className={`share-copy-btn ${copied ? 'is-copied' : ''}`}
               onMouseEnter={() => sound.playHover()}
-              onClick={handleNativeShare}
+              onClick={handleCopyLink}
+              aria-label={copied ? 'Link copied' : 'Copy website link'}
+              title={copied ? 'Copied' : 'Copy link'}
             >
-              <Share2 size={15} />
+              {copied ? <Check size={14} /> : <Link2 size={14} />}
             </button>
-          )}
-        </div>
-
-        {/* Shareable URL & Copy Link */}
-        <div className="share-link-bar">
-          <span className="share-link-text" title={metadata.url}>
-            {metadata.url}
-          </span>
-          <button
-            type="button"
-            className={`share-copy-btn ${copied ? 'is-copied' : ''}`}
-            onMouseEnter={() => sound.playHover()}
-            onClick={handleCopyLink}
-            aria-label={copied ? 'Link copied' : 'Copy website link'}
-            title={copied ? 'Copied' : 'Copy link'}
-          >
-            {copied ? <Check size={14} /> : <Link2 size={14} />}
-          </button>
-        </div>
-      </motion.div>
-    </motion.div>
+          </div>
+        </motion.div>
+      </div>
+    </div>
   );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalContent, document.body);
+  }
+
+  return modalContent;
 }

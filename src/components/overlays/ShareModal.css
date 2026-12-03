@@ -1,21 +1,52 @@
 /* ==========================================================================
    CENTERED WEBSITE SHARE POPUP CARD
-   Centered overlay across desktop, tablet, and mobile with scale-fade motion.
+   Portal-isolated overlay with full-viewport blur across desktop & mobile.
    ========================================================================== */
 
+.share-modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+}
+
+/* Dedicated non-scrolling backdrop layer guarantees backdrop-filter on mobile Safari & Chrome */
 .share-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 260;
-  background: rgba(0, 0, 0, 0.56);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  z-index: 0;
+  background: rgba(0, 0, 0, 0.72);
+  touch-action: none;
+  will-change: opacity;
+  transform: translateZ(0);
+}
+
+.theme-light .share-modal-backdrop {
+  background: rgba(15, 15, 20, 0.56);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .share-modal-backdrop {
+    background: rgba(0, 0, 0, 0.52);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .theme-light .share-modal-backdrop {
+    background: rgba(15, 15, 20, 0.34);
+  }
+}
+
+.share-modal-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding:
     max(16px, env(safe-area-inset-top, 0px))
     max(16px, env(safe-area-inset-right, 0px))
@@ -23,11 +54,8 @@
     max(16px, env(safe-area-inset-left, 0px));
 }
 
-.theme-light .share-modal-backdrop {
-  background: rgba(15, 15, 20, 0.36);
-}
-
 .share-modal-card {
+  position: relative;
   width: 100%;
   max-width: 400px;
   max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
@@ -318,7 +346,7 @@
 
 /* Mobile Centered Responsive Adjustments */
 @media (max-width: 560px) {
-  .share-modal-backdrop {
+  .share-modal-viewport {
     padding:
       max(12px, env(safe-area-inset-top, 0px))
       max(12px, env(safe-area-inset-right, 0px))
