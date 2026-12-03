@@ -76,7 +76,11 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: color 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateX(0);
+  will-change: transform;
+  transition:
+    color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bending-page-nav-link:not(.is-active):hover {
@@ -86,6 +90,7 @@
 .bending-page-nav-link.is-active {
   color: var(--text-primary);
   font-weight: 600;
+  transform: translateX(-6px);
 }
 
 .bending-page-nav-link:focus-visible {
