@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ExternalLink, X } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { GithubIcon } from '../common/Icons';
@@ -16,7 +16,6 @@ export default function CaseStudyModal({ project, onClose }) {
   const previousFocusRef = useRef(null);
   const isClosingRef = useRef(false);
   const onCloseRef = useRef(onClose);
-  const [failedImageSrc, setFailedImageSrc] = useState(null);
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -79,7 +78,6 @@ export default function CaseStudyModal({ project, onClose }) {
   if (!project) return null;
 
   const hasLiveDemo = Boolean(project.demoUrl && project.demoUrl !== project.githubUrl);
-  const showVisual = Boolean(project.image && failedImageSrc !== project.image);
   const metaItems = [
     project.category && { label: 'Category', value: project.category },
     project.dateLabel && { label: 'Focus', value: project.dateLabel },
@@ -226,19 +224,6 @@ export default function CaseStudyModal({ project, onClose }) {
               </dl>
             )}
           </header>
-
-          {/* Project Visual */}
-          {showVisual && (
-            <div className="case-study-visual">
-              <img
-                src={project.image}
-                alt={project.title}
-                decoding="async"
-                className="case-study-visual-img"
-                onError={() => setFailedImageSrc(project.image)}
-              />
-            </div>
-          )}
 
           {/* Narrative Sections & Tech Stack */}
           <div className="case-study-body">
