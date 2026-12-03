@@ -152,7 +152,6 @@ export default function ProjectsSection({ projects = [], onSelectProject }) {
                   lineHeight: 1.15
                 }}
               >
-                Selected work.{' '}
                 <span
                   style={{
                     fontFamily: 'var(--font-family-serif)',
