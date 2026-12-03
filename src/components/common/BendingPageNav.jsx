@@ -13,13 +13,13 @@ const DEFAULT_HOME_SECTIONS = [
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 1200px)';
 
-// Compact rail & label alignment geometry (button centers match cy = RAIL_PAD + index * ITEM_STEP)
-const ITEM_STEP = 26;
-const RAIL_PAD = 16;
-const SVG_WIDTH = 9;
-const BASE_X = 6.5;
-const MAX_BEND_X = -3.8; // Subtle 3.8px leftward bow toward the active label
-const BEND_HALF_SPAN = 9.5; // 19px active arc framed cleanly inside the 26px row
+// Balanced rail & label alignment geometry (button centers match cy = RAIL_PAD + index * ITEM_STEP)
+const ITEM_STEP = 30;
+const RAIL_PAD = 18;
+const SVG_WIDTH = 10;
+const BASE_X = 7.2;
+const MAX_BEND_X = -4.2; // Subtle 4.2px leftward bow toward the active label
+const BEND_HALF_SPAN = 11; // 22px active arc framed cleanly inside the 30px row
 const SHOULDER_TANGENT = BEND_HALF_SPAN * 0.34;
 const APEX_TANGENT = BEND_HALF_SPAN * 0.36;
 const RAIL_START_Y = 3;
@@ -457,13 +457,13 @@ export default function BendingPageNav({
           <motion.path
             className="bending-rail-base"
             d={fullRailPath}
-            strokeWidth="1.25"
+            strokeWidth="1.35"
             strokeLinecap="round"
           />
           <motion.path
             className="bending-rail-active"
             d={activeBendPath}
-            strokeWidth="1.75"
+            strokeWidth="1.9"
             strokeLinecap="round"
           />
         </svg>

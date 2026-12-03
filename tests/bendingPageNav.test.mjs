@@ -41,15 +41,16 @@ test('Shared BendingPageNav is desktop-only, uses IntersectionObserver, smoothSc
   assert.match(nav, /smoothScrollTo\(/);
   assert.match(nav, /useReducedMotion/);
   assert.match(nav, /aria-current=/);
-  assert.match(nav, /MAX_BEND_X\s*=\s*-3\.8/);
+  assert.match(nav, /MAX_BEND_X\s*=\s*-4\.2/);
   assert.match(nav, /animate\(/);
   assert.match(nav, /clickSeqRef/);
 
   assert.match(css, /\.bending-page-nav\s*\{\s*display:\s*none;/);
   assert.match(css, /@media\s*\(min-width:\s*1200px\)/);
-  assert.match(css, /left:\s*calc\(50%\s*\+\s*\(var\(--max-content-width\)\s*\/\s*2\)\s*\+\s*28px\)/);
+  assert.match(css, /left:\s*calc\(50%\s*\+\s*\(var\(--max-content-width\)\s*\/\s*2\)\s*\+\s*26px\)/);
   assert.match(css, /gap:\s*2px;/);
-  assert.match(css, /height:\s*26px;/);
+  assert.match(css, /height:\s*30px;/);
+  assert.match(css, /font-size:\s*0\.78rem;/);
   assert.match(css, /text-overflow:\s*ellipsis;/);
   assert.match(css, /\.bending-page-nav-link\s*\{[\s\S]*transform:\s*translateX\(0\);/);
   assert.match(css, /\.bending-page-nav-link\.is-active\s*\{[\s\S]*transform:\s*translateX\(-6px\);/);
