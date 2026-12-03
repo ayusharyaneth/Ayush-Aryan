@@ -6,10 +6,10 @@ import {
   BookOpen,
   ExternalLink
 } from 'lucide-react';
-import ChevronsUpDownIcon from '../ui/ChevronsUpDownIcon';
+import ChevronsUpDownIcon from '../common/ChevronsUpDownIcon';
 import { sound } from '../../utils/soundEffects';
 import { haptic } from '../../utils/haptic';
-import { ScrollReveal, ScrollRevealGroup, ScrollRevealItem } from '../ui/ScrollReveal';
+import { ScrollReveal, ScrollRevealGroup, ScrollRevealItem } from '../common/ScrollReveal';
 
 export default function TheCollection({ collection = [] }) {
   // Compact by default: all sections start collapsed

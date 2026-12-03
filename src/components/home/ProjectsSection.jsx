@@ -5,7 +5,7 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 import { sound } from '../../utils/soundEffects';
-import { ScrollReveal } from '../ui/ScrollReveal';
+import { ScrollReveal } from '../common/ScrollReveal';
 
 const getResponsiveImageUrl = (url, width, quality = 75) => {
   if (!url || typeof url !== 'string' || !url.includes('images.unsplash.com')) return url;

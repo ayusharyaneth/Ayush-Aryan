@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { X, ExternalLink, BarChart3 } from 'lucide-react';
-import { GithubIcon } from '../ui/Icons';
+import { GithubIcon } from '../common/Icons';
 import { sound } from '../../utils/soundEffects';
 
 export default function CaseStudyModal({ project, onClose }) {

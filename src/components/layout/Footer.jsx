@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowUp } from 'lucide-react';
 import { sound } from '../../utils/soundEffects';
 import { smoothScrollTo } from '../../utils/smoothScroll';
-import { ScrollReveal } from '../ui/ScrollReveal';
+import { ScrollReveal } from '../common/ScrollReveal';
 import './Footer.css';
 
 const CURRENT_YEAR = new Date().getFullYear();

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { GithubIcon, ExternalLinkIcon } from '../ui/Icons';
+import { GithubIcon, ExternalLinkIcon } from '../common/Icons';
 import { sound } from '../../utils/soundEffects';
 import cachedFallbackData from '../../data/githubContributions.json';
 import './GithubHeatmap.css';

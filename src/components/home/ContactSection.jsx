@@ -7,8 +7,8 @@ import {
   TelegramIcon,
   LinkedinIcon,
   BuyMeACoffeeIcon
-} from '../ui/Icons';
-import EmailShowcase from '../ui/EmailShowcase';
+} from '../common/Icons';
+import EmailShowcase from '../common/EmailShowcase';
 import { sound } from '../../utils/soundEffects';
 import './ContactSection.css';
 

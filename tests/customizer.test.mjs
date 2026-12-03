@@ -16,7 +16,7 @@ test('Navbar trigger button exposes data-settings-trigger, aria-expanded, and an
 });
 
 test('SettingsBar outside-click handler matches trigger via data-settings-trigger and avoids stale aria-label selector', () => {
-  const settingsBar = read('src/components/layout/SettingsBar.jsx');
+  const settingsBar = read('src/components/customizer/SettingsBar.jsx');
   assert.match(settingsBar, /closest\('\[data-settings-trigger="true"\]'\)/);
   assert.doesNotMatch(settingsBar, /closest\('\[aria-label="Settings"\]'\)/);
   assert.match(settingsBar, /role="dialog"/);
@@ -27,11 +27,11 @@ test('SettingsBar outside-click handler matches trigger via data-settings-trigge
 
   const app = read('src/App.jsx');
   assert.match(app, /AnimatePresence/);
-  assert.match(app, /import SettingsBar from '\.\/components\/layout\/SettingsBar'/);
+  assert.match(app, /import SettingsBar from '\.\/components\/customizer\/SettingsBar'/);
 });
 
 test('All accent palettes in index.css define --accent and --accent-border', () => {
-  const css = read('src/index.css');
+  const css = read('src/styles/index.css');
   for (const palette of ['azure', 'violet', 'amber', 'rose', 'monochrome']) {
     const blockMatch = css.match(new RegExp(`\\.palette-${palette}[^{]*\\{[^}]+\\}`));
     assert.ok(blockMatch, `Missing .palette-${palette} block`);
@@ -111,7 +111,7 @@ test('CaseStudyModal and HeroSection QR modal expose dialog ARIA roles and focus
   assert.match(modal, /aria-modal="true"/);
   assert.match(modal, /previousFocusRef/);
 
-  const hero = read('src/components/sections/HeroSection.jsx');
+  const hero = read('src/components/home/HeroSection.jsx');
   assert.match(hero, /role="dialog"/);
   assert.match(hero, /aria-label="Scan QR Code"/);
   assert.match(hero, /qrPrevFocusRef/);
@@ -125,6 +125,6 @@ test('CaseStudyModal and HeroSection QR modal expose dialog ARIA roles and focus
   assert.match(legalPage, /doc\.id === 'cookies' && section\.num === '05'/);
   assert.match(legalPage, /<EmailShowcase/);
 
-  const contact = read('src/components/sections/ContactSection.jsx');
+  const contact = read('src/components/home/ContactSection.jsx');
   assert.match(contact, /<EmailShowcase/);
 });

@@ -2,22 +2,22 @@ import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 
 import { AnimatePresence } from 'motion/react';
 import Navbar from './components/layout/Navbar';
 import MobileBottomNav from './components/layout/MobileBottomNav';
-import HeroSection from './components/sections/HeroSection';
-import ProjectsSection from './components/sections/ProjectsSection';
-// import ExperienceSection from './components/sections/ExperienceSection';
-// import TheCollection from './components/sections/TheCollection';
-import ContactSection from './components/sections/ContactSection';
+import HeroSection from './components/home/HeroSection';
+import ProjectsSection from './components/home/ProjectsSection';
+// import ExperienceSection from './components/home/ExperienceSection';
+// import TheCollection from './components/home/TheCollection';
+import ContactSection from './components/home/ContactSection';
 import Footer from './components/layout/Footer';
 import Toast from './components/overlays/Toast';
-import DotGridSpotlight from './components/ui/DotGridSpotlight';
-import ScrollEdgeVignettes from './components/ui/ScrollEdgeVignettes';
-import GithubHeatmap from './components/sections/GithubHeatmap';
-import { ScrollReveal } from './components/ui/ScrollReveal';
+import DotGridSpotlight from './components/common/DotGridSpotlight';
+import ScrollEdgeVignettes from './components/common/ScrollEdgeVignettes';
+import GithubHeatmap from './components/home/GithubHeatmap';
+import { ScrollReveal } from './components/common/ScrollReveal';
 import SupportPage from './pages/SupportPage';
 import AboutPage from './pages/AboutPage';
 import SkillsPage from './pages/SkillsPage';
 import LegalPage from './pages/LegalPage';
-import SettingsBar from './components/layout/SettingsBar';
+import SettingsBar from './components/customizer/SettingsBar';
 import { legalDocuments } from './data/legalData';
 
 // Secondary Modals & Drawers: Split into asynchronous chunks to keep initial bundle ultra-light

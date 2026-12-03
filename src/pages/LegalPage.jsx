@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { ScrollReveal } from '../components/ui/ScrollReveal';
-import EmailShowcase from '../components/ui/EmailShowcase';
+import { ScrollReveal } from '../components/common/ScrollReveal';
+import EmailShowcase from '../components/common/EmailShowcase';
 import { sound } from '../utils/soundEffects';
 import './LegalPage.css';
 

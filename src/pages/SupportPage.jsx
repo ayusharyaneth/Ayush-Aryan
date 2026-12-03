@@ -15,8 +15,8 @@ import {
   UsdcIcon,
   SolanaIcon,
   GithubIcon
-} from '../components/ui/Icons';
-import { ScrollReveal } from '../components/ui/ScrollReveal';
+} from '../components/common/Icons';
+import { ScrollReveal } from '../components/common/ScrollReveal';
 import { sound } from '../utils/soundEffects';
 import { haptic } from '../utils/haptic';
 import './SupportPage.css';

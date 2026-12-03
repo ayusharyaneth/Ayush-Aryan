@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import ChevronsUpDownIcon from '../ui/ChevronsUpDownIcon';
+import ChevronsUpDownIcon from '../common/ChevronsUpDownIcon';
 import { sound } from '../../utils/soundEffects';
 import { haptic } from '../../utils/haptic';
-import { ScrollReveal, ScrollRevealGroup, ScrollRevealItem } from '../ui/ScrollReveal';
+import { ScrollReveal, ScrollRevealGroup, ScrollRevealItem } from '../common/ScrollReveal';
 
 export default function ExperienceSection({ experience = [] }) {
   const [expandedIndex, setExpandedIndex] = useState(-1);
