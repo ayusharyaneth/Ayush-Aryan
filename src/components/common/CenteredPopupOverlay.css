@@ -1,0 +1,97 @@
+/* ==========================================================================
+   SHARED CENTERED POPUP OVERLAY INFRASTRUCTURE
+   Portal-isolated backdrop blur & centered scale-fade popup surface.
+   ========================================================================== */
+
+.centered-popup-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+}
+
+.centered-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: rgba(0, 0, 0, 0.72);
+  touch-action: none;
+  will-change: opacity;
+  transform: translateZ(0);
+}
+
+.theme-light .centered-popup-backdrop {
+  background: rgba(15, 15, 20, 0.56);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .centered-popup-backdrop {
+    background: rgba(0, 0, 0, 0.52);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .theme-light .centered-popup-backdrop {
+    background: rgba(15, 15, 20, 0.34);
+  }
+}
+
+.centered-popup-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding:
+    max(16px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+}
+
+.centered-popup-card {
+  position: relative;
+  width: 100%;
+  max-width: 408px;
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: auto 0;
+  border-radius: 22px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-line);
+  box-shadow:
+    var(--shadow-popover),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  padding: 22px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  will-change: transform, opacity;
+}
+
+.theme-light .centered-popup-card {
+  box-shadow:
+    var(--shadow-popover),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+@media (max-width: 560px) {
+  .centered-popup-viewport {
+    padding:
+      max(12px, env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px))
+      max(12px, env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .centered-popup-card {
+    max-width: 384px;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    padding: 18px 16px 18px;
+  }
+}

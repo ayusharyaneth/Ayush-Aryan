@@ -1,7 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import { Sun, Moon, Volume2, VolumeX, Sliders, Check } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import CenteredPopupOverlay from '../common/CenteredPopupOverlay';
 import { sound } from '../../utils/soundEffects';
+import './SettingsBar.css';
 
 export default function SettingsBar({
   theme,
@@ -15,41 +16,7 @@ export default function SettingsBar({
   isOpen,
   setIsOpen
 }) {
-  const panelRef = useRef(null);
-  const shouldReduceMotion = useReducedMotion();
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleClickOutside = (event) => {
-      if (panelRef.current && panelRef.current.contains(event.target)) {
-        return;
-      }
-      // If clicking the settings toggle button itself in the navbar, let its own click handler toggle it
-      if (event.target.closest && event.target.closest('[data-settings-trigger="true"]')) {
-        return;
-      }
-      setIsOpen(false);
-    };
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-        const trigger = document.querySelector('[data-settings-trigger="true"]');
-        if (trigger instanceof HTMLElement) {
-          trigger.focus();
-        }
-      }
-    };
-
-    document.addEventListener('pointerdown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.removeEventListener('pointerdown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, setIsOpen]);
+  const doneBtnRef = useRef(null);
 
   const themes = [
     { id: 'dark', label: 'Dark', icon: Moon },
@@ -91,83 +58,51 @@ export default function SettingsBar({
     setPalette(newPalette);
   };
 
+  const handleClose = () => {
+    setIsOpen(false);
+  };
+
   return (
-    <motion.div
-      ref={panelRef}
-      role="dialog"
-      aria-label="Interface Customizer"
-      initial={
-        shouldReduceMotion
-          ? { opacity: 0 }
-          : {
-              opacity: 0,
-              scale: 0.95,
-              y: -8
-            }
-      }
-      animate={
-        shouldReduceMotion
-          ? { opacity: 1, transition: { duration: 0 } }
-          : {
-              opacity: 1,
-              scale: 1,
-              y: 0,
-              transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
-            }
-      }
-      exit={
-        shouldReduceMotion
-          ? { opacity: 0, transition: { duration: 0 } }
-          : {
-              opacity: 0,
-              scale: 0.95,
-              y: -6,
-              transition: { duration: 0.18, ease: [0.4, 0, 1, 1] }
-            }
-      }
-      style={{
-        position: 'fixed',
-        top: '64px',
-        right: '20px',
-        zIndex: 90,
-        width: '300px',
-        maxWidth: 'calc(100vw - 32px)',
-        transformOrigin: 'top right',
-        pointerEvents: isOpen ? 'auto' : 'none',
-        willChange: 'transform, opacity',
-        background: 'var(--bg-card)',
-        border: '1px solid var(--border-glow)',
-        borderRadius: 'var(--radius-lg)',
-        boxShadow: 'var(--shadow-popover)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        padding: '16px',
-        color: 'var(--text-primary)'
-      }}
+    <CenteredPopupOverlay
+      isOpen={isOpen}
+      onClose={handleClose}
+      ariaLabelledBy="settings-modal-title"
+      initialFocusRef={doneBtnRef}
+      cardClassName="settings-popup-card"
     >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', fontWeight: 600 }}>
-          <Sliders size={15} style={{ color: 'var(--accent)' }} />
-          <span>Interface Customizer</span>
+      {/* Header */}
+      <div className="settings-header">
+        <div className="settings-title-group">
+          <div className="settings-title-row">
+            <Sliders size={15} className="settings-title-icon" aria-hidden="true" />
+            <h2 id="settings-modal-title" className="settings-title">
+              Interface Customizer
+            </h2>
+          </div>
+          <p className="settings-subtitle">
+            Personalize appearance, typography, accent hue, and audio cues.
+          </p>
         </div>
+
         <button
+          ref={doneBtnRef}
+          type="button"
+          className="settings-done-btn"
           onClick={() => {
             sound.playClick();
-            setIsOpen(false);
+            handleClose();
           }}
           onMouseEnter={() => sound.playHover()}
-          style={{ fontSize: '0.75rem', color: 'var(--text-muted)', padding: '2px 6px', borderRadius: '4px' }}
+          title="Close (Esc)"
         >
           Done
         </button>
       </div>
 
       {/* Theme Mode */}
-      <div style={{ marginBottom: '16px' }}>
-        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
-          Color Appearance
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px' }}>
+      <div className="settings-group">
+        <div className="settings-group-label">Color Appearance</div>
+        <div className="settings-grid-2">
           {themes.map((t) => {
             const Icon = t.icon;
             const active = theme === t.id;
@@ -178,21 +113,9 @@ export default function SettingsBar({
                 aria-pressed={active}
                 onClick={() => handleThemeChange(t.id)}
                 onMouseEnter={() => sound.playHover()}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
-                  padding: '7px 10px',
-                  borderRadius: 'var(--radius-sm)',
-                  fontSize: '0.78rem',
-                  background: active ? 'var(--accent-tint)' : 'var(--bg-muted)',
-                  border: `1px solid ${active ? 'var(--accent-border)' : 'var(--border-secondary)'}`,
-                  color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
-                  fontWeight: active ? 600 : 400
-                }}
+                className={`settings-option-btn ${active ? 'is-active' : ''}`}
               >
-                <Icon size={13} style={{ color: active ? 'var(--accent)' : 'inherit' }} />
+                <Icon size={14} />
                 <span>{t.label}</span>
               </button>
             );
@@ -201,11 +124,9 @@ export default function SettingsBar({
       </div>
 
       {/* Font Family */}
-      <div style={{ marginBottom: '16px' }}>
-        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
-          Typographic Rhythm
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
+      <div className="settings-group">
+        <div className="settings-group-label">Typographic Rhythm</div>
+        <div className="settings-grid-3">
           {fonts.map((f) => {
             const active = font === f.id;
             return (
@@ -215,19 +136,10 @@ export default function SettingsBar({
                 aria-pressed={active}
                 onClick={() => handleFontChange(f.id)}
                 onMouseEnter={() => sound.playHover()}
-                style={{
-                  padding: '6px 4px',
-                  borderRadius: 'var(--radius-sm)',
-                  fontSize: '0.75rem',
-                  background: active ? 'var(--accent-tint)' : 'var(--bg-muted)',
-                  border: `1px solid ${active ? 'var(--accent-border)' : 'var(--border-secondary)'}`,
-                  color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
-                  textAlign: 'center',
-                  fontWeight: active ? 600 : 400
-                }}
+                className={`settings-option-btn settings-font-btn ${active ? 'is-active' : ''}`}
               >
-                <div>{f.label}</div>
-                <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '2px' }}>{f.preview}</div>
+                <span>{f.label}</span>
+                <span className="settings-font-preview">{f.preview}</span>
               </button>
             );
           })}
@@ -235,11 +147,9 @@ export default function SettingsBar({
       </div>
 
       {/* Accent Color Palette */}
-      <div style={{ marginBottom: '16px' }}>
-        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
-          Accent Hue
-        </div>
-        <div style={{ display: 'flex', gap: '8px', justifyContent: 'space-between' }}>
+      <div className="settings-group">
+        <div className="settings-group-label">Accent Hue</div>
+        <div className="settings-palette-row">
           {palettes.map((p) => {
             const active = palette === p.id;
             return (
@@ -251,19 +161,10 @@ export default function SettingsBar({
                 onClick={() => handlePaletteChange(p.id)}
                 onMouseEnter={() => sound.playHover()}
                 title={p.label}
+                className={`settings-swatch-btn ${active ? 'is-active' : ''}`}
                 style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '50%',
                   background: p.color,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  position: 'relative',
-                  border: active ? '2px solid var(--text-primary)' : '2px solid transparent',
-                  boxShadow: active ? `0 0 10px ${p.color}` : 'none',
-                  transform: active ? 'scale(1.1)' : 'scale(1)',
-                  transition: 'transform 0.15s ease'
+                  boxShadow: active ? `0 0 10px ${p.color}` : 'none'
                 }}
               >
                 {active && <Check size={14} color="#000" strokeWidth={3} />}
@@ -274,32 +175,22 @@ export default function SettingsBar({
       </div>
 
       {/* Audio Sound Engine */}
-      <div style={{ paddingTop: '10px', borderTop: '1px solid var(--border-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+      <div className="settings-audio-row">
         <div>
-          <div style={{ fontSize: '0.78rem', fontWeight: 500 }}>Interface Audio</div>
-          <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Synthesized haptic sound cues</div>
+          <div className="settings-audio-title">Interface Audio</div>
+          <div className="settings-audio-desc">Synthesized haptic sound cues</div>
         </div>
         <button
           type="button"
           aria-pressed={!soundMuted}
           onClick={handleSoundToggle}
           onMouseEnter={() => sound.playHover()}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '5px 10px',
-            borderRadius: 'var(--radius-sm)',
-            fontSize: '0.75rem',
-            background: soundMuted ? 'var(--bg-muted)' : 'var(--accent-tint)',
-            border: `1px solid ${soundMuted ? 'var(--border-secondary)' : 'var(--accent-border)'}`,
-            color: soundMuted ? 'var(--text-muted)' : 'var(--text-primary)'
-          }}
+          className={`settings-audio-btn ${!soundMuted ? 'is-enabled' : ''}`}
         >
-          {soundMuted ? <VolumeX size={13} /> : <Volume2 size={13} style={{ color: 'var(--accent)' }} />}
+          {soundMuted ? <VolumeX size={13} /> : <Volume2 size={13} />}
           <span>{soundMuted ? 'Muted' : 'Enabled'}</span>
         </button>
       </div>
-    </motion.div>
+    </CenteredPopupOverlay>
   );
 }

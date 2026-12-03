@@ -274,13 +274,13 @@ export default function App() {
 
   // Pause Lenis smooth scroll while blocking modal dialogs are open
   useEffect(() => {
-    const isModalOpen = Boolean(selectedCaseStudy) || isCommandOpen || isShareOpen;
+    const isModalOpen = Boolean(selectedCaseStudy) || isCommandOpen || isShareOpen || isSettingsOpen;
     if (isModalOpen) {
       window.lenis?.stop();
     } else {
       window.lenis?.start();
     }
-  }, [selectedCaseStudy, isCommandOpen, isShareOpen]);
+  }, [selectedCaseStudy, isCommandOpen, isShareOpen, isSettingsOpen]);
 
   // Global Anchor Smooth Scroll Interceptor
   useEffect(() => {

@@ -15,18 +15,43 @@ test('Navbar trigger button exposes data-settings-trigger, aria-expanded, and an
   assert.match(navbar, /shouldReduceMotion/);
 });
 
-test('SettingsBar outside-click handler matches trigger via data-settings-trigger and avoids stale aria-label selector', () => {
+test('SettingsBar uses shared CenteredPopupOverlay with scale-fade, blur backdrop, Escape, and focus lock', () => {
   const settingsBar = read('src/components/customizer/SettingsBar.jsx');
-  assert.match(settingsBar, /closest\('\[data-settings-trigger="true"\]'\)/);
-  assert.doesNotMatch(settingsBar, /closest\('\[aria-label="Settings"\]'\)/);
-  assert.match(settingsBar, /role="dialog"/);
-  assert.match(settingsBar, /maxWidth:\s*'calc\(100vw - 32px\)'/);
-  assert.match(settingsBar, /event\.key === 'Escape'/);
-  assert.match(settingsBar, /transformOrigin:\s*'top right'/);
-  assert.match(settingsBar, /useReducedMotion/);
+  const settingsCss = read('src/components/customizer/SettingsBar.css');
+  const overlay = read('src/components/common/CenteredPopupOverlay.jsx');
+  const overlayCss = read('src/components/common/CenteredPopupOverlay.css');
+
+  assert.match(settingsBar, /import CenteredPopupOverlay from '\.\.\/common\/CenteredPopupOverlay'/);
+  assert.match(settingsBar, /<CenteredPopupOverlay/);
+  assert.match(settingsBar, /ariaLabelledBy="settings-modal-title"/);
+  assert.match(settingsBar, /Done/);
+  assert.match(settingsBar, /Color Appearance/);
+  assert.match(settingsBar, /Typographic Rhythm/);
+  assert.match(settingsBar, /Accent Hue/);
+  assert.match(settingsBar, /Interface Audio/);
+
+  assert.match(overlay, /role="dialog"/);
+  assert.match(overlay, /aria-modal="true"/);
+  assert.match(overlay, /createPortal/);
+  assert.match(overlay, /useIsPresent/);
+  assert.match(overlay, /previousFocusRef/);
+  assert.match(overlay, /document\.body\.style\.overflow = 'hidden'/);
+  assert.match(overlay, /e\.key === 'Escape'/);
+  assert.match(overlay, /e\.key === 'Tab'/);
+  assert.match(overlay, /transformOrigin:\s*'center center'/);
+  assert.match(overlay, /scale:\s*0\.94/);
+  assert.match(overlay, /useReducedMotion/);
+
+  assert.match(overlayCss, /\.centered-popup-root\s*\{[\s\S]*z-index:\s*1050;/);
+  assert.match(overlayCss, /\.centered-popup-backdrop[\s\S]*backdrop-filter:\s*blur\(8px\)/);
+  assert.match(overlayCss, /\.centered-popup-viewport\s*\{[\s\S]*align-items:\s*center;[\s\S]*justify-content:\s*center;/);
+  assert.match(overlayCss, /\.centered-popup-card\s*\{[\s\S]*max-width:\s*408px;[\s\S]*border-radius:\s*22px;/);
+  assert.match(overlayCss, /env\(safe-area-inset-bottom/);
+  assert.match(settingsCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 
   const app = read('src/App.jsx');
   assert.match(app, /AnimatePresence/);
+  assert.match(app, /isShareOpen \|\| isSettingsOpen/);
   assert.match(app, /import SettingsBar from '\.\/components\/customizer\/SettingsBar'/);
 });
 
