@@ -37,6 +37,9 @@ test('CaseStudyModal implements centered floating popup card, outside click, foc
   assert.match(modal, /onClick=\{\(e\) => e\.stopPropagation\(\)\}/);
   assert.match(modal, /useReducedMotion/);
   assert.match(modal, /case-study-eyebrow-num/);
+  assert.doesNotMatch(modal, /Why I Built It/);
+  assert.match(modal, /How It Works/);
+  assert.match(modal, /Outcome/);
   assert.doesNotMatch(modal, /case-study-visual/);
   assert.match(modal, /rel="noopener noreferrer"/);
 

@@ -89,23 +89,22 @@ export default function CaseStudyModal({ project, onClose }) {
     project.metrics && { label: 'Highlights', value: project.metrics }
   ].filter(Boolean);
 
-  const narrativeRows = [
-    {
-      num: '01',
-      heading: 'Why I Built It',
-      text: project.caseStudy?.problem || project.description
-    },
+  const rawNarrativeRows = [
     project.caseStudy?.solution && {
-      num: '02',
       heading: 'How It Works',
       text: project.caseStudy.solution
     },
     (project.caseStudy?.outcome || project.metrics) && {
-      num: project.caseStudy?.solution ? '03' : '02',
       heading: 'Outcome',
       text: project.caseStudy?.outcome || project.metrics
     }
   ].filter((row) => row && row.text);
+
+  const narrativeRows = rawNarrativeRows.map((row, idx) => ({
+    ...row,
+    num: `0${idx + 1}`
+  }));
+  const hasBodyContent = narrativeRows.length > 0 || project.technologies?.length > 0;
 
   const handleClose = () => {
     if (isClosingRef.current) return;
@@ -223,7 +222,7 @@ export default function CaseStudyModal({ project, onClose }) {
               )}
             </div>
 
-            {project.description && project.description !== narrativeRows[0]?.text && (
+            {project.description && (
               <p className="case-study-summary">{project.description}</p>
             )}
 
@@ -240,33 +239,35 @@ export default function CaseStudyModal({ project, onClose }) {
           </header>
 
           {/* Narrative Sections & Tech Stack */}
-          <div className="case-study-body">
-            {narrativeRows.map((row) => (
-              <section key={row.num} className="case-study-row">
-                <div className="case-study-row-aside">
-                  <span className="case-study-row-num">{row.num} /</span>
-                  <h3 className="case-study-row-heading">{row.heading}</h3>
-                </div>
-                <p className="case-study-row-text">{row.text}</p>
-              </section>
-            ))}
+          {hasBodyContent && (
+            <div className="case-study-body">
+              {narrativeRows.map((row) => (
+                <section key={row.heading} className="case-study-row">
+                  <div className="case-study-row-aside">
+                    <span className="case-study-row-num">{row.num} /</span>
+                    <h3 className="case-study-row-heading">{row.heading}</h3>
+                  </div>
+                  <p className="case-study-row-text">{row.text}</p>
+                </section>
+              ))}
 
-            {project.technologies?.length > 0 && (
-              <section className="case-study-row" aria-label="Built with">
-                <div className="case-study-row-aside">
-                  <span className="case-study-row-num">0{narrativeRows.length + 1} /</span>
-                  <h3 className="case-study-row-heading">Built With</h3>
-                </div>
-                <ul className="case-study-tech-list">
-                  {project.technologies.map((tech) => (
-                    <li key={tech} className="case-study-tech-item">
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
+              {project.technologies?.length > 0 && (
+                <section className="case-study-row" aria-label="Built with">
+                  <div className="case-study-row-aside">
+                    <span className="case-study-row-num">0{narrativeRows.length + 1} /</span>
+                    <h3 className="case-study-row-heading">Built With</h3>
+                  </div>
+                  <ul className="case-study-tech-list">
+                    {project.technologies.map((tech) => (
+                      <li key={tech} className="case-study-tech-item">
+                        {tech}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
+          )}
         </div>
       </motion.div>
     </motion.div>
