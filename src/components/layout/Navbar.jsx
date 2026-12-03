@@ -4,6 +4,7 @@ import {
   X,
   Moon,
   Sun,
+  Share2,
   Search
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
@@ -14,6 +15,7 @@ import './Navbar.css';
 export default function Navbar({
   theme,
   setTheme,
+  onShare,
   onOpenCommand,
   onToggleSettings,
   isSettingsOpen,
@@ -422,6 +424,22 @@ export default function Navbar({
 
         {/* Action Controls & Triggers */}
         <div className="navbar-actions">
+          {/* Share Website Trigger */}
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onShare?.();
+            }}
+            onMouseEnter={() => sound.playHover()}
+            className="btn-icon navbar-share-btn"
+            style={{ width: '32px', height: '32px' }}
+            title="Share website"
+            aria-label="Share website"
+          >
+            <Share2 size={15} />
+          </button>
+
           {/* Search Trigger */}
           <button
             onClick={() => {

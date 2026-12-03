@@ -24,10 +24,12 @@ import { legalDocuments } from './data/legalData';
 // Secondary Modals & Drawers: Split into asynchronous chunks to keep initial bundle ultra-light
 const CommandPalette = lazy(() => import('./components/overlays/CommandPalette'));
 const CaseStudyModal = lazy(() => import('./components/overlays/CaseStudyModal'));
+const ShareModal = lazy(() => import('./components/overlays/ShareModal'));
 
 import { portfolioData } from './data/portfolioData';
 import { sound } from './utils/soundEffects';
 import { haptic } from './utils/haptic';
+import { canUseNativeShare, getShareMetadata, triggerNativeShare } from './utils/shareWebsite';
 import { initSmoothScroll, initAnchorScrollListener, smoothScrollTo, resizeSmoothScroll } from './utils/smoothScroll';
 
 const ALLOWED_THEMES = ['dark', 'light'];
@@ -54,11 +56,13 @@ export default function App() {
   // Modal & Drawer State
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
   const [selectedCaseStudy, setSelectedCaseStudy] = useState(null);
   const [toast, setToast] = useState(null);
   const [isCopiedActive, setIsCopiedActive] = useState(false);
   const copiedTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
+  const isSharingRef = useRef(false);
 
   // View Routing: 'home' | 'about' | 'skills' | 'support' | 'privacy' | 'terms' | 'cookies'
   const [currentView, setCurrentView] = useState(() => {
@@ -210,6 +214,29 @@ export default function App() {
     }, 2200);
   }, [showToast]);
 
+  const handleShareWebsite = useCallback(async () => {
+    if (isSharingRef.current) return;
+    const payload = getShareMetadata(portfolioData.personal);
+
+    if (canUseNativeShare(payload)) {
+      isSharingRef.current = true;
+      try {
+        const result = await triggerNativeShare(payload);
+        if (result.status === 'shared') {
+          showToast('Shared successfully', 'success');
+          return;
+        }
+        if (result.status === 'cancelled') {
+          return;
+        }
+      } finally {
+        isSharingRef.current = false;
+      }
+    }
+
+    setIsShareOpen(true);
+  }, [showToast]);
+
   // Global Keyboard Shortcuts Listener
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -261,13 +288,13 @@ export default function App() {
 
   // Pause Lenis smooth scroll while blocking modal dialogs are open
   useEffect(() => {
-    const isModalOpen = Boolean(selectedCaseStudy) || isCommandOpen;
+    const isModalOpen = Boolean(selectedCaseStudy) || isCommandOpen || isShareOpen;
     if (isModalOpen) {
       window.lenis?.stop();
     } else {
       window.lenis?.start();
     }
-  }, [selectedCaseStudy, isCommandOpen]);
+  }, [selectedCaseStudy, isCommandOpen, isShareOpen]);
 
   // Global Anchor Smooth Scroll Interceptor
   useEffect(() => {
@@ -280,6 +307,7 @@ export default function App() {
     const prefetchModals = () => {
       import('./components/overlays/CommandPalette');
       import('./components/overlays/CaseStudyModal');
+      import('./components/overlays/ShareModal');
     };
     if (typeof window !== 'undefined') {
       if ('requestIdleCallback' in window) {
@@ -304,6 +332,7 @@ export default function App() {
       <Navbar
         theme={theme}
         setTheme={handleThemeChange}
+        onShare={handleShareWebsite}
         onOpenCommand={() => setIsCommandOpen(true)}
         onToggleSettings={() => setIsSettingsOpen((prev) => !prev)}
         isSettingsOpen={isSettingsOpen}
@@ -442,6 +471,15 @@ export default function App() {
           <CaseStudyModal
             project={selectedCaseStudy}
             onClose={() => setSelectedCaseStudy(null)}
+          />
+        )}
+
+        {isShareOpen && (
+          <ShareModal
+            isOpen={isShareOpen}
+            onClose={() => setIsShareOpen(false)}
+            personal={portfolioData.personal}
+            showToast={showToast}
           />
         )}
       </Suspense>
