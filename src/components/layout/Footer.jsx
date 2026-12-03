@@ -43,7 +43,7 @@ export default function Footer({ personal = {}, currentView = 'home', onNavigate
                 </div>
 
                 <div className="footer-copy-text">
-                  <span>Uttarakhand, India · Built with React &amp; Vite.</span>
+                  <span>Built with React &amp; Vite.</span>
                 </div>
               </div>
 
