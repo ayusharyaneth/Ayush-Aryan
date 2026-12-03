@@ -5,7 +5,7 @@ import cachedFallbackData from '../data/githubContributions.json';
 import './GithubHeatmap.css';
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const ACTIVITY_START_DATE = '2026-09-01';
+const ACTIVITY_START_DATE = '2026-06-01';
 
 /**
  * Format YYYY-MM-DD into "MMM D, YYYY" (e.g. "Oct 15, 2026")
@@ -76,14 +76,14 @@ export default function GithubHeatmap({
     };
   }, [username]);
 
-  // Transform raw contribution days into calendar weeks (starting from 1 Sep 2026)
+  // Transform raw contribution days into calendar weeks (starting from 1 Jun 2026)
   const { weeks, monthLabels, totalCommits } = useMemo(() => {
     const rawContributions = data?.contributions || [];
     if (!rawContributions.length) {
       return { weeks: [], monthLabels: [], totalCommits: 0 };
     }
 
-    // Filter to start strictly from 1 Sep 2026
+    // Filter to start strictly from 1 Jun 2026
     const filteredByDate = rawContributions.filter(
       (day) => day && day.date >= ACTIVITY_START_DATE
     );
@@ -148,7 +148,7 @@ export default function GithubHeatmap({
       return true;
     });
 
-    // Compute total commits by summing counts from 1 Sep 2026
+    // Compute total commits by summing counts from 1 Jun 2026
     const computedTotal = sorted
       .filter((day) => day && day.date >= ACTIVITY_START_DATE)
       .reduce((acc, curr) => acc + (curr.count || 0), 0);
