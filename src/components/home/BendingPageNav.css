@@ -33,12 +33,10 @@
 
 .bending-rail-base {
   stroke: var(--border-line);
-  transition: stroke var(--duration-normal) var(--ease-smooth);
 }
 
 .bending-rail-active {
   stroke: var(--accent);
-  transition: stroke var(--duration-normal) var(--ease-smooth);
 }
 
 .bending-page-nav-list {
@@ -70,15 +68,16 @@
   color: var(--text-muted);
   text-align: right;
   white-space: nowrap;
-  transition: color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.bending-page-nav-link:hover {
+.bending-page-nav-link:not(.is-active):hover {
   color: var(--text-primary);
 }
 
 .bending-page-nav-link.is-active {
   color: var(--text-primary);
+  font-weight: 600;
 }
 
 .bending-page-nav-link:focus-visible {
@@ -88,6 +87,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bending-page-nav-link {
-    transition: color 0.01ms linear;
+    transition: none;
   }
 }
