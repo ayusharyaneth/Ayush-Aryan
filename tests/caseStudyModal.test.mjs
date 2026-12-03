@@ -36,6 +36,7 @@ test('CaseStudyModal implements centered floating popup card, outside click, foc
   assert.match(modal, /onClick=\{handleClose\}/);
   assert.match(modal, /onClick=\{\(e\) => e\.stopPropagation\(\)\}/);
   assert.match(modal, /useReducedMotion/);
+  assert.match(modal, /case-study-eyebrow-num/);
   assert.doesNotMatch(modal, /case-study-visual/);
   assert.match(modal, /rel="noopener noreferrer"/);
 
@@ -44,8 +45,10 @@ test('CaseStudyModal implements centered floating popup card, outside click, foc
   assert.match(css, /\.case-study-backdrop\s*\{[\s\S]*position:\s*fixed;[\s\S]*inset:\s*0;[\s\S]*align-items:\s*center;[\s\S]*justify-content:\s*center;/);
   assert.match(css, /\.case-study-card\s*\{[\s\S]*max-width:\s*740px;[\s\S]*border-radius:\s*20px;/);
   assert.match(css, /\.case-study-popup-body\s*\{[\s\S]*overflow-y:\s*auto;/);
+  assert.match(css, /\.case-study-meta-grid\s*\{[\s\S]*border-radius:\s*12px;/);
   assert.doesNotMatch(css, /\.case-study-visual/);
   assert.match(css, /@media\s*\(max-width:\s*760px\)/);
   assert.match(css, /@media\s*\(max-width:\s*560px\)/);
   assert.match(css, /@media\s*\(max-width:\s*480px\)/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });

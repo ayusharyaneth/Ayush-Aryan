@@ -78,6 +78,10 @@ export default function CaseStudyModal({ project, onClose }) {
   if (!project) return null;
 
   const hasLiveDemo = Boolean(project.demoUrl && project.demoUrl !== project.githubUrl);
+  const eyebrowParts = project.eyebrow ? project.eyebrow.split('/') : [];
+  const eyebrowNum = eyebrowParts.length > 1 ? eyebrowParts[0].trim() : null;
+  const eyebrowLabel =
+    eyebrowParts.length > 1 ? eyebrowParts.slice(1).join('/').trim() : project.eyebrow;
   const metaItems = [
     project.category && { label: 'Category', value: project.category },
     project.dateLabel && { label: 'Focus', value: project.dateLabel },
@@ -139,7 +143,17 @@ export default function CaseStudyModal({ project, onClose }) {
         {/* Pinned Popup Top Chrome */}
         <div className="case-study-popup-header">
           <div className="case-study-eyebrow-row">
-            {project.eyebrow && <span className="case-study-eyebrow">{project.eyebrow}</span>}
+            {project.eyebrow && (
+              <span className="case-study-eyebrow">
+                {eyebrowNum && (
+                  <>
+                    <span className="case-study-eyebrow-num">{eyebrowNum}</span>
+                    <span className="case-study-eyebrow-sep" aria-hidden="true">/</span>
+                  </>
+                )}
+                <span>{eyebrowLabel}</span>
+              </span>
+            )}
             {project.status && (
               <span className="case-study-status">
                 <span className="case-study-status-dot" aria-hidden="true" />
