@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
-import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'motion/react';
+import { animate, motion, useMotionValue, useTransform, useReducedMotion } from 'motion/react';
 import { sound } from '../../utils/soundEffects';
 import { smoothScrollTo, cancelSmoothScroll, getHeaderOffset } from '../../utils/smoothScroll';
 import './BendingPageNav.css';
@@ -14,17 +14,17 @@ const HOME_SECTIONS = [
 const DESKTOP_MEDIA_QUERY = '(min-width: 1200px)';
 
 // Compact rail & label alignment geometry (button centers match cy = RAIL_PAD + index * ITEM_STEP)
-const ITEM_STEP = 32;
-const RAIL_PAD = 20;
-const SVG_WIDTH = 14;
-const SVG_HEIGHT = RAIL_PAD * 2 + (HOME_SECTIONS.length - 1) * ITEM_STEP; // 136px
-const BASE_X = 10;
-const MAX_BEND_X = -4; // Subtle 4px leftward bow toward the active label
-const BEND_HALF_SPAN = 11.5; // 23px active arc framed cleanly inside the 32px row
+const ITEM_STEP = 28;
+const RAIL_PAD = 18;
+const SVG_WIDTH = 12;
+const SVG_HEIGHT = RAIL_PAD * 2 + (HOME_SECTIONS.length - 1) * ITEM_STEP; // 120px
+const BASE_X = 8.5;
+const MAX_BEND_X = -3.8; // Subtle 3.8px leftward bow toward the active label
+const BEND_HALF_SPAN = 10.5; // 21px active arc framed cleanly inside the 28px row
 const SHOULDER_TANGENT = BEND_HALF_SPAN * 0.34;
 const APEX_TANGENT = BEND_HALF_SPAN * 0.36;
-const RAIL_START_Y = 4;
-const RAIL_END_Y = SVG_HEIGHT - 4;
+const RAIL_START_Y = 3;
+const RAIL_END_Y = SVG_HEIGHT - 3;
 const BOUNDARY_HYSTERESIS_PX = 10;
 
 function getSectionY(sectionId) {
@@ -74,8 +74,11 @@ function detectActiveSection(currentActiveId = 'top', { useHysteresis = false } 
     return 'top';
   }
 
-  if (docHeight > 0 && scrollY + winHeight >= docHeight - 48) {
-    return 'contact';
+  if (docHeight > 0 && scrollY + winHeight >= docHeight - 16) {
+    const contactEl = document.getElementById('contact');
+    if (contactEl && contactEl.getBoundingClientRect().top <= winHeight * 0.75) {
+      return 'contact';
+    }
   }
 
   const headerOffset = getHeaderOffset();
@@ -148,50 +151,108 @@ export default function BendingPageNav() {
   const clickLockTimerRef = useRef(null);
   const clickSeqRef = useRef(0);
 
+  const initialY = getSectionY(activeId);
+  const cy = useMotionValue(initialY);
+  const bend = useMotionValue(1);
+  const targetYRef = useRef(initialY);
+  const yAnimRef = useRef(null);
+  const bendAnimRef = useRef(null);
+  const bendPhaseRef = useRef('rest');
+
+  const fullRailPath = useTransform([cy, bend], buildFullRailPath);
+  const activeBendPath = useTransform([cy, bend], buildActiveBendPath);
+
   useEffect(() => {
     activeIdRef.current = activeId;
   }, [activeId]);
 
+  useEffect(() => {
+    return () => {
+      yAnimRef.current?.stop();
+      bendAnimRef.current?.stop();
+    };
+  }, []);
+
   const targetY = getSectionY(activeId);
 
-  // Critically-damped travel spring + flatten-then-bend arrival choreography
-  const targetYMV = useMotionValue(targetY);
-  const rawY = useMotionValue(targetY);
-  const smoothY = useSpring(rawY, {
-    stiffness: 260,
-    damping: 29,
-    mass: 0.72
-  });
-  const activeY = shouldReduceMotion ? rawY : smoothY;
-
-  // Flatten the bend while traveling between items, then bow outward smoothly on arrival
-  const desiredBend = useTransform([activeY, targetYMV], ([cy, ty]) => {
-    const dist = Math.abs(ty - cy);
-    if (dist >= 8) return 0;
-    return 1 - dist / 8;
-  });
-  const smoothBend = useSpring(desiredBend, {
-    stiffness: 340,
-    damping: 28,
-    mass: 0.5
-  });
-  const staticBend = useMotionValue(1);
-  const activeBend = shouldReduceMotion ? staticBend : smoothBend;
-
-  const fullRailPath = useTransform([activeY, activeBend], buildFullRailPath);
-  const activeBendPath = useTransform([activeY, activeBend], buildActiveBendPath);
-
+  // Two-phase flatten-slide-bloom choreography matching reference video
   useLayoutEffect(() => {
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
-      targetYMV.jump(targetY);
-      rawY.jump(targetY);
-      smoothY.jump(targetY);
+      targetYRef.current = targetY;
+      cy.jump(targetY);
+      bend.jump(1);
+      bendPhaseRef.current = 'rest';
       return;
     }
-    targetYMV.set(targetY);
-    rawY.set(targetY);
-  }, [targetY, targetYMV, rawY, smoothY]);
+
+    if (shouldReduceMotion) {
+      yAnimRef.current?.stop();
+      bendAnimRef.current?.stop();
+      targetYRef.current = targetY;
+      cy.jump(targetY);
+      bend.jump(1);
+      bendPhaseRef.current = 'rest';
+      return;
+    }
+
+    targetYRef.current = targetY;
+    const travelDist = Math.abs(targetY - cy.get());
+
+    const startBloom = () => {
+      if (bendPhaseRef.current === 'blooming' || bendPhaseRef.current === 'rest') return;
+      bendPhaseRef.current = 'blooming';
+      bendAnimRef.current?.stop();
+      bendAnimRef.current = animate(bend, 1, {
+        type: 'spring',
+        stiffness: 280,
+        damping: 24,
+        mass: 0.55,
+        onComplete: () => {
+          if (bendPhaseRef.current === 'blooming') {
+            bendPhaseRef.current = 'rest';
+          }
+        }
+      });
+    };
+
+    if (travelDist < 0.5) {
+      if (bendPhaseRef.current !== 'rest' && bend.get() < 0.99) {
+        startBloom();
+      }
+      return;
+    }
+
+    if (bendPhaseRef.current !== 'flattening') {
+      bendPhaseRef.current = 'flattening';
+      bendAnimRef.current?.stop();
+      bendAnimRef.current = animate(bend, 0, {
+        duration: 0.095,
+        ease: [0.4, 0, 0.2, 1]
+      });
+    }
+
+    const bloomThreshold = Math.min(5, Math.max(2.5, travelDist * 0.22));
+    yAnimRef.current = animate(cy, targetY, {
+      type: 'spring',
+      stiffness: 230,
+      damping: 28,
+      mass: 0.72,
+      onUpdate: (latestY) => {
+        if (
+          bendPhaseRef.current === 'flattening' &&
+          Math.abs(targetYRef.current - latestY) <= bloomThreshold
+        ) {
+          startBloom();
+        }
+      },
+      onComplete: () => {
+        if (Math.abs(targetYRef.current - cy.get()) <= 0.5) {
+          startBloom();
+        }
+      }
+    });
+  }, [targetY, shouldReduceMotion, cy, bend]);
 
   // Track wide desktop viewport so observer/listeners stay inactive on mobile & tablet
   useEffect(() => {
@@ -278,7 +339,6 @@ export default function BendingPageNav() {
     window.addEventListener('touchmove', handleUserInterrupt, { passive: true });
     window.addEventListener('keydown', handleKeyInterrupt, { passive: true });
 
-    // Initial sync after mount in case layout/hash shifted scroll position
     scheduleSync(false);
 
     return () => {
@@ -300,6 +360,11 @@ export default function BendingPageNav() {
     setActiveId(sectionId);
     isClickScrollingRef.current = true;
     const seq = ++clickSeqRef.current;
+
+    if (window.history && window.history.replaceState) {
+      const nextUrl = sectionId === 'top' ? window.location.pathname : `#${sectionId}`;
+      window.history.replaceState(null, '', nextUrl);
+    }
 
     if (clickLockTimerRef.current) {
       clearTimeout(clickLockTimerRef.current);

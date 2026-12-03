@@ -268,12 +268,9 @@ body {
   background-size: 40px 40px;
 }
 
-/* Performance: Skip rendering and paint work for off-screen sections until scrolled into view */
-#activity,
-#work,
+/* Performance: Skip rendering and paint work for hidden off-screen sections */
 #experience,
-#collection,
-#contact {
+#collection {
   content-visibility: auto;
   contain-intrinsic-size: auto 500px;
 }

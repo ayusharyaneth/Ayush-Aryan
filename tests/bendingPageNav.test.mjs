@@ -40,9 +40,11 @@ test('BendingPageNav is desktop-only, uses IntersectionObserver, smoothScrollTo,
   assert.match(nav, /smoothScrollTo\(/);
   assert.match(nav, /useReducedMotion/);
   assert.match(nav, /aria-current=/);
-  assert.match(nav, /MAX_BEND_X\s*=\s*-4/);
-  assert.match(nav, /desiredBend/);
+  assert.match(nav, /MAX_BEND_X\s*=\s*-3\.8/);
+  assert.match(nav, /animate\(/);
   assert.match(nav, /clickSeqRef/);
+  assert.match(css, /gap:\s*4px;/);
+  assert.match(css, /height:\s*28px;/);
 
   assert.match(css, /\.bending-page-nav\s*\{\s*display:\s*none;/);
   assert.match(css, /@media\s*\(min-width:\s*1200px\)/);
