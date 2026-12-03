@@ -87,14 +87,7 @@ export default function CaseStudyModal({ project, onClose }) {
 
   const introText = project.description || project.tagline;
   const contextLine = [project.category, project.dateLabel].filter(Boolean).join(' · ');
-  const highlightItems = project.metrics
-    ? project.metrics
-        .split('·')
-        .map((item) => item.trim())
-        .filter(Boolean)
-    : [];
-  const outcomeText = project.caseStudy?.outcome;
-  const hasHighlightsBlock = highlightItems.length > 0 || Boolean(outcomeText);
+  const highlightSummary = project.caseStudy?.outcome || project.metrics;
   const hasActions = Boolean(project.githubUrl || hasLiveDemo);
 
   const handleClose = () => {
@@ -205,20 +198,11 @@ export default function CaseStudyModal({ project, onClose }) {
               {introText && <p className="case-study-summary">{introText}</p>}
             </header>
 
-            {/* Key Highlights & Outcome */}
-            {hasHighlightsBlock && (
+            {/* Highlights */}
+            {highlightSummary && (
               <section className="case-study-section" aria-label="Highlights">
                 <span className="case-study-section-label">Highlights</span>
-                {highlightItems.length > 0 && (
-                  <ul className="case-study-highlights-list">
-                    {highlightItems.map((item) => (
-                      <li key={item} className="case-study-highlight-chip">
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {outcomeText && <p className="case-study-outcome">{outcomeText}</p>}
+                <p className="case-study-outcome">{highlightSummary}</p>
               </section>
             )}
 

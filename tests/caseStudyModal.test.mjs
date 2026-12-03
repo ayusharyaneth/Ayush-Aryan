@@ -39,8 +39,9 @@ test('CaseStudyModal implements compact centered popup card, highlights, stack, 
   assert.match(modal, /onClick=\{\(e\) => e\.stopPropagation\(\)\}/);
   assert.match(modal, /useReducedMotion/);
   assert.match(modal, /case-study-eyebrow-num/);
-  assert.match(modal, /case-study-highlights-list/);
+  assert.match(modal, /case-study-outcome/);
   assert.match(modal, /case-study-actions-bar/);
+  assert.doesNotMatch(modal, /case-study-highlights-list/);
   assert.doesNotMatch(modal, /Built With/);
   assert.doesNotMatch(modal, /Why I Built It/);
   assert.doesNotMatch(modal, /How It Works/);

@@ -216,11 +216,11 @@
   margin: 0;
 }
 
-/* 2. Concise Sections (Highlights & Stack) */
+/* 2. Concise Highlights */
 .case-study-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   padding-top: 14px;
   border-top: 1px dashed var(--border-dashed);
 }
@@ -234,33 +234,12 @@
   color: var(--text-muted);
 }
 
-.case-study-highlights-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.case-study-highlight-chip {
-  font-family: var(--font-family-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: var(--text-primary);
-  background: var(--bg-muted);
-  border: 1px solid var(--border-primary);
-  border-radius: var(--radius-full);
-  padding: 4px 10px;
-  line-height: 1.3;
-}
-
 .case-study-outcome {
   font-family: var(--font-body);
-  font-size: 0.85rem;
-  line-height: 1.55;
+  font-size: 0.87rem;
+  line-height: 1.58;
   color: var(--text-secondary);
-  margin: 2px 0 0;
+  margin: 0;
 }
 
 /* 3. Primary & Secondary Actions */
