@@ -23,7 +23,7 @@
 .bending-page-nav-inner {
   display: flex;
   align-items: stretch;
-  gap: 6px;
+  gap: 8px;
 }
 
 .bending-page-nav-rail {
@@ -36,17 +36,22 @@
   transition: stroke var(--duration-normal) var(--ease-smooth);
 }
 
+.bending-rail-active {
+  stroke: var(--accent);
+  transition: stroke var(--duration-normal) var(--ease-smooth);
+}
+
 .bending-page-nav-list {
   list-style: none;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  padding: 5px 0;
+  padding: 4px 0;
   margin: 0;
 }
 
 .bending-page-nav-item {
-  height: 34px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -55,7 +60,7 @@
 .bending-page-nav-link {
   display: inline-flex;
   align-items: center;
-  height: 26px;
+  height: 24px;
   padding: 0 4px;
   border-radius: var(--radius-sm);
   font-family: var(--font-family-mono);
@@ -65,9 +70,7 @@
   color: var(--text-muted);
   text-align: right;
   white-space: nowrap;
-  transition:
-    color var(--duration-fast) var(--ease-smooth),
-    transform 0.28s var(--ease-spring);
+  transition: color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bending-page-nav-link:hover {
@@ -76,8 +79,6 @@
 
 .bending-page-nav-link.is-active {
   color: var(--text-primary);
-  font-weight: 600;
-  transform: translateX(-2px);
 }
 
 .bending-page-nav-link:focus-visible {
@@ -88,9 +89,5 @@
 @media (prefers-reduced-motion: reduce) {
   .bending-page-nav-link {
     transition: color 0.01ms linear;
-  }
-
-  .bending-page-nav-link.is-active {
-    transform: none;
   }
 }

@@ -1,5 +1,12 @@
-import React, { useEffect, useId, useRef, useState, useCallback } from 'react';
-import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'motion/react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  useVelocity,
+  useReducedMotion
+} from 'motion/react';
 import { sound } from '../../utils/soundEffects';
 import { smoothScrollTo, cancelSmoothScroll } from '../../utils/smoothScroll';
 import './BendingPageNav.css';
@@ -13,46 +20,47 @@ const HOME_SECTIONS = [
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 1200px)';
 
-// Subtle rail & button alignment geometry (button centers match cy = RAIL_PAD + index * ITEM_STEP)
-const ITEM_STEP = 34;
-const RAIL_PAD = 22;
-const SVG_WIDTH = 18;
-const SVG_HEIGHT = RAIL_PAD * 2 + (HOME_SECTIONS.length - 1) * ITEM_STEP; // 146px
-const BASE_X = 13;
-const PEAK_X = 8; // Subtle 5px bow leftward toward the active label
-const BEND_HALF_SPAN = 18;
-const BEZIER_TANGENT = BEND_HALF_SPAN * 0.58;
-const RAIL_START_Y = 2;
-const RAIL_END_Y = SVG_HEIGHT - 2;
+// Compact rail & button alignment geometry (button centers match cy = RAIL_PAD + index * ITEM_STEP)
+const ITEM_STEP = 32;
+const RAIL_PAD = 20;
+const SVG_WIDTH = 16;
+const SVG_HEIGHT = RAIL_PAD * 2 + (HOME_SECTIONS.length - 1) * ITEM_STEP; // 136px
+const BASE_X = 11;
+const MAX_BEND_X = -4.5; // Subtle 4.5px leftward bow toward the active label
+const BEND_HALF_SPAN = 12; // Tight 24px arc matching the reference curve height
+const BEZIER_TANGENT = BEND_HALF_SPAN * 0.56;
+const RAIL_START_Y = 4;
+const RAIL_END_Y = SVG_HEIGHT - 4;
 
-function buildFullRailPath(cy) {
+function buildFullRailPath([cy, bendFactor]) {
   const y0 = cy - BEND_HALF_SPAN;
   const y1 = cy + BEND_HALF_SPAN;
+  const peakX = BASE_X + MAX_BEND_X * bendFactor;
   const c = BEZIER_TANGENT;
 
   return (
     `M ${BASE_X} ${RAIL_START_Y} ` +
     `L ${BASE_X} ${y0.toFixed(2)} ` +
-    `C ${BASE_X} ${(y0 + c).toFixed(2)}, ${PEAK_X} ${(cy - c).toFixed(2)}, ${PEAK_X} ${cy.toFixed(2)} ` +
-    `C ${PEAK_X} ${(cy + c).toFixed(2)}, ${BASE_X} ${(y1 - c).toFixed(2)}, ${BASE_X} ${y1.toFixed(2)} ` +
+    `C ${BASE_X} ${(y0 + c).toFixed(2)}, ${peakX.toFixed(2)} ${(cy - c).toFixed(2)}, ${peakX.toFixed(2)} ${cy.toFixed(2)} ` +
+    `C ${peakX.toFixed(2)} ${(cy + c).toFixed(2)}, ${BASE_X} ${(y1 - c).toFixed(2)}, ${BASE_X} ${y1.toFixed(2)} ` +
     `L ${BASE_X} ${RAIL_END_Y}`
   );
 }
 
-function buildActiveBendPath(cy) {
+function buildActiveBendPath([cy, bendFactor]) {
   const y0 = cy - BEND_HALF_SPAN;
   const y1 = cy + BEND_HALF_SPAN;
+  const peakX = BASE_X + MAX_BEND_X * bendFactor;
   const c = BEZIER_TANGENT;
 
   return (
     `M ${BASE_X} ${y0.toFixed(2)} ` +
-    `C ${BASE_X} ${(y0 + c).toFixed(2)}, ${PEAK_X} ${(cy - c).toFixed(2)}, ${PEAK_X} ${cy.toFixed(2)} ` +
-    `C ${PEAK_X} ${(cy + c).toFixed(2)}, ${BASE_X} ${(y1 - c).toFixed(2)}, ${BASE_X} ${y1.toFixed(2)}`
+    `C ${BASE_X} ${(y0 + c).toFixed(2)}, ${peakX.toFixed(2)} ${(cy - c).toFixed(2)}, ${peakX.toFixed(2)} ${cy.toFixed(2)} ` +
+    `C ${peakX.toFixed(2)} ${(cy + c).toFixed(2)}, ${BASE_X} ${(y1 - c).toFixed(2)}, ${BASE_X} ${y1.toFixed(2)}`
   );
 }
 
 export default function BendingPageNav() {
-  const gradId = useId();
   const shouldReduceMotion = useReducedMotion();
   const [isDesktop, setIsDesktop] = useState(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -62,6 +70,7 @@ export default function BendingPageNav() {
 
   const isClickScrollingRef = useRef(false);
   const clickLockTimerRef = useRef(null);
+  const clickSeqRef = useRef(0);
 
   const activeIndex = Math.max(
     0,
@@ -69,19 +78,31 @@ export default function BendingPageNav() {
   );
   const targetY = RAIL_PAD + activeIndex * ITEM_STEP;
 
-  // Critically-damped spring for fluid, wobble-free travel along the vertical rail
+  // Vertical position spring + velocity-driven flattening while traveling between items
   const rawY = useMotionValue(targetY);
   const smoothY = useSpring(rawY, {
-    stiffness: 200,
-    damping: 27,
-    mass: 0.85
+    stiffness: 260,
+    damping: 29,
+    mass: 0.72
   });
   const activeY = shouldReduceMotion ? rawY : smoothY;
 
-  const fullRailPath = useTransform(activeY, buildFullRailPath);
-  const activeBendPath = useTransform(activeY, buildActiveBendPath);
-  const gradY1 = useTransform(activeY, (y) => y - BEND_HALF_SPAN);
-  const gradY2 = useTransform(activeY, (y) => y + BEND_HALF_SPAN);
+  const yVelocity = useVelocity(smoothY);
+  const rawBendFactor = useTransform(
+    yVelocity,
+    [-320, -25, 0, 25, 320],
+    [0.05, 1, 1, 1, 0.05]
+  );
+  const smoothBendFactor = useSpring(rawBendFactor, {
+    stiffness: 340,
+    damping: 28,
+    mass: 0.5
+  });
+  const staticBendFactor = useMotionValue(1);
+  const activeBendFactor = shouldReduceMotion ? staticBendFactor : smoothBendFactor;
+
+  const fullRailPath = useTransform([activeY, activeBendFactor], buildFullRailPath);
+  const activeBendPath = useTransform([activeY, activeBendFactor], buildActiveBendPath);
 
   useEffect(() => {
     rawY.set(targetY);
@@ -175,6 +196,7 @@ export default function BendingPageNav() {
 
     const handleUserInterrupt = () => {
       if (isClickScrollingRef.current) {
+        clickSeqRef.current += 1;
         cancelSmoothScroll();
         isClickScrollingRef.current = false;
         if (clickLockTimerRef.current) {
@@ -203,17 +225,20 @@ export default function BendingPageNav() {
     sound.playClick();
     setActiveId(sectionId);
     isClickScrollingRef.current = true;
+    const seq = ++clickSeqRef.current;
 
     if (clickLockTimerRef.current) {
       clearTimeout(clickLockTimerRef.current);
     }
     clickLockTimerRef.current = setTimeout(() => {
+      if (clickSeqRef.current !== seq) return;
       isClickScrollingRef.current = false;
       clickLockTimerRef.current = null;
-    }, 1300);
+    }, 1250);
 
     smoothScrollTo(sectionId, {
       onComplete: () => {
+        if (clickSeqRef.current !== seq) return;
         isClickScrollingRef.current = false;
         if (clickLockTimerRef.current) {
           clearTimeout(clickLockTimerRef.current);
@@ -222,6 +247,7 @@ export default function BendingPageNav() {
         setActiveId(sectionId);
       },
       onInterrupt: () => {
+        if (clickSeqRef.current !== seq) return;
         isClickScrollingRef.current = false;
         if (clickLockTimerRef.current) {
           clearTimeout(clickLockTimerRef.current);
@@ -263,31 +289,15 @@ export default function BendingPageNav() {
           fill="none"
           aria-hidden="true"
         >
-          <defs>
-            <motion.linearGradient
-              id={gradId}
-              gradientUnits="userSpaceOnUse"
-              x1="0"
-              x2="0"
-              y1={gradY1}
-              y2={gradY2}
-            >
-              <stop offset="0%" stopColor="var(--accent)" stopOpacity="0" />
-              <stop offset="28%" stopColor="var(--accent)" stopOpacity="0.85" />
-              <stop offset="50%" stopColor="var(--accent)" stopOpacity="1" />
-              <stop offset="72%" stopColor="var(--accent)" stopOpacity="0.85" />
-              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
-            </motion.linearGradient>
-          </defs>
           <motion.path
             className="bending-rail-base"
             d={fullRailPath}
-            strokeWidth="1.5"
+            strokeWidth="1.25"
             strokeLinecap="round"
           />
           <motion.path
+            className="bending-rail-active"
             d={activeBendPath}
-            stroke={`url(#${gradId})`}
             strokeWidth="1.75"
             strokeLinecap="round"
           />
