@@ -20,7 +20,7 @@ test('All portfolio projects contain complete case-study data and existing visua
   }
 });
 
-test('CaseStudyModal implements centered floating popup card, outside click, focus trap, scroll lock, and reduced motion', () => {
+test('CaseStudyModal implements compact centered popup card, highlights, stack, blur portal, and accessibility', () => {
   const modal = read('src/components/overlays/CaseStudyModal.jsx');
   const css = read('src/components/overlays/CaseStudyModal.css');
   const app = read('src/App.jsx');
@@ -28,6 +28,8 @@ test('CaseStudyModal implements centered floating popup card, outside click, foc
   assert.match(modal, /role="dialog"/);
   assert.match(modal, /aria-modal="true"/);
   assert.match(modal, /aria-labelledby="case-study-title"/);
+  assert.match(modal, /createPortal/);
+  assert.match(modal, /useIsPresent/);
   assert.match(modal, /previousFocusRef/);
   assert.match(modal, /scrollBodyRef/);
   assert.match(modal, /document\.body\.style\.overflow = 'hidden'/);
@@ -37,21 +39,22 @@ test('CaseStudyModal implements centered floating popup card, outside click, foc
   assert.match(modal, /onClick=\{\(e\) => e\.stopPropagation\(\)\}/);
   assert.match(modal, /useReducedMotion/);
   assert.match(modal, /case-study-eyebrow-num/);
+  assert.match(modal, /case-study-highlights-list/);
+  assert.match(modal, /case-study-tech-list/);
+  assert.match(modal, /case-study-actions-bar/);
   assert.doesNotMatch(modal, /Why I Built It/);
-  assert.match(modal, /How It Works/);
-  assert.match(modal, /Outcome/);
+  assert.doesNotMatch(modal, /How It Works/);
   assert.doesNotMatch(modal, /case-study-visual/);
   assert.match(modal, /rel="noopener noreferrer"/);
 
   assert.match(app, /<AnimatePresence>[\s\S]*<CaseStudyModal/);
 
-  assert.match(css, /\.case-study-backdrop\s*\{[\s\S]*position:\s*fixed;[\s\S]*inset:\s*0;[\s\S]*align-items:\s*center;[\s\S]*justify-content:\s*center;/);
-  assert.match(css, /\.case-study-card\s*\{[\s\S]*max-width:\s*740px;[\s\S]*border-radius:\s*20px;/);
+  assert.match(css, /\.case-study-root\s*\{[\s\S]*position:\s*fixed;[\s\S]*inset:\s*0;[\s\S]*z-index:\s*1050;/);
+  assert.match(css, /\.case-study-viewport\s*\{[\s\S]*align-items:\s*center;[\s\S]*justify-content:\s*center;/);
+  assert.match(css, /\.case-study-card\s*\{[\s\S]*max-width:\s*500px;[\s\S]*border-radius:\s*20px;/);
   assert.match(css, /\.case-study-popup-body\s*\{[\s\S]*overflow-y:\s*auto;/);
-  assert.match(css, /\.case-study-meta-grid\s*\{[\s\S]*border-radius:\s*12px;/);
   assert.doesNotMatch(css, /\.case-study-visual/);
-  assert.match(css, /@media\s*\(max-width:\s*760px\)/);
   assert.match(css, /@media\s*\(max-width:\s*560px\)/);
-  assert.match(css, /@media\s*\(max-width:\s*480px\)/);
+  assert.match(css, /@media\s*\(max-width:\s*420px\)/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });
