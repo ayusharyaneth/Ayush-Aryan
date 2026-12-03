@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node --test tests/customizer.test.mjs tests/bendingPageNav.test.mjs"
+    "test": "node --test tests/customizer.test.mjs tests/bendingPageNav.test.mjs tests/caseStudyModal.test.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

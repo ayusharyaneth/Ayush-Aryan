@@ -1,0 +1,385 @@
+/* ==========================================================================
+   FULL-SCREEN EDITORIAL PROJECT CASE STUDY VIEW
+   Aligned with the portfolio's minimal schematic/editorial design system.
+   ========================================================================== */
+
+.case-study-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Sticky Top Navigation / Close Bar */
+.case-study-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px dashed var(--border-dashed);
+}
+
+.case-study-topbar-inner {
+  width: 100%;
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.case-study-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 8px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-family-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition:
+    color var(--duration-fast) var(--ease-smooth),
+    background-color var(--duration-fast) var(--ease-smooth);
+}
+
+.case-study-back-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-muted);
+}
+
+.case-study-back-btn:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.case-study-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.case-study-breadcrumb {
+  font-family: var(--font-family-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.case-study-breadcrumb-slash {
+  color: var(--accent);
+  margin-right: 4px;
+}
+
+.case-study-close-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.case-study-close-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.case-study-close-btn:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Main Editorial Canvas */
+.case-study-canvas {
+  width: 100%;
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  padding: 40px 20px 72px;
+}
+
+/* 1. Project Header */
+.case-study-header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 32px;
+}
+
+.case-study-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.case-study-eyebrow {
+  font-family: var(--font-family-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.case-study-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-family-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.case-study-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.case-study-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4.4vw, 2.85rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.case-study-tagline {
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.8vw, 1.15rem);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  max-width: 60ch;
+  margin: 0;
+}
+
+.case-study-summary {
+  font-family: var(--font-body);
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+  max-width: 64ch;
+  margin: 2px 0 0;
+}
+
+/* Metadata Strip */
+.case-study-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin-top: 10px;
+  padding: 18px 0;
+  border-top: 1px dashed var(--border-dashed);
+  border-bottom: 1px dashed var(--border-dashed);
+}
+
+.case-study-meta-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.case-study-meta-label {
+  font-family: var(--font-family-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.case-study-meta-value {
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+/* 2. Project Visual */
+.case-study-visual {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-secondary);
+  margin-bottom: 40px;
+}
+
+.case-study-visual-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 3. Structured Editorial Sections */
+.case-study-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.case-study-row {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 16px 32px;
+  padding: 24px 0;
+  border-top: 1px dashed var(--border-dashed);
+  align-items: baseline;
+}
+
+.case-study-row:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.case-study-row-aside {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.case-study-row-num {
+  font-family: var(--font-family-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.case-study-row-heading {
+  font-family: var(--font-family-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.case-study-row-text {
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  line-height: 1.72;
+  color: var(--text-secondary);
+  max-width: 62ch;
+  margin: 0;
+}
+
+/* 4. Technologies List */
+.case-study-tech-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.case-study-tech-item {
+  font-family: var(--font-family-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-muted);
+  border: 1px solid var(--border-secondary);
+}
+
+/* 5. Footer Actions */
+.case-study-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  padding-top: 24px;
+  border-top: 1px dashed var(--border-dashed);
+}
+
+.case-study-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.case-study-actions .btn-primary:focus-visible,
+.case-study-actions .btn-secondary:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 760px) {
+  .case-study-topbar-inner {
+    padding: 10px 16px;
+  }
+
+  .case-study-esc-chip,
+  .case-study-breadcrumb {
+    display: none;
+  }
+
+  .case-study-canvas {
+    padding: 28px 16px 56px;
+  }
+
+  .case-study-header {
+    margin-bottom: 24px;
+  }
+
+  .case-study-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+  }
+
+  .case-study-visual {
+    margin-bottom: 28px;
+  }
+
+  .case-study-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 20px 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .case-study-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .case-study-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .case-study-actions {
+    width: 100%;
+  }
+
+  .case-study-actions a {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
