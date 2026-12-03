@@ -467,12 +467,15 @@ export default function App() {
           />
         )}
 
-        {selectedCaseStudy && (
-          <CaseStudyModal
-            project={selectedCaseStudy}
-            onClose={() => setSelectedCaseStudy(null)}
-          />
-        )}
+        <AnimatePresence>
+          {selectedCaseStudy && (
+            <CaseStudyModal
+              key={selectedCaseStudy.id || selectedCaseStudy.title}
+              project={selectedCaseStudy}
+              onClose={() => setSelectedCaseStudy(null)}
+            />
+          )}
+        </AnimatePresence>
 
         {isShareOpen && (
           <ShareModal
