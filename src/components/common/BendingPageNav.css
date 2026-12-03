@@ -11,10 +11,9 @@
   .bending-page-nav {
     display: block;
     position: fixed;
-    top: 50%;
-    left: calc(50% + (var(--max-content-width) / 2) + 26px);
-    max-width: calc(50vw - (var(--max-content-width) / 2) - 34px);
-    transform: translateY(-50%);
+    top: clamp(128px, 24vh, 210px);
+    left: calc(50% + (var(--max-content-width) / 2) + 24px);
+    width: min(154px, calc(50% - (var(--max-content-width) / 2) - 34px));
     z-index: 40;
     pointer-events: auto;
     user-select: none;

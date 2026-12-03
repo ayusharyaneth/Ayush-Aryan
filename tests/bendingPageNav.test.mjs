@@ -47,7 +47,9 @@ test('Shared BendingPageNav is desktop-only, uses IntersectionObserver, smoothSc
 
   assert.match(css, /\.bending-page-nav\s*\{\s*display:\s*none;/);
   assert.match(css, /@media\s*\(min-width:\s*1200px\)/);
-  assert.match(css, /left:\s*calc\(50%\s*\+\s*\(var\(--max-content-width\)\s*\/\s*2\)\s*\+\s*26px\)/);
+  assert.match(css, /top:\s*clamp\(128px,\s*24vh,\s*210px\);/);
+  assert.match(css, /left:\s*calc\(50%\s*\+\s*\(var\(--max-content-width\)\s*\/\s*2\)\s*\+\s*24px\)/);
+  assert.match(css, /width:\s*min\(154px,\s*calc\(50%\s*-\s*\(var\(--max-content-width\)\s*\/\s*2\)\s*-\s*34px\)\)/);
   assert.match(css, /gap:\s*2px;/);
   assert.match(css, /height:\s*30px;/);
   assert.match(css, /font-size:\s*0\.78rem;/);
