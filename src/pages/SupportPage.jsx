@@ -17,9 +17,17 @@ import {
   GithubIcon
 } from '../components/common/Icons';
 import { ScrollReveal } from '../components/common/ScrollReveal';
+import BendingPageNav from '../components/common/BendingPageNav';
 import { sound } from '../utils/soundEffects';
 import { haptic } from '../utils/haptic';
 import './SupportPage.css';
+
+const SUPPORT_SECTIONS = [
+  { id: 'support-overview', label: 'Overview' },
+  { id: 'support-quick', label: 'Quick Support' },
+  { id: 'support-crypto', label: 'Crypto' },
+  { id: 'support-why', label: 'Why It Helps' }
+];
 
 export default function SupportPage({
   supportData = {},
@@ -167,10 +175,13 @@ export default function SupportPage({
 
   return (
     <article className="support-layout">
+      <BendingPageNav sections={SUPPORT_SECTIONS} ariaLabel="Support page sections" />
+
       <div className="support-container">
         {/* Blueprint Header Frame (Consistent with AboutPage & SkillsPage) */}
         <ScrollReveal variant="fade-up" distance={16} duration={0.5}>
           <header
+            id="support-overview"
             ref={frameRef}
             onMouseMove={handleMouseMove}
             onMouseEnter={() => setIsHovered(true)}
@@ -223,7 +234,7 @@ export default function SupportPage({
 
         {/* 01 / Quick Support */}
         <ScrollReveal variant="fade-up" distance={16} duration={0.55}>
-          <section className="support-band" aria-labelledby="support-quick-heading">
+          <section id="support-quick" className="support-band" aria-labelledby="support-quick-heading">
             <div className="support-band-aside">
               <span className="support-eyebrow">01 / Quick Support</span>
               <h2 id="support-quick-heading" className="support-band-heading">
@@ -279,7 +290,7 @@ export default function SupportPage({
 
         {/* 02 / Crypto Direct Transfers */}
         <ScrollReveal variant="fade-up" distance={16} duration={0.55}>
-          <section className="support-band" aria-labelledby="support-crypto-heading">
+          <section id="support-crypto" className="support-band" aria-labelledby="support-crypto-heading">
             <div className="support-band-aside">
               <span className="support-eyebrow">02 / Crypto</span>
               <h2 id="support-crypto-heading" className="support-band-heading">
@@ -418,7 +429,7 @@ export default function SupportPage({
 
         {/* 03 / Why It Helps & Closing */}
         <ScrollReveal variant="fade-up" distance={16} duration={0.55}>
-          <section className="support-band" aria-labelledby="support-why-heading">
+          <section id="support-why" className="support-band" aria-labelledby="support-why-heading">
             <div className="support-band-aside">
               <span className="support-eyebrow">03 / Why It Helps</span>
               <h2 id="support-why-heading" className="support-band-heading">

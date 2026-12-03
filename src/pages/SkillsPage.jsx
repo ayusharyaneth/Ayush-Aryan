@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ScrollReveal } from '../components/common/ScrollReveal';
+import BendingPageNav from '../components/common/BendingPageNav';
 import { sound } from '../utils/soundEffects';
 import './SkillsPage.css';
 
@@ -18,13 +19,25 @@ export default function SkillsPage({ skillsData, onNavigate }) {
     };
   }, []);
 
-  if (!skillsData) return null;
+  const groups = useMemo(() => skillsData?.groups || [], [skillsData]);
+  const visibleGroups = useMemo(
+    () => (statusFilter === 'all' ? groups : groups.filter((g) => g.status === statusFilter)),
+    [groups, statusFilter]
+  );
 
-  const groups = skillsData.groups || [];
-  const visibleGroups =
-    statusFilter === 'all'
-      ? groups
-      : groups.filter((g) => g.status === statusFilter);
+  const skillsSections = useMemo(
+    () => [
+      { id: 'skills-overview', label: 'Overview' },
+      ...visibleGroups.map((group) => ({
+        id: `skills-${group.id}`,
+        label: group.navLabel || group.label
+      })),
+      { id: 'skills-evidence', label: 'In Practice' }
+    ],
+    [visibleGroups]
+  );
+
+  if (!skillsData) return null;
 
   const handleMouseMove = (e) => {
     if (!frameRef.current) return;
@@ -43,9 +56,12 @@ export default function SkillsPage({ skillsData, onNavigate }) {
 
   return (
     <article className="skills-page">
+      <BendingPageNav sections={skillsSections} ariaLabel="Skills page sections" />
+
       {/* Blueprint Header Frame */}
       <ScrollReveal variant="fade-up" distance={16} duration={0.5}>
         <header
+          id="skills-overview"
           ref={frameRef}
           onMouseMove={handleMouseMove}
           onMouseEnter={() => setIsHovered(true)}
@@ -114,7 +130,7 @@ export default function SkillsPage({ skillsData, onNavigate }) {
       <ScrollReveal variant="fade-up" distance={16} duration={0.55}>
         <section className="skills-matrix" aria-label="Technical skills and areas of exploration">
           {visibleGroups.map((group) => (
-            <div key={group.id} className="skills-group">
+            <div key={group.id} id={`skills-${group.id}`} className="skills-group">
               <div className="skills-group-header">
                 <span className="skills-group-label">{group.label}</span>
                 <span className={`skills-status-tag ${group.status === 'practical' ? 'practical' : ''}`}>
@@ -137,7 +153,7 @@ export default function SkillsPage({ skillsData, onNavigate }) {
 
       {/* Evidence Strip */}
       <ScrollReveal variant="fade-up" distance={16} duration={0.55}>
-        <section className="skills-evidence-section" aria-labelledby="skills-evidence-heading">
+        <section id="skills-evidence" className="skills-evidence-section" aria-labelledby="skills-evidence-heading">
           <div className="skills-evidence-top">
             <h2 id="skills-evidence-heading" className="skills-evidence-heading">
               See these in practice.

@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { ScrollReveal } from '../components/common/ScrollReveal';
+import BendingPageNav from '../components/common/BendingPageNav';
 import EmailShowcase from '../components/common/EmailShowcase';
 import { sound } from '../utils/soundEffects';
 import './LegalPage.css';
@@ -19,6 +20,17 @@ export default function LegalPage({ doc, onNavigate, onCopyEmail, showToast }) {
     return () => {
       document.title = prevTitle;
     };
+  }, [doc]);
+
+  const legalSections = useMemo(() => {
+    if (!doc) return [];
+    return [
+      { id: `legal-${doc.id}-overview`, label: 'Overview' },
+      ...doc.sections.map((section) => ({
+        id: `legal-${doc.id}-${section.num}`,
+        label: section.navLabel || section.heading
+      }))
+    ];
   }, [doc]);
 
   if (!doc) return null;
@@ -40,8 +52,15 @@ export default function LegalPage({ doc, onNavigate, onCopyEmail, showToast }) {
 
   return (
     <article className="legal-page">
+      <BendingPageNav
+        key={doc.id}
+        sections={legalSections}
+        ariaLabel={`${doc.title} sections`}
+      />
+
       <ScrollReveal variant="fade-up" distance={16} duration={0.5}>
         <header
+          id={`legal-${doc.id}-overview`}
           ref={frameRef}
           onMouseMove={handleMouseMove}
           onMouseEnter={() => setIsHovered(true)}
@@ -96,10 +115,14 @@ export default function LegalPage({ doc, onNavigate, onCopyEmail, showToast }) {
       <div className="legal-sections">
         {doc.sections.map((section) => (
           <ScrollReveal key={section.num} variant="fade-up" distance={14} duration={0.5}>
-            <section className="legal-section" aria-labelledby={`legal-${doc.id}-${section.num}`}>
+            <section
+              id={`legal-${doc.id}-${section.num}`}
+              className="legal-section"
+              aria-labelledby={`legal-${doc.id}-${section.num}-heading`}
+            >
               <div className="legal-section-aside">
                 <span className="legal-section-num">{section.num}</span>
-                <h2 id={`legal-${doc.id}-${section.num}`} className="legal-section-heading">
+                <h2 id={`legal-${doc.id}-${section.num}-heading`} className="legal-section-heading">
                   {section.heading}
                 </h2>
               </div>

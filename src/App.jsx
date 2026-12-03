@@ -3,7 +3,7 @@ import { AnimatePresence } from 'motion/react';
 import Navbar from './components/layout/Navbar';
 import MobileBottomNav from './components/layout/MobileBottomNav';
 import HeroSection from './components/home/HeroSection';
-import BendingPageNav from './components/home/BendingPageNav';
+import BendingPageNav from './components/common/BendingPageNav';
 import ProjectsSection from './components/home/ProjectsSection';
 // import ExperienceSection from './components/home/ExperienceSection';
 // import TheCollection from './components/home/TheCollection';

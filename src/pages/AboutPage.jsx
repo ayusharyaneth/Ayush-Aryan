@@ -2,8 +2,18 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Mail } from 'lucide-react';
 import { GithubIcon, TwitterIcon, TelegramIcon, LinkedinIcon } from '../components/common/Icons';
 import { ScrollReveal } from '../components/common/ScrollReveal';
+import BendingPageNav from '../components/common/BendingPageNav';
 import { sound } from '../utils/soundEffects';
 import './AboutPage.css';
+
+const ABOUT_SECTIONS = [
+  { id: 'about-overview', label: 'Overview' },
+  { id: 'about-story', label: 'Story' },
+  { id: 'about-beyond-academics', label: 'Beyond Academics' },
+  { id: 'about-approach', label: 'Approach' },
+  { id: 'about-current-focus', label: 'Current Focus' },
+  { id: 'about-connect', label: 'Connect' }
+];
 
 export default function AboutPage({
   aboutData,
@@ -55,9 +65,12 @@ export default function AboutPage({
 
   return (
     <article className="about-page">
+      <BendingPageNav sections={ABOUT_SECTIONS} ariaLabel="About page sections" />
+
       {/* Blueprint Intro Frame (Matches Site Hero Signature) */}
       <ScrollReveal variant="fade-up" distance={16} duration={0.5}>
         <header
+          id="about-overview"
           ref={frameRef}
           onMouseMove={handleMouseMove}
           onMouseEnter={() => setIsHovered(true)}
@@ -115,7 +128,7 @@ export default function AboutPage({
 
       {/* Band 1: Asymmetric Story + Pull Quote */}
       <ScrollReveal variant="fade-up" distance={18} duration={0.55}>
-        <section className="about-story-band" aria-labelledby="about-story-heading">
+        <section id="about-story" className="about-story-band" aria-labelledby="about-story-heading">
           <div className="about-story-lead">
             <span className="about-eyebrow">{aboutData.story.label}</span>
             <h2 id="about-story-heading" className="about-pull-quote">
@@ -132,7 +145,7 @@ export default function AboutPage({
 
       {/* Band 2: Interactive Focus Explorer (Desktop) + Clean Inline List (Mobile) */}
       <ScrollReveal variant="fade-up" distance={18} duration={0.55}>
-        <section className="about-explore-band" aria-labelledby="about-interests-heading">
+        <section id="about-beyond-academics" className="about-explore-band" aria-labelledby="about-interests-heading">
           <div className="about-band-header">
             <span className="about-eyebrow">{aboutData.interests.label}</span>
             <h2 id="about-interests-heading" className="about-band-title">
@@ -195,7 +208,7 @@ export default function AboutPage({
 
       {/* Band 3: 3-Column Principles Ledger + Current Focus Strip */}
       <ScrollReveal variant="fade-up" distance={18} duration={0.55}>
-        <section className="about-approach-band" aria-labelledby="about-approach-heading">
+        <section id="about-approach" className="about-approach-band" aria-labelledby="about-approach-heading">
           <div className="about-band-header">
             <span className="about-eyebrow">{aboutData.approach.label}</span>
             <h2 id="about-approach-heading" className="about-band-title">
@@ -213,7 +226,7 @@ export default function AboutPage({
             ))}
           </div>
 
-          <div className="about-focus-strip">
+          <div id="about-current-focus" className="about-focus-strip">
             <div className="about-focus-copy">
               <span className="about-eyebrow">{aboutData.currentFocus.label}</span>
               <p className="about-focus-text">{aboutData.currentFocus.body}</p>
@@ -236,7 +249,7 @@ export default function AboutPage({
 
       {/* Band 4: Minimal Closing Connect Bar */}
       <ScrollReveal variant="fade-up" distance={18} duration={0.55}>
-        <section className="about-connect-band" aria-labelledby="about-connect-heading">
+        <section id="about-connect" className="about-connect-band" aria-labelledby="about-connect-heading">
           <div className="about-connect-copy">
             <span className="about-eyebrow">04 / Connect</span>
             <h2 id="about-connect-heading" className="about-connect-heading">

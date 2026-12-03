@@ -4,7 +4,7 @@ import { sound } from '../../utils/soundEffects';
 import { smoothScrollTo, cancelSmoothScroll, getHeaderOffset } from '../../utils/smoothScroll';
 import './BendingPageNav.css';
 
-const HOME_SECTIONS = [
+const DEFAULT_HOME_SECTIONS = [
   { id: 'top', label: 'Overview' },
   { id: 'activity', label: 'Activity' },
   { id: 'work', label: 'Work' },
@@ -17,25 +17,23 @@ const DESKTOP_MEDIA_QUERY = '(min-width: 1200px)';
 const ITEM_STEP = 28;
 const RAIL_PAD = 18;
 const SVG_WIDTH = 12;
-const SVG_HEIGHT = RAIL_PAD * 2 + (HOME_SECTIONS.length - 1) * ITEM_STEP; // 120px
 const BASE_X = 8.5;
 const MAX_BEND_X = -3.8; // Subtle 3.8px leftward bow toward the active label
 const BEND_HALF_SPAN = 10.5; // 21px active arc framed cleanly inside the 28px row
 const SHOULDER_TANGENT = BEND_HALF_SPAN * 0.34;
 const APEX_TANGENT = BEND_HALF_SPAN * 0.36;
 const RAIL_START_Y = 3;
-const RAIL_END_Y = SVG_HEIGHT - 3;
 const BOUNDARY_HYSTERESIS_PX = 10;
 
-function getSectionY(sectionId) {
+function getSectionY(sections, sectionId) {
   const index = Math.max(
     0,
-    HOME_SECTIONS.findIndex((section) => section.id === sectionId)
+    sections.findIndex((section) => section.id === sectionId)
   );
   return RAIL_PAD + index * ITEM_STEP;
 }
 
-function buildFullRailPath([cy, bendFactor]) {
+function buildFullRailPath([cy, bendFactor, railEndY]) {
   const y0 = cy - BEND_HALF_SPAN;
   const y1 = cy + BEND_HALF_SPAN;
   const peakX = BASE_X + MAX_BEND_X * bendFactor;
@@ -45,7 +43,7 @@ function buildFullRailPath([cy, bendFactor]) {
     `L ${BASE_X} ${y0.toFixed(2)} ` +
     `C ${BASE_X} ${(y0 + SHOULDER_TANGENT).toFixed(2)}, ${peakX.toFixed(2)} ${(cy - APEX_TANGENT).toFixed(2)}, ${peakX.toFixed(2)} ${cy.toFixed(2)} ` +
     `C ${peakX.toFixed(2)} ${(cy + APEX_TANGENT).toFixed(2)}, ${BASE_X} ${(y1 - SHOULDER_TANGENT).toFixed(2)}, ${BASE_X} ${y1.toFixed(2)} ` +
-    `L ${BASE_X} ${RAIL_END_Y}`
+    `L ${BASE_X} ${railEndY}`
   );
 }
 
@@ -61,9 +59,10 @@ function buildActiveBendPath([cy, bendFactor]) {
   );
 }
 
-function detectActiveSection(currentActiveId = 'top', { useHysteresis = false } = {}) {
-  if (typeof window === 'undefined' || typeof document === 'undefined') {
-    return 'top';
+function detectActiveSection(sections, currentActiveId, { useHysteresis = false } = {}) {
+  const fallbackId = sections[0]?.id || 'top';
+  if (typeof window === 'undefined' || typeof document === 'undefined' || !sections.length) {
+    return fallbackId;
   }
 
   const scrollY = window.scrollY || window.pageYOffset || 0;
@@ -71,13 +70,14 @@ function detectActiveSection(currentActiveId = 'top', { useHysteresis = false } 
   const docHeight = document.documentElement.scrollHeight || 0;
 
   if (scrollY <= 40) {
-    return 'top';
+    return fallbackId;
   }
 
-  if (docHeight > 0 && scrollY + winHeight >= docHeight - 16) {
-    const contactEl = document.getElementById('contact');
-    if (contactEl && contactEl.getBoundingClientRect().top <= winHeight * 0.75) {
-      return 'contact';
+  const lastSection = sections[sections.length - 1];
+  if (docHeight > 0 && scrollY + winHeight >= docHeight - 16 && lastSection) {
+    const lastEl = document.getElementById(lastSection.id);
+    if (lastEl && lastEl.getBoundingClientRect().top <= winHeight * 0.78) {
+      return lastSection.id;
     }
   }
 
@@ -86,8 +86,8 @@ function detectActiveSection(currentActiveId = 'top', { useHysteresis = false } 
 
   // Walk sections bottom-to-top to find the deepest visible section occupying the reading anchor
   let candidateId = null;
-  for (let i = HOME_SECTIONS.length - 1; i >= 0; i--) {
-    const section = HOME_SECTIONS[i];
+  for (let i = sections.length - 1; i >= 0; i--) {
+    const section = sections[i];
     const el = document.getElementById(section.id);
     if (!el) continue;
 
@@ -100,7 +100,7 @@ function detectActiveSection(currentActiveId = 'top', { useHysteresis = false } 
 
   if (!candidateId) {
     let minDistance = Infinity;
-    for (const section of HOME_SECTIONS) {
+    for (const section of sections) {
       const el = document.getElementById(section.id);
       if (!el) continue;
       const rect = el.getBoundingClientRect();
@@ -112,7 +112,7 @@ function detectActiveSection(currentActiveId = 'top', { useHysteresis = false } 
     }
   }
 
-  if (!candidateId) return currentActiveId;
+  if (!candidateId) return currentActiveId || fallbackId;
 
   // Hysteresis prevents rapid toggling when paused right on a section boundary
   if (useHysteresis && candidateId !== currentActiveId) {
@@ -132,39 +132,56 @@ function detectActiveSection(currentActiveId = 'top', { useHysteresis = false } 
   return candidateId;
 }
 
-export default function BendingPageNav() {
+export default function BendingPageNav({
+  sections = DEFAULT_HOME_SECTIONS,
+  ariaLabel = 'Page sections'
+}) {
   const shouldReduceMotion = useReducedMotion();
   const [isDesktop, setIsDesktop] = useState(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
     return window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
   });
   const [activeId, setActiveId] = useState(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return 'top';
+    const fallback = sections[0]?.id || 'top';
+    if (typeof window === 'undefined' || !window.matchMedia) return fallback;
     return window.matchMedia(DESKTOP_MEDIA_QUERY).matches
-      ? detectActiveSection('top', { useHysteresis: false })
-      : 'top';
+      ? detectActiveSection(sections, fallback, { useHysteresis: false })
+      : fallback;
   });
 
-  const activeIdRef = useRef(activeId);
+  const resolvedActiveId = sections.some((s) => s.id === activeId)
+    ? activeId
+    : sections[0]?.id || '';
+
+  const svgHeight = RAIL_PAD * 2 + Math.max(0, sections.length - 1) * ITEM_STEP;
+  const railEndY = svgHeight - 3;
+
+  const activeIdRef = useRef(resolvedActiveId);
+  const sectionsRef = useRef(sections);
   const hasMountedRef = useRef(false);
   const isClickScrollingRef = useRef(false);
   const clickLockTimerRef = useRef(null);
   const clickSeqRef = useRef(0);
 
-  const initialY = getSectionY(activeId);
+  const initialY = getSectionY(sections, resolvedActiveId);
   const cy = useMotionValue(initialY);
   const bend = useMotionValue(1);
+  const railEndYMV = useMotionValue(railEndY);
   const targetYRef = useRef(initialY);
   const yAnimRef = useRef(null);
   const bendAnimRef = useRef(null);
   const bendPhaseRef = useRef('rest');
 
-  const fullRailPath = useTransform([cy, bend], buildFullRailPath);
+  const fullRailPath = useTransform([cy, bend, railEndYMV], buildFullRailPath);
   const activeBendPath = useTransform([cy, bend], buildActiveBendPath);
 
   useEffect(() => {
-    activeIdRef.current = activeId;
-  }, [activeId]);
+    activeIdRef.current = resolvedActiveId;
+  }, [resolvedActiveId]);
+
+  useEffect(() => {
+    sectionsRef.current = sections;
+  }, [sections]);
 
   useEffect(() => {
     return () => {
@@ -173,10 +190,12 @@ export default function BendingPageNav() {
     };
   }, []);
 
-  const targetY = getSectionY(activeId);
+  const targetY = getSectionY(sections, resolvedActiveId);
 
   // Two-phase flatten-slide-bloom choreography matching reference video
   useLayoutEffect(() => {
+    railEndYMV.set(railEndY);
+
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
       targetYRef.current = targetY;
@@ -252,7 +271,7 @@ export default function BendingPageNav() {
         }
       }
     });
-  }, [targetY, shouldReduceMotion, cy, bend]);
+  }, [targetY, railEndY, shouldReduceMotion, cy, bend, railEndYMV]);
 
   // Track wide desktop viewport so observer/listeners stay inactive on mobile & tablet
   useEffect(() => {
@@ -271,16 +290,16 @@ export default function BendingPageNav() {
 
   // Scroll-aware active section tracking (IntersectionObserver + rAF scroll sync)
   useEffect(() => {
-    if (!isDesktop || typeof window === 'undefined') return;
+    if (!isDesktop || typeof window === 'undefined' || sections.length < 2) return;
 
-    const sectionElements = HOME_SECTIONS.map((s) => document.getElementById(s.id)).filter(Boolean);
+    const sectionElements = sections.map((s) => document.getElementById(s.id)).filter(Boolean);
     if (!sectionElements.length) return;
 
     let rafId = null;
 
     const syncActiveSection = (useHysteresis = true) => {
       if (isClickScrollingRef.current) return;
-      const nextId = detectActiveSection(activeIdRef.current, { useHysteresis });
+      const nextId = detectActiveSection(sectionsRef.current, activeIdRef.current, { useHysteresis });
       if (nextId !== activeIdRef.current) {
         setActiveId(nextId);
       }
@@ -353,7 +372,7 @@ export default function BendingPageNav() {
       if (rafId !== null) cancelAnimationFrame(rafId);
       if (clickLockTimerRef.current) clearTimeout(clickLockTimerRef.current);
     };
-  }, [isDesktop]);
+  }, [isDesktop, sections]);
 
   const handleSelectSection = useCallback((sectionId) => {
     sound.playClick();
@@ -361,8 +380,12 @@ export default function BendingPageNav() {
     isClickScrollingRef.current = true;
     const seq = ++clickSeqRef.current;
 
+    const firstId = sectionsRef.current[0]?.id;
+    const isTopSection = sectionId === 'top' || sectionId === firstId;
+    const scrollTarget = isTopSection ? 'top' : sectionId;
+
     if (window.history && window.history.replaceState) {
-      const nextUrl = sectionId === 'top' ? window.location.pathname : `#${sectionId}`;
+      const nextUrl = isTopSection ? window.location.pathname : `#${sectionId}`;
       window.history.replaceState(null, '', nextUrl);
     }
 
@@ -373,11 +396,11 @@ export default function BendingPageNav() {
       if (clickSeqRef.current !== seq) return;
       isClickScrollingRef.current = false;
       clickLockTimerRef.current = null;
-      const settledId = detectActiveSection(sectionId, { useHysteresis: false });
+      const settledId = detectActiveSection(sectionsRef.current, sectionId, { useHysteresis: false });
       setActiveId((prev) => (prev === settledId ? prev : settledId));
     }, 1250);
 
-    smoothScrollTo(sectionId, {
+    smoothScrollTo(scrollTarget, {
       onComplete: () => {
         if (clickSeqRef.current !== seq) return;
         isClickScrollingRef.current = false;
@@ -398,20 +421,21 @@ export default function BendingPageNav() {
     });
   }, []);
 
-  if (!isDesktop) return null;
+  if (!isDesktop || sections.length < 2) return null;
 
   return (
-    <nav className="bending-page-nav" aria-label="Page sections">
+    <nav className="bending-page-nav" aria-label={ariaLabel}>
       <div className="bending-page-nav-inner">
         <ul className="bending-page-nav-list">
-          {HOME_SECTIONS.map((section) => {
-            const isActive = activeId === section.id;
+          {sections.map((section) => {
+            const isActive = resolvedActiveId === section.id;
             return (
               <li key={section.id} className="bending-page-nav-item">
                 <button
                   type="button"
                   className={`bending-page-nav-link ${isActive ? 'is-active' : ''}`}
                   aria-current={isActive ? 'location' : undefined}
+                  title={section.label}
                   onMouseEnter={() => sound.playHover()}
                   onClick={() => handleSelectSection(section.id)}
                 >
@@ -425,8 +449,8 @@ export default function BendingPageNav() {
         <svg
           className="bending-page-nav-rail"
           width={SVG_WIDTH}
-          height={SVG_HEIGHT}
-          viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
+          height={svgHeight}
+          viewBox={`0 0 ${SVG_WIDTH} ${svgHeight}`}
           fill="none"
           aria-hidden="true"
         >

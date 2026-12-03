@@ -134,6 +134,7 @@ export const portfolioData = {
         id: "development",
         status: "practical",
         label: "01 / Development & Web",
+        navLabel: "Development",
         badge: "Used in repos",
         items: [
           { name: "TypeScript", note: "DroidScan bot & typed workflows" },
@@ -147,6 +148,7 @@ export const portfolioData = {
         id: "infrastructure",
         status: "practical",
         label: "02 / Linux & Infrastructure",
+        navLabel: "Infrastructure",
         badge: "Used in repos",
         items: [
           { name: "Bash / Shell", note: "KeepAlive root-free heartbeat" },
@@ -160,6 +162,7 @@ export const portfolioData = {
         id: "android",
         status: "practical",
         label: "03 / Android & App Tooling",
+        navLabel: "Android",
         badge: "Used in repos",
         items: [
           { name: "APK Analysis Workflows", note: "VirusTotal v3 & >20 MB Bot API streaming" },
@@ -171,6 +174,7 @@ export const portfolioData = {
         id: "exploring",
         status: "exploring",
         label: "04 / Currently Exploring",
+        navLabel: "Exploring",
         badge: "Exploring",
         items: [
           { name: "Software Security & APK Analysis", note: "Threat summaries & static inspection" },
