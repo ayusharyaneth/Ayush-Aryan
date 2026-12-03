@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { X, ExternalLink, BarChart3 } from 'lucide-react';
-import { GithubIcon } from './Icons';
-import { sound } from '../utils/soundEffects';
+import { GithubIcon } from '../ui/Icons';
+import { sound } from '../../utils/soundEffects';
 
 export default function CaseStudyModal({ project, onClose }) {
   const closeBtnRef = useRef(null);

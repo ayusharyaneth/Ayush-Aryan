@@ -7,7 +7,7 @@ const root = process.cwd();
 const read = (relPath) => fs.readFileSync(path.join(root, relPath), 'utf8');
 
 test('Navbar trigger button exposes data-settings-trigger, aria-expanded, and animated Sliders/X layers', () => {
-  const navbar = read('src/components/Navbar.jsx');
+  const navbar = read('src/components/layout/Navbar.jsx');
   assert.match(navbar, /data-settings-trigger="true"/);
   assert.match(navbar, /aria-expanded=\{isSettingsOpen\}/);
   assert.match(navbar, /<Sliders size=\{15\} \/>/);
@@ -16,7 +16,7 @@ test('Navbar trigger button exposes data-settings-trigger, aria-expanded, and an
 });
 
 test('SettingsBar outside-click handler matches trigger via data-settings-trigger and avoids stale aria-label selector', () => {
-  const settingsBar = read('src/components/SettingsBar.jsx');
+  const settingsBar = read('src/components/layout/SettingsBar.jsx');
   assert.match(settingsBar, /closest\('\[data-settings-trigger="true"\]'\)/);
   assert.doesNotMatch(settingsBar, /closest\('\[aria-label="Settings"\]'\)/);
   assert.match(settingsBar, /role="dialog"/);
@@ -27,7 +27,7 @@ test('SettingsBar outside-click handler matches trigger via data-settings-trigge
 
   const app = read('src/App.jsx');
   assert.match(app, /AnimatePresence/);
-  assert.match(app, /import SettingsBar from '\.\/components\/SettingsBar'/);
+  assert.match(app, /import SettingsBar from '\.\/components\/layout\/SettingsBar'/);
 });
 
 test('All accent palettes in index.css define --accent and --accent-border', () => {
@@ -74,7 +74,7 @@ test('SoundEngine persists mute state in localStorage', async () => {
 });
 
 test('Footer replaces social links with Privacy, Terms, Cookies and renames Back to top to Top', () => {
-  const footer = read('src/components/Footer.jsx');
+  const footer = read('src/components/layout/Footer.jsx');
   assert.match(footer, /href:\s*'\/privacy'/);
   assert.match(footer, /href:\s*'\/terms'/);
   assert.match(footer, /href:\s*'\/cookies'/);
@@ -106,25 +106,25 @@ test('App.jsx routes /privacy, /terms, and /cookies and legalData documents actu
 });
 
 test('CaseStudyModal and HeroSection QR modal expose dialog ARIA roles and focus management', () => {
-  const modal = read('src/components/CaseStudyModal.jsx');
+  const modal = read('src/components/overlays/CaseStudyModal.jsx');
   assert.match(modal, /role="dialog"/);
   assert.match(modal, /aria-modal="true"/);
   assert.match(modal, /previousFocusRef/);
 
-  const hero = read('src/components/HeroSection.jsx');
+  const hero = read('src/components/sections/HeroSection.jsx');
   assert.match(hero, /role="dialog"/);
   assert.match(hero, /aria-label="Scan QR Code"/);
   assert.match(hero, /qrPrevFocusRef/);
 
-  const palette = read('src/components/CommandPalette.jsx');
+  const palette = read('src/components/overlays/CommandPalette.jsx');
   assert.match(palette, /legal-privacy/);
   assert.match(palette, /legal-terms/);
   assert.match(palette, /legal-cookies/);
 
-  const legalPage = read('src/components/LegalPage.jsx');
+  const legalPage = read('src/pages/LegalPage.jsx');
   assert.match(legalPage, /doc\.id === 'cookies' && section\.num === '05'/);
   assert.match(legalPage, /<EmailShowcase/);
 
-  const contact = read('src/components/ContactSection.jsx');
+  const contact = read('src/components/sections/ContactSection.jsx');
   assert.match(contact, /<EmailShowcase/);
 });

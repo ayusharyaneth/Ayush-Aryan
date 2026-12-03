@@ -4,8 +4,8 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { sound } from '../utils/soundEffects';
-import { smoothScrollTo } from '../utils/smoothScroll';
+import { sound } from '../../utils/soundEffects';
+import { smoothScrollTo } from '../../utils/smoothScroll';
 import './MobileBottomNav.css';
 
 const NAV_ITEMS = [

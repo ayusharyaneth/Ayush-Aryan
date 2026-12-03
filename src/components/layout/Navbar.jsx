@@ -7,8 +7,8 @@ import {
   Search
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { sound } from '../utils/soundEffects';
-import { smoothScrollTo, cancelSmoothScroll } from '../utils/smoothScroll';
+import { sound } from '../../utils/soundEffects';
+import { smoothScrollTo, cancelSmoothScroll } from '../../utils/smoothScroll';
 import './Navbar.css';
 
 export default function Navbar({

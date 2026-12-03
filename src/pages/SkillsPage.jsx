@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
-import { ScrollReveal } from './ScrollReveal';
+import { ScrollReveal } from '../components/ui/ScrollReveal';
 import { sound } from '../utils/soundEffects';
 import './SkillsPage.css';
 

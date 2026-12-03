@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { GithubIcon, ExternalLinkIcon } from './Icons';
-import { sound } from '../utils/soundEffects';
-import cachedFallbackData from '../data/githubContributions.json';
+import { GithubIcon, ExternalLinkIcon } from '../ui/Icons';
+import { sound } from '../../utils/soundEffects';
+import cachedFallbackData from '../../data/githubContributions.json';
 import './GithubHeatmap.css';
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

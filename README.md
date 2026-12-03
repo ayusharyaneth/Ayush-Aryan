@@ -46,8 +46,8 @@ A personal portfolio crafted for speed, tactile interaction, and clarity. Design
 </div>
 
 - **Core:** React 19, Vite 8
-- **Animation & Scroll:** Motion, Lenis, Canvas Confetti
-- **UI & Utilities:** Lucide React, QRCode.react, Oxlint
+- **Animation & Scroll:** Motion, Lenis
+- **UI & Tooling:** Lucide React, Oxlint
 
 ---
 

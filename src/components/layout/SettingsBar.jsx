@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Sun, Moon, Volume2, VolumeX, Sliders, Check } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { sound } from '../utils/soundEffects';
+import { sound } from '../../utils/soundEffects';
 
 export default function SettingsBar({
   theme,

@@ -22,11 +22,3 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-
-# Local-only unused assets
-Telegram QR - Black.png
-Telegram QR - White.png
-public/qr-code.webp
-public/favicon.svg
-public/icons.svg
-src/assets/vite.svg

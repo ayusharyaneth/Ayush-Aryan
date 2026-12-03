@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Mail } from 'lucide-react';
-import { GithubIcon, TwitterIcon, TelegramIcon, LinkedinIcon } from './Icons';
-import { ScrollReveal } from './ScrollReveal';
+import { GithubIcon, TwitterIcon, TelegramIcon, LinkedinIcon } from '../components/ui/Icons';
+import { ScrollReveal } from '../components/ui/ScrollReveal';
 import { sound } from '../utils/soundEffects';
 import './AboutPage.css';
 

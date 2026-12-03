@@ -16,8 +16,8 @@ import {
   Heart,
   Shield
 } from 'lucide-react';
-import { sound } from '../utils/soundEffects';
-import { smoothScrollTo } from '../utils/smoothScroll';
+import { sound } from '../../utils/soundEffects';
+import { smoothScrollTo } from '../../utils/smoothScroll';
 
 export default function CommandPalette({
   isOpen,

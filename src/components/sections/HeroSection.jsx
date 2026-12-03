@@ -14,10 +14,10 @@ import {
   TelegramIcon,
   LinkedinIcon,
   BuyMeACoffeeIcon
-} from './Icons';
-import { sound } from '../utils/soundEffects';
-import { haptic } from '../utils/haptic';
-import { ScrollRevealGroup, ScrollRevealItem } from './ScrollReveal';
+} from '../ui/Icons';
+import { sound } from '../../utils/soundEffects';
+import { haptic } from '../../utils/haptic';
+import { ScrollRevealGroup, ScrollRevealItem } from '../ui/ScrollReveal';
 import './HeroSection.css';
 
 export default function HeroSection({ personal, onCopyEmail, onNavigateSupport }) {

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Mail } from 'lucide-react';
-import { sound } from '../utils/soundEffects';
-import { haptic } from '../utils/haptic';
+import { sound } from '../../utils/soundEffects';
+import { haptic } from '../../utils/haptic';
 import './EmailShowcase.css';
 
 /**

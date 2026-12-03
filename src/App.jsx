@@ -1,28 +1,28 @@
 import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import { AnimatePresence } from 'motion/react';
-import Navbar from './components/Navbar';
-import MobileBottomNav from './components/MobileBottomNav';
-import HeroSection from './components/HeroSection';
-import ProjectsSection from './components/ProjectsSection';
-// import ExperienceSection from './components/ExperienceSection';
-// import TheCollection from './components/TheCollection';
-import ContactSection from './components/ContactSection';
-import Footer from './components/Footer';
-import Toast from './components/Toast';
-import DotGridSpotlight from './components/DotGridSpotlight';
-import ScrollEdgeVignettes from './components/ScrollEdgeVignettes';
-import GithubHeatmap from './components/GithubHeatmap';
-import { ScrollReveal } from './components/ScrollReveal';
-import SupportPage from './components/SupportPage';
-import AboutPage from './components/AboutPage';
-import SkillsPage from './components/SkillsPage';
-import LegalPage from './components/LegalPage';
-import SettingsBar from './components/SettingsBar';
+import Navbar from './components/layout/Navbar';
+import MobileBottomNav from './components/layout/MobileBottomNav';
+import HeroSection from './components/sections/HeroSection';
+import ProjectsSection from './components/sections/ProjectsSection';
+// import ExperienceSection from './components/sections/ExperienceSection';
+// import TheCollection from './components/sections/TheCollection';
+import ContactSection from './components/sections/ContactSection';
+import Footer from './components/layout/Footer';
+import Toast from './components/overlays/Toast';
+import DotGridSpotlight from './components/ui/DotGridSpotlight';
+import ScrollEdgeVignettes from './components/ui/ScrollEdgeVignettes';
+import GithubHeatmap from './components/sections/GithubHeatmap';
+import { ScrollReveal } from './components/ui/ScrollReveal';
+import SupportPage from './pages/SupportPage';
+import AboutPage from './pages/AboutPage';
+import SkillsPage from './pages/SkillsPage';
+import LegalPage from './pages/LegalPage';
+import SettingsBar from './components/layout/SettingsBar';
 import { legalDocuments } from './data/legalData';
 
 // Secondary Modals & Drawers: Split into asynchronous chunks to keep initial bundle ultra-light
-const CommandPalette = lazy(() => import('./components/CommandPalette'));
-const CaseStudyModal = lazy(() => import('./components/CaseStudyModal'));
+const CommandPalette = lazy(() => import('./components/overlays/CommandPalette'));
+const CaseStudyModal = lazy(() => import('./components/overlays/CaseStudyModal'));
 
 import { portfolioData } from './data/portfolioData';
 import { sound } from './utils/soundEffects';
@@ -277,9 +277,8 @@ export default function App() {
   // Idle prefetch overlay modals for instant response on user interaction
   useEffect(() => {
     const prefetchModals = () => {
-      import('./components/CommandPalette');
-      import('./components/CaseStudyModal');
-      import('./components/SettingsBar');
+      import('./components/overlays/CommandPalette');
+      import('./components/overlays/CaseStudyModal');
     };
     if (typeof window !== 'undefined') {
       if ('requestIdleCallback' in window) {
