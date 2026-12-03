@@ -175,7 +175,7 @@ test('copyShareUrl handles clipboard success and graceful failure without false 
   }
 });
 
-test('ShareModal opens as primary anchored popup card with toggle, exit motion, native enhancement, and mobile sheet CSS', () => {
+test('ShareModal opens centered across desktop and mobile with scale-fade enter/exit, focus lock, and native enhancement', () => {
   const modal = read('src/components/overlays/ShareModal.jsx');
   const css = read('src/components/overlays/ShareModal.css');
   const app = read('src/App.jsx');
@@ -186,10 +186,10 @@ test('ShareModal opens as primary anchored popup card with toggle, exit motion, 
   assert.match(modal, /role="dialog"/);
   assert.match(modal, /aria-modal="true"/);
   assert.match(modal, /aria-labelledby="share-modal-title"/);
-  assert.match(modal, /\[data-share-trigger="true"\]/);
-  assert.match(modal, /updateAnchoredPosition/);
-  assert.match(modal, /ResizeObserver/);
-  assert.match(modal, /pointerdown/);
+  assert.match(modal, /useIsPresent/);
+  assert.match(modal, /isClosingRef/);
+  assert.match(modal, /transformOrigin:\s*'center center'/);
+  assert.match(modal, /scale:\s*0\.94/);
   assert.match(modal, /canUseNativeShare/);
   assert.match(modal, /triggerNativeShare/);
   assert.match(modal, /previousFocusRef/);
@@ -198,8 +198,9 @@ test('ShareModal opens as primary anchored popup card with toggle, exit motion, 
   assert.match(modal, /e\.key === 'Tab'/);
   assert.match(modal, /useReducedMotion/);
 
-  assert.match(css, /\.share-modal-backdrop\s*\{[\s\S]*z-index:\s*75;/);
-  assert.match(css, /\.share-modal-card\s*\{[\s\S]*position:\s*fixed;[\s\S]*z-index:\s*95;/);
+  assert.match(css, /\.share-modal-backdrop\s*\{[\s\S]*position:\s*fixed;[\s\S]*z-index:\s*260;[\s\S]*align-items:\s*center;[\s\S]*justify-content:\s*center;/);
+  assert.match(css, /\.share-modal-card\s*\{[\s\S]*max-width:\s*400px;[\s\S]*border-radius:\s*20px;/);
+  assert.match(css, /env\(safe-area-inset-bottom/);
   assert.match(css, /\.share-preview-stack/);
   assert.match(css, /@media\s*\(max-width:\s*560px\)/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
