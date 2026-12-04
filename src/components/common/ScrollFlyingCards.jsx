@@ -87,6 +87,12 @@ function CardItem({
     [animationOffset, 0, 0, -animationOffset]
   );
 
+  const x = useTransform(
+    scrollYProgress,
+    [0, 0.4, 0.6, 1],
+    [0, 0, 0, 0]
+  );
+
   const rotate = useTransform(
     scrollYProgress,
     [0, 0.4, 0.6, 1],
@@ -131,7 +137,7 @@ function CardItem({
         style={
           shouldReduceMotion
             ? undefined
-            : { x: 0, y, rotate, opacity, scale, filter }
+            : { x, y, rotate, opacity, scale, filter }
         }
         className={`scroll-flying-card ${cardClassName} ${card.className || ''}`.trim()}
       >
