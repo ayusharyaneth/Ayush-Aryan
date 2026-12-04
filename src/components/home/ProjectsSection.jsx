@@ -253,8 +253,10 @@ export default function ProjectsSection({ projects = [], onSelectProject }) {
                   </div>
                   <div className="project-list-info">
                     <div className="project-list-meta">
-                      <span className="project-list-eyebrow">
-                        0{idx + 1} / {project.category}
+                      <span className="project-card-eyebrow">
+                        <span className="project-card-num">0{idx + 1}</span>
+                        <span className="project-pill-sep">/</span>
+                        <span>{project.category}</span>
                       </span>
                       <span className="project-list-metric">
                         {project.metrics ? project.metrics.split('·')[0].trim() : ''}
