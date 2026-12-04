@@ -166,9 +166,11 @@ test('Navbar maintains stable layout grouping and syncs active indicator across 
   assert.match(navbar, /className="navbar-controls"/);
   assert.match(navbar, /\[updateIndicatorPosition, isScrolled, font\]/);
 
-  assert.match(navbarCss, /\.navbar-brand\s*\{[\s\S]*flex-shrink:\s*0;[\s\S]*white-space:\s*nowrap;/);
-  assert.match(navbarCss, /\.navbar-nav\s*\{[\s\S]*margin-left:\s*auto;[\s\S]*flex-shrink:\s*0;/);
-  assert.match(navbarCss, /\.navbar-controls\s*\{[\s\S]*flex-shrink:\s*0;/);
+  assert.match(navbarCss, /\.navbar-pill\s*\{[\s\S]*display:\s*grid;[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto\s+minmax\(0,\s*1fr\);/);
+  assert.match(navbarCss, /\.navbar-brand\s*\{[\s\S]*grid-column:\s*1;[\s\S]*justify-self:\s*start;[\s\S]*flex-shrink:\s*0;[\s\S]*white-space:\s*nowrap;/);
+  assert.match(navbarCss, /\.navbar-nav\s*\{[\s\S]*grid-column:\s*2;[\s\S]*justify-self:\s*center;[\s\S]*flex-shrink:\s*0;/);
+  assert.match(navbarCss, /\.navbar-controls\s*\{[\s\S]*grid-column:\s*3;[\s\S]*justify-self:\s*end;[\s\S]*flex-shrink:\s*0;/);
   assert.match(navbarCss, /\.navbar-actions\s*\{[\s\S]*flex-shrink:\s*0;/);
   assert.match(navbarCss, /@media\s*\(max-width:\s*840px\)/);
+  assert.match(navbarCss, /@media\s*\(max-width:\s*720px\)[\s\S]*\.navbar-pill\s*\{[\s\S]*display:\s*flex;/);
 });
