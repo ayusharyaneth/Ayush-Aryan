@@ -1,6 +1,6 @@
 /* ==========================================================================
    MORPHING SCROLL-ADAPTIVE NAVBAR
-   Seamless morph from full-width top header to floating dock pill
+   GPU-composited transition from attached top bar to floating glass pill
    ========================================================================== */
 
 .navbar-header {
@@ -10,33 +10,36 @@
   right: 0;
   z-index: 80;
   width: 100%;
-  transition: 
-    background var(--duration-normal) var(--ease-smooth),
-    border-color var(--duration-normal) var(--ease-smooth),
-    padding 0.35s var(--ease-spring);
-}
-
-/* State 1: Flush Header at Top */
-.navbar-header:not(.scrolled) {
-  pointer-events: auto;
-  background: var(--bg-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px dashed var(--border-dashed);
-  padding: 4px 16px;
-}
-
-/* State 2: Scrolled Floating Dock Mode */
-.navbar-header.scrolled {
+  padding: 0 16px;
   pointer-events: none;
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border-bottom: 1px solid transparent;
-  padding: 12px 16px 0;
 }
 
-/* Inner Container that morphs into a floating pill */
+/* Attached Top-of-Page Surface (Fades cleanly on GPU opacity without backdrop flicker) */
+.navbar-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--header-height);
+  z-index: -1;
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px dashed var(--border-dashed);
+  pointer-events: auto;
+  will-change: opacity;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.navbar-header:not(.scrolled)::before {
+  opacity: 1;
+}
+
+.navbar-header.scrolled::before {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Inner Container that morphs via GPU transform + surface tokens (zero reflow) */
 .navbar-pill {
   position: relative;
   pointer-events: auto;
@@ -51,54 +54,56 @@
   box-sizing: border-box;
   height: 48px;
   padding: 0 16px;
-  transition: 
-    border-radius 0.35s var(--ease-spring),
-    background 0.3s ease,
-    border-color 0.3s ease,
-    box-shadow 0.35s var(--ease-spring);
+  will-change: transform, border-radius, background-color, border-color, box-shadow;
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Unscrolled Pill Styling */
+/* State 1: Attached Top-of-Page Position */
 .navbar-header:not(.scrolled) .navbar-pill {
-  height: 48px;
-  padding: 0 16px;
+  transform: translate3d(0, 4px, 0);
   border-radius: 0;
-  background: transparent;
+  background-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border: 1px solid transparent;
   box-shadow: none;
 }
 
-/* Scrolled Pill Styling (Screenshot 2) */
+/* State 2: Floating Glass Pill */
 .navbar-header.scrolled .navbar-pill {
-  height: 48px;
-  padding: 0 16px;
-  border-radius: 14px;
-  background: var(--bg-card);
+  transform: translate3d(0, 12px, 0);
+  border-radius: 15px;
+  background-color: var(--bg-card);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-line);
-  box-shadow: 
+  box-shadow:
     0 14px 34px -4px rgba(0, 0, 0, 0.45),
     0 0 0 1px var(--border-primary),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .theme-dark .navbar-header.scrolled .navbar-pill {
-  background: rgba(20, 20, 24, 0.88);
+  background-color: rgba(20, 20, 24, 0.88);
   border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 
-    0 16px 36px -4px rgba(0, 0, 0, 0.6),
+  box-shadow:
+    0 16px 36px -4px rgba(0, 0, 0, 0.56),
     0 0 0 1px rgba(255, 255, 255, 0.06),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .theme-light .navbar-header.scrolled .navbar-pill {
-  background: rgba(255, 255, 255, 0.88);
+  background-color: rgba(255, 255, 255, 0.9);
   border-color: rgba(0, 0, 0, 0.1);
-  box-shadow: 
+  box-shadow:
     0 12px 30px -4px rgba(0, 0, 0, 0.1),
     0 0 0 1px rgba(0, 0, 0, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 /* Divider lines between brand, links, and actions */
@@ -181,6 +186,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .navbar-header::before,
+  .navbar-pill,
+  .navbar-divider,
+  .navbar-link,
   .navbar-indicator {
     transition: none !important;
   }
@@ -257,10 +266,14 @@
 
 /* Responsive adjustments: Hide desktop nav links on mobile; preserve upper brand and action controls */
 @media (max-width: 720px) {
+  .navbar-header {
+    padding: 0 12px;
+  }
   .navbar-pill {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    padding: 0 12px;
   }
   .navbar-nav {
     display: none !important;
@@ -273,14 +286,11 @@
     display: none !important;
   }
   .navbar-header:not(.scrolled) .navbar-pill {
-    padding: 0 12px;
-  }
-  .navbar-header.scrolled {
-    padding: 8px 12px 0;
+    transform: translate3d(0, 4px, 0);
   }
   .navbar-header.scrolled .navbar-pill {
-    height: 46px;
-    padding: 0 12px;
+    transform: translate3d(0, 8px, 0);
+    border-radius: 14px;
   }
 }
 

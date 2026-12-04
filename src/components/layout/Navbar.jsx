@@ -162,8 +162,8 @@ export default function Navbar({
       const windowHeight = window.innerHeight;
       const docHeight = document.documentElement.scrollHeight;
 
-      // Header morphs to floating pill once scrolled past 25px
-      setIsScrolled(scrollY > 25);
+      // Header morphs cleanly between attached and floating states with hysteresis
+      setIsScrolled((prev) => (prev ? scrollY > 14 : scrollY > 28));
 
       // Prevent fighting with smooth scroll when user clicked a nav link
       if (isClickScrollingRef.current) {
