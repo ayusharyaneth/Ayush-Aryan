@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { legalDocuments } from '../src/data/legalData.js';
+import { portfolioData } from '../src/data/portfolioData.js';
+
+const root = process.cwd();
+const read = (relPath) => fs.readFileSync(path.join(root, relPath), 'utf8');
+
+test('MobileBottomNav resolves section labels per route and tracks active section via IntersectionObserver', () => {
+  const mobileNav = read('src/components/layout/MobileBottomNav.jsx');
+  const app = read('src/App.jsx');
+  const hero = read('src/components/home/HeroSection.jsx');
+  const projects = read('src/components/home/ProjectsSection.jsx');
+  const contact = read('src/components/home/ContactSection.jsx');
+
+  // Homepage section IDs match rendered landmarks
+  for (const id of ['top', 'activity', 'work', 'contact']) {
+    assert.match(mobileNav, new RegExp(`id:\\s*'${id}'`), `Missing homepage section id '${id}'`);
+  }
+  assert.match(hero, /id="top"/);
+  assert.match(app, /id="activity"/);
+  assert.match(projects, /id="work"/);
+  assert.match(contact, /id="contact"/);
+
+  // Secondary & legal routes reuse data-driven sections dynamically
+  assert.match(mobileNav, /portfolioData\?\.skills\?\.groups/);
+  assert.match(mobileNav, /legalDocuments\?\.\[view\]/);
+  for (const docId of ['privacy', 'terms', 'cookies']) {
+    assert.ok(legalDocuments[docId]?.sections?.length >= 5, `Expected legal sections for ${docId}`);
+  }
+  assert.ok(portfolioData.skills?.groups?.length >= 1, 'Expected skills groups');
+
+  // Scroll detection uses IntersectionObserver with hysteresis & sticky top clearance
+  assert.match(mobileNav, /new IntersectionObserver/);
+  assert.match(mobileNav, /MOBILE_TOP_CLEARANCE\s*=\s*64/);
+  assert.match(mobileNav, /BOUNDARY_HYSTERESIS_PX\s*=\s*14/);
+  assert.match(mobileNav, /progressBarRef\.current/);
+  assert.match(mobileNav, /useReducedMotion/);
+});
+
+test('MobileBottomNav highlights active route page from currentView instead of stale Home/scroll state', () => {
+  const mobileNav = read('src/components/layout/MobileBottomNav.jsx');
+
+  assert.match(mobileNav, /const activePageId = currentView === 'home' \? 'top' : currentView;/);
+  assert.match(mobileNav, /const isActive = activePageId === item\.id;/);
+  assert.doesNotMatch(mobileNav, /const isActive = activeSection === item\.id;/);
+
+  // Guard prevents stale activeSection label from leaking across view switches
+  assert.match(mobileNav, /const resolvedActiveSection = viewSections\.some/);
+  assert.match(mobileNav, /popstate/);
+  assert.match(mobileNav, /hashchange/);
+});
+
+test('MobileBottomNav stays strictly isolated to <= 720px and leaves desktop navigation untouched', () => {
+  const mobileNav = read('src/components/layout/MobileBottomNav.jsx');
+  const mobileCss = read('src/components/layout/MobileBottomNav.css');
+
+  assert.match(mobileNav, /const MOBILE_MEDIA_QUERY = '\(max-width: 720px\)'/);
+  assert.match(mobileNav, /if \(!isMobile\) return null;/);
+  assert.match(mobileNav, /if \(!isMobile \|\| typeof window === 'undefined'\) return;/);
+
+  assert.match(mobileCss, /@media \(min-width: 721px\)\s*\{[\s\S]*display:\s*none\s*!important;/);
+  assert.match(mobileCss, /@media \(max-width: 720px\)/);
+});

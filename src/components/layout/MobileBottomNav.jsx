@@ -1,12 +1,20 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   ChevronUp,
   ArrowUpRight
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { portfolioData } from '../../data/portfolioData';
+import { legalDocuments } from '../../data/legalData';
 import { sound } from '../../utils/soundEffects';
-import { smoothScrollTo } from '../../utils/smoothScroll';
+import { smoothScrollTo, cancelSmoothScroll } from '../../utils/smoothScroll';
 import './MobileBottomNav.css';
+
+const MOBILE_MEDIA_QUERY = '(max-width: 720px)';
+const MOBILE_TOP_CLEARANCE = 64; // Account for floating mobile top bar + margin
+const BOUNDARY_HYSTERESIS_PX = 14;
+const PROGRESS_RADIUS = 11;
+const PROGRESS_CIRCUMFERENCE = 2 * Math.PI * PROGRESS_RADIUS;
 
 const NAV_ITEMS = [
   { id: 'top', label: 'Home' },
@@ -15,104 +23,329 @@ const NAV_ITEMS = [
   { id: 'support', label: 'Support' }
 ];
 
+const HOME_SECTIONS = [
+  { id: 'top', label: 'Home' },
+  { id: 'activity', label: 'Activity' },
+  { id: 'work', label: 'Work' },
+  { id: 'contact', label: 'Contact' }
+];
+
+const ABOUT_SECTIONS = [
+  { id: 'about-overview', label: 'About' },
+  { id: 'about-story', label: 'Story' },
+  { id: 'about-beyond-academics', label: 'Beyond Academics' },
+  { id: 'about-approach', label: 'Approach' },
+  { id: 'about-current-focus', label: 'Current Focus' },
+  { id: 'about-connect', label: 'Connect' }
+];
+
+const SUPPORT_SECTIONS = [
+  { id: 'support-overview', label: 'Support' },
+  { id: 'support-quick', label: 'Quick Support' },
+  { id: 'support-crypto', label: 'Crypto' },
+  { id: 'support-why', label: 'Why It Helps' }
+];
+
+const LEGAL_OVERVIEW_LABELS = {
+  privacy: 'Privacy',
+  terms: 'Terms',
+  cookies: 'Cookies'
+};
+
+function getSectionsForView(view) {
+  if (view === 'about') return ABOUT_SECTIONS;
+  if (view === 'support') return SUPPORT_SECTIONS;
+  if (view === 'skills') {
+    const groups = portfolioData?.skills?.groups || [];
+    return [
+      { id: 'skills-overview', label: 'Skills' },
+      ...groups.map((group) => ({
+        id: `skills-${group.id}`,
+        label: group.navLabel || group.label
+      })),
+      { id: 'skills-evidence', label: 'In Practice' }
+    ];
+  }
+
+  const legalDoc = legalDocuments?.[view];
+  if (legalDoc) {
+    return [
+      {
+        id: `legal-${legalDoc.id}-overview`,
+        label: LEGAL_OVERVIEW_LABELS[view] || legalDoc.title || 'Overview'
+      },
+      ...(legalDoc.sections || []).map((section) => ({
+        id: `legal-${legalDoc.id}-${section.num}`,
+        label: section.navLabel || section.heading
+      }))
+    ];
+  }
+
+  return HOME_SECTIONS;
+}
+
+function detectMobileActiveSection(sections, currentActiveId, { useHysteresis = false } = {}) {
+  const fallbackId = sections[0]?.id || 'top';
+  if (typeof window === 'undefined' || typeof document === 'undefined' || !sections.length) {
+    return fallbackId;
+  }
+
+  const mountedSections = sections.filter((section) => document.getElementById(section.id));
+  if (!mountedSections.length) return fallbackId;
+
+  const scrollY = window.scrollY || window.pageYOffset || 0;
+  const winHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+  const docHeight = document.documentElement.scrollHeight || 0;
+
+  if (scrollY <= 48) {
+    return mountedSections[0].id;
+  }
+
+  const lastSection = mountedSections[mountedSections.length - 1];
+  if (docHeight > 0 && scrollY + winHeight >= docHeight - 24 && lastSection) {
+    const lastEl = document.getElementById(lastSection.id);
+    if (lastEl && lastEl.getBoundingClientRect().top <= winHeight * 0.85) {
+      return lastSection.id;
+    }
+  }
+
+  const focalY = MOBILE_TOP_CLEARANCE + Math.min(180, Math.round(winHeight * 0.24));
+  let candidateId = null;
+
+  for (let i = mountedSections.length - 1; i >= 0; i--) {
+    const section = mountedSections[i];
+    const el = document.getElementById(section.id);
+    if (!el) continue;
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= focalY && rect.bottom > MOBILE_TOP_CLEARANCE + 8) {
+      candidateId = section.id;
+      break;
+    }
+  }
+
+  if (!candidateId) {
+    let minDistance = Infinity;
+    for (const section of mountedSections) {
+      const el = document.getElementById(section.id);
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      const distance = Math.abs(rect.top - focalY);
+      if (distance < minDistance) {
+        minDistance = distance;
+        candidateId = section.id;
+      }
+    }
+  }
+
+  if (!candidateId) return currentActiveId || mountedSections[0].id;
+
+  if (useHysteresis && candidateId !== currentActiveId) {
+    const currentEl = document.getElementById(currentActiveId);
+    const candidateEl = document.getElementById(candidateId);
+    if (currentEl && candidateEl) {
+      const currentRect = currentEl.getBoundingClientRect();
+      const candidateRect = candidateEl.getBoundingClientRect();
+      const nearBoundary = Math.abs(candidateRect.top - focalY) < BOUNDARY_HYSTERESIS_PX;
+      const currentStillVisible =
+        currentRect.bottom > MOBILE_TOP_CLEARANCE + 24 && currentRect.top < focalY;
+      if (nearBoundary && currentStillVisible) {
+        return currentActiveId;
+      }
+    }
+  }
+
+  return candidateId;
+}
+
 export default function MobileBottomNav({ isCopiedActive = false, currentView = 'home', onNavigate }) {
+  const shouldReduceMotion = useReducedMotion();
+  const [isMobile, setIsMobile] = useState(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return true;
+    return window.matchMedia(MOBILE_MEDIA_QUERY).matches;
+  });
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('top');
-  const [scrollProgress, setScrollProgress] = useState(0);
+
   const isClickScrollingRef = useRef(false);
   const scrollEndTimerRef = useRef(null);
+  const clickSeqRef = useRef(0);
   const menuContainerRef = useRef(null);
+  const progressBarRef = useRef(null);
 
-  const isMenuOpen = isOpen && !isCopiedActive;
+  const viewSections = useMemo(() => getSectionsForView(currentView), [currentView]);
+  const firstSectionId = viewSections[0]?.id || 'top';
 
-  // Active section display label
-  const effectiveActiveSection = currentView !== 'home' ? currentView : activeSection;
-  const activeItem = NAV_ITEMS.find((item) => item.id === effectiveActiveSection) || NAV_ITEMS[0];
-  const isAtTop = effectiveActiveSection === 'top';
+  // Ensure activeSection always belongs to the active view cleanly without stale labels on route swap
+  const resolvedActiveSection = viewSections.some((section) => section.id === activeSection)
+    ? activeSection
+    : firstSectionId;
 
-  // Track scroll progress and active section
+  const activeSectionRef = useRef(resolvedActiveSection);
+  const sectionsRef = useRef(viewSections);
+
   useEffect(() => {
-    let ticking = false;
+    activeSectionRef.current = resolvedActiveSection;
+  }, [resolvedActiveSection]);
 
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
-      const windowHeight = window.innerHeight;
-      const docHeight = document.documentElement.scrollHeight;
+  useEffect(() => {
+    sectionsRef.current = viewSections;
+  }, [viewSections]);
+
+  // Menu active page strictly reflects route state rather than scroll spy section
+  const activePageId = currentView === 'home' ? 'top' : currentView;
+  const activeItem =
+    viewSections.find((item) => item.id === resolvedActiveSection) || viewSections[0] || NAV_ITEMS[0];
+  const isAtTop = resolvedActiveSection === firstSectionId;
+  const isMenuOpen = isMobile && isOpen && !isCopiedActive;
+
+  // Keep mobile-only observers and DOM strictly inactive on desktop viewports
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia(MOBILE_MEDIA_QUERY);
+    const updateMatch = () => {
+      setIsMobile(mql.matches);
+      if (!mql.matches) {
+        setIsOpen(false);
+      }
+    };
+    updateMatch();
+
+    if (mql.addEventListener) {
+      mql.addEventListener('change', updateMatch);
+      return () => mql.removeEventListener('change', updateMatch);
+    }
+    mql.addListener(updateMatch);
+    return () => mql.removeListener(updateMatch);
+  }, []);
+
+  // Scroll-aware active section tracking (IntersectionObserver + rAF progress sync)
+  useEffect(() => {
+    if (!isMobile || typeof window === 'undefined') return;
+
+    let rafId = null;
+
+    const updateProgressRing = () => {
+      if (!progressBarRef.current) return;
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      const windowHeight = window.innerHeight || 0;
+      const docHeight = document.documentElement.scrollHeight || 0;
       const maxScroll = Math.max(1, docHeight - windowHeight);
-
-      // Scroll progress ratio (0 to 1)
       const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
-      setScrollProgress(progress);
+      progressBarRef.current.style.strokeDashoffset = String(
+        PROGRESS_CIRCUMFERENCE - progress * PROGRESS_CIRCUMFERENCE
+      );
+    };
 
-      // If user triggered navigation scroll, avoid fighting
+    const syncMobileState = (useHysteresis = true) => {
+      updateProgressRing();
+      if (isClickScrollingRef.current) return;
+
+      const nextId = detectMobileActiveSection(
+        sectionsRef.current,
+        activeSectionRef.current,
+        { useHysteresis }
+      );
+      if (nextId !== activeSectionRef.current) {
+        setActiveSection(nextId);
+      }
+    };
+
+    const scheduleSync = (useHysteresis = true) => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        syncMobileState(useHysteresis);
+      });
+    };
+
+    let io = null;
+    const observeMountedSections = () => {
+      io?.disconnect();
+      const elements = sectionsRef.current
+        .map((section) => document.getElementById(section.id))
+        .filter(Boolean);
+      if (!elements.length) return;
+
+      io = new IntersectionObserver(
+        () => {
+          scheduleSync(true);
+        },
+        {
+          rootMargin: `-${MOBILE_TOP_CLEARANCE}px 0px -30% 0px`,
+          threshold: [0, 0.1, 0.25, 0.5, 0.75, 1]
+        }
+      );
+
+      for (const el of elements) {
+        io.observe(el);
+      }
+    };
+
+    observeMountedSections();
+
+    const mainEl = document.querySelector('main');
+    const mutationObserver =
+      mainEl && typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(() => {
+            observeMountedSections();
+            scheduleSync(false);
+          })
+        : null;
+
+    if (mutationObserver && mainEl) {
+      mutationObserver.observe(mainEl, { childList: true, subtree: true });
+    }
+
+    const handleScroll = () => scheduleSync(true);
+    const handleResize = () => scheduleSync(false);
+    const handleRouteSync = () => {
+      setIsOpen(false);
+      isClickScrollingRef.current = false;
+      scheduleSync(false);
+    };
+
+    const handleUserInterrupt = () => {
       if (isClickScrollingRef.current) {
-        ticking = false;
-        return;
-      }
-
-      // 1. Top of page
-      if (scrollY <= 90) {
-        setActiveSection('top');
-        ticking = false;
-        return;
-      }
-
-      // 2. Bottom of page -> Contact
-      if (scrollY + windowHeight >= docHeight - 50) {
-        setActiveSection('contact');
-        ticking = false;
-        return;
-      }
-
-      // 3. Middle sections detection
-      const focusPoint = windowHeight * 0.35;
-      const sectionIds = ['work', 'contact'];
-      let matched = '';
-
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= focusPoint && rect.bottom > focusPoint) {
-          matched = id;
-          break;
+        clickSeqRef.current += 1;
+        cancelSmoothScroll();
+        isClickScrollingRef.current = false;
+        if (scrollEndTimerRef.current) {
+          clearTimeout(scrollEndTimerRef.current);
+          scrollEndTimerRef.current = null;
         }
-      }
-
-      if (!matched) {
-        for (let i = sectionIds.length - 1; i >= 0; i--) {
-          const el = document.getElementById(sectionIds[i]);
-          if (el && el.getBoundingClientRect().top <= focusPoint) {
-            matched = sectionIds[i];
-            break;
-          }
-        }
-      }
-
-      if (matched) {
-        setActiveSection(matched);
-      }
-      ticking = false;
-    };
-
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(handleScroll);
+        scheduleSync(false);
       }
     };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
+    window.addEventListener('hashchange', handleRouteSync, { passive: true });
+    window.addEventListener('popstate', handleRouteSync, { passive: true });
+    window.addEventListener('touchmove', handleUserInterrupt, { passive: true });
+    window.addEventListener('wheel', handleUserInterrupt, { passive: true });
+
+    // Sync immediately after mount/view swap and once fonts/layout settle
+    scheduleSync(false);
+    const settleTimer = setTimeout(() => scheduleSync(false), 180);
 
     const timerRef = scrollEndTimerRef;
     return () => {
-      window.removeEventListener('scroll', onScroll);
+      io?.disconnect();
+      mutationObserver?.disconnect();
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('hashchange', handleRouteSync);
+      window.removeEventListener('popstate', handleRouteSync);
+      window.removeEventListener('touchmove', handleUserInterrupt);
+      window.removeEventListener('wheel', handleUserInterrupt);
+      clearTimeout(settleTimer);
+      if (rafId !== null) cancelAnimationFrame(rafId);
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, []);
+  }, [isMobile, currentView]);
 
-  // Dismiss menu on outside tap or touch
+  // Dismiss menu on outside tap or Escape
   useEffect(() => {
     if (!isMenuOpen) return;
 
@@ -139,25 +372,33 @@ export default function MobileBottomNav({ isCopiedActive = false, currentView = 
     };
   }, [isMenuOpen]);
 
-  // Scroll to section handler
+  // Navigation menu selection handler
   const handleSelectSection = useCallback((targetId) => {
     sound.playClick();
     setIsOpen(false);
 
     if (targetId === 'support' || targetId === 'about' || targetId === 'skills') {
+      isClickScrollingRef.current = false;
+      if (scrollEndTimerRef.current) {
+        clearTimeout(scrollEndTimerRef.current);
+        scrollEndTimerRef.current = null;
+      }
       onNavigate?.(targetId);
       return;
     }
 
     if (targetId === 'top' || targetId === 'home') {
       if (currentView !== 'home') {
+        isClickScrollingRef.current = false;
         onNavigate?.('home');
         return;
       }
       setActiveSection('top');
       isClickScrollingRef.current = true;
+      const seq = ++clickSeqRef.current;
       smoothScrollTo('top', {
         onComplete: () => {
+          if (clickSeqRef.current !== seq) return;
           isClickScrollingRef.current = false;
           setActiveSection('top');
         },
@@ -185,9 +426,11 @@ export default function MobileBottomNav({ isCopiedActive = false, currentView = 
 
     setActiveSection(targetId);
     isClickScrollingRef.current = true;
+    const seq = ++clickSeqRef.current;
 
     smoothScrollTo(targetId, {
       onComplete: () => {
+        if (clickSeqRef.current !== seq) return;
         isClickScrollingRef.current = false;
         setActiveSection(targetId);
       },
@@ -201,17 +444,19 @@ export default function MobileBottomNav({ isCopiedActive = false, currentView = 
     }
   }, [currentView, onNavigate]);
 
-  // Scroll to top button handler
+  // Scroll to top button handler (scrolls to top of active route cleanly)
   const handleScrollToTop = useCallback(() => {
     sound.playClick();
     setIsOpen(false);
     isClickScrollingRef.current = true;
-    setActiveSection('top');
+    const seq = ++clickSeqRef.current;
+    setActiveSection(firstSectionId);
 
     smoothScrollTo('top', {
       onComplete: () => {
+        if (clickSeqRef.current !== seq) return;
         isClickScrollingRef.current = false;
-        setActiveSection('top');
+        setActiveSection(firstSectionId);
       },
       onInterrupt: () => {
         isClickScrollingRef.current = false;
@@ -221,7 +466,7 @@ export default function MobileBottomNav({ isCopiedActive = false, currentView = 
     if (window.history && window.history.replaceState) {
       window.history.replaceState(null, '', window.location.pathname);
     }
-  }, []);
+  }, [firstSectionId]);
 
   // Toggle expandable menu
   const handleToggleMenu = useCallback(() => {
@@ -229,10 +474,7 @@ export default function MobileBottomNav({ isCopiedActive = false, currentView = 
     setIsOpen((prev) => !prev);
   }, []);
 
-  // SVG Progress circle calculations (radius = 12, circumference ~ 75.4)
-  const radius = 11;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - scrollProgress * circumference;
+  if (!isMobile) return null;
 
   return (
     <>
@@ -278,7 +520,7 @@ export default function MobileBottomNav({ isCopiedActive = false, currentView = 
               </div>
 
               {NAV_ITEMS.map((item) => {
-                const isActive = activeSection === item.id;
+                const isActive = activePageId === item.id;
                 return (
                   <button
                     key={item.id}
@@ -325,24 +567,25 @@ export default function MobileBottomNav({ isCopiedActive = false, currentView = 
                   <circle
                     cx="16"
                     cy="16"
-                    r={radius}
+                    r={PROGRESS_RADIUS}
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2.5"
                     className="mobile-progress-track"
                   />
                   <circle
+                    ref={progressBarRef}
                     cx="16"
                     cy="16"
-                    r={radius}
+                    r={PROGRESS_RADIUS}
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     className="mobile-progress-bar"
                     style={{
-                      strokeDasharray: circumference,
-                      strokeDashoffset: strokeDashoffset
+                      strokeDasharray: PROGRESS_CIRCUMFERENCE,
+                      strokeDashoffset: PROGRESS_CIRCUMFERENCE
                     }}
                   />
                 </svg>
@@ -371,10 +614,14 @@ export default function MobileBottomNav({ isCopiedActive = false, currentView = 
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span
                     key={activeItem.label}
-                    initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 8, filter: 'blur(4px)' }}
                     animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                    exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 28, mass: 0.8 }}
+                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, filter: 'blur(4px)' }}
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 420, damping: 28, mass: 0.8 }
+                    }
                     className="mobile-nav-section-title"
                   >
                     {activeItem.label}
