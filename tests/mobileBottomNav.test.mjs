@@ -81,7 +81,7 @@ test('CascadePageTransition preserves supplied staggered column defaults and run
   const cascadeCss = read('src/components/common/CascadePageTransition.css');
   const app = read('src/App.jsx');
 
-  // Reuses existing motion dependency & supplied TSX timing defaults with smoked glass palette
+  // Reuses existing motion dependency & clear single-sheet glass transition on mobile
   assert.match(cascade, /from 'motion\/react'/);
   assert.match(cascade, /columns = 1/);
   assert.match(cascade, /duration = 0\.55/);
