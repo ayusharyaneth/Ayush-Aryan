@@ -187,7 +187,7 @@ export const portfolioData = {
     evidence: [
       { name: "DroidScan", detail: "TypeScript · Node.js · VirusTotal v3", url: "https://github.com/ayusharyaneth/DroidScan" },
       { name: "KeepAlive", detail: "Bash · Linux · tmux & systemd", url: "https://github.com/ayusharyaneth/keepalive" },
-      { name: "Acuranza", detail: "Offline-first personal finance", url: "https://github.com/ayusharyaneth/Acuranza" }
+      { name: "Ayush Portfolio", detail: "React 19 · Vite · Motion & Lenis", url: "https://github.com/ayusharyaneth/Ayush-Aryan" }
     ]
   },
 
