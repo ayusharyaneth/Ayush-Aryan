@@ -13,6 +13,7 @@ import Footer from './components/layout/Footer';
 import Toast from './components/overlays/Toast';
 import DotGridSpotlight from './components/common/DotGridSpotlight';
 import ScrollEdgeVignettes from './components/common/ScrollEdgeVignettes';
+import CascadePageTransition from './components/common/CascadePageTransition';
 import GithubHeatmap from './components/home/GithubHeatmap';
 import { ScrollReveal } from './components/common/ScrollReveal';
 import SupportPage from './pages/SupportPage';
@@ -79,9 +80,13 @@ export default function App() {
     }
     return 'home';
   });
+  const currentViewRef = useRef(currentView);
+  const [cascadeTrigger, setCascadeTrigger] = useState(0);
+  const pendingRouteRef = useRef(null);
 
   // Synchronize smooth scroll engine dimensions whenever view switches
   useEffect(() => {
+    currentViewRef.current = currentView;
     resizeSmoothScroll();
     const timer = setTimeout(() => {
       resizeSmoothScroll();
@@ -89,40 +94,13 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [currentView]);
 
-  // Handle browser Back/Forward buttons and hash changes
-  useEffect(() => {
-    const handleLocationChange = () => {
-      const path = window.location.pathname.toLowerCase();
-      const hash = window.location.hash.toLowerCase();
-      const matchedRoute = ['support', 'about', 'skills', 'privacy', 'terms', 'cookies'].find(
-        (route) => path === `/${route}` || hash === `#${route}` || hash === `#/${route}`
-      );
-      if (matchedRoute) {
-        setCurrentView(matchedRoute);
-      } else {
-        setCurrentView('home');
-        if (hash && hash !== '#' && hash !== '#top') {
-          const sectionId = hash.replace(/^#/, '');
-          requestAnimationFrame(() => {
-            resizeSmoothScroll();
-            smoothScrollTo(sectionId);
-          });
-        }
-      }
-    };
-
-    window.addEventListener('popstate', handleLocationChange);
-    window.addEventListener('hashchange', handleLocationChange);
-    return () => {
-      window.removeEventListener('popstate', handleLocationChange);
-      window.removeEventListener('hashchange', handleLocationChange);
-    };
-  }, []);
-
-  const navigateTo = useCallback((view, targetSection = '') => {
+  const commitRouteTransition = useCallback((view, targetSection = '', pushHistory = true) => {
     if (['support', 'about', 'skills', 'privacy', 'terms', 'cookies'].includes(view)) {
+      currentViewRef.current = view;
       setCurrentView(view);
-      window.history.pushState(null, '', `/${view}`);
+      if (pushHistory) {
+        window.history.pushState(null, '', `/${view}`);
+      }
       window.scrollTo({ top: 0, behavior: 'instant' });
       if (window.lenis) {
         window.lenis.scrollTo(0, { immediate: true });
@@ -133,8 +111,11 @@ export default function App() {
     // Navigating to 'home'
     const cleanSection = targetSection && targetSection !== 'top' ? targetSection.replace(/^#/, '') : '';
     const newUrl = cleanSection ? `/#${cleanSection}` : '/';
-    window.history.pushState(null, '', newUrl);
+    if (pushHistory) {
+      window.history.pushState(null, '', newUrl);
+    }
 
+    currentViewRef.current = 'home';
     setCurrentView('home');
 
     if (cleanSection) {
@@ -156,6 +137,71 @@ export default function App() {
       }
     }
   }, []);
+
+  const shouldAnimateMobileRouteSwitch = useCallback((nextView) => {
+    if (nextView === currentViewRef.current) return false;
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    const isMobile = window.matchMedia('(max-width: 720px)').matches;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return isMobile && !reduceMotion;
+  }, []);
+
+  const handleCascadeViewSwap = useCallback(() => {
+    const pending = pendingRouteRef.current;
+    pendingRouteRef.current = null;
+    if (pending) {
+      commitRouteTransition(pending.view, pending.targetSection, pending.pushHistory);
+    }
+  }, [commitRouteTransition]);
+
+  // Handle browser Back/Forward buttons and hash changes
+  useEffect(() => {
+    const handleLocationChange = () => {
+      const path = window.location.pathname.toLowerCase();
+      const hash = window.location.hash.toLowerCase();
+      const matchedRoute = ['support', 'about', 'skills', 'privacy', 'terms', 'cookies'].find(
+        (route) => path === `/${route}` || hash === `#${route}` || hash === `#/${route}`
+      );
+      const nextView = matchedRoute || 'home';
+      const hashSection =
+        !matchedRoute && hash && hash !== '#' && hash !== '#top'
+          ? hash.replace(/^#/, '')
+          : '';
+
+      if (shouldAnimateMobileRouteSwitch(nextView)) {
+        setIsCommandOpen(false);
+        setIsShareOpen(false);
+        setIsSettingsOpen(false);
+        pendingRouteRef.current = { view: nextView, targetSection: hashSection, pushHistory: false };
+        setCascadeTrigger((prev) => prev + 1);
+      } else {
+        pendingRouteRef.current = null;
+        commitRouteTransition(nextView, hashSection, false);
+      }
+    };
+
+    window.addEventListener('popstate', handleLocationChange);
+    window.addEventListener('hashchange', handleLocationChange);
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+      window.removeEventListener('hashchange', handleLocationChange);
+    };
+  }, [commitRouteTransition, shouldAnimateMobileRouteSwitch]);
+
+  const navigateTo = useCallback((view, targetSection = '') => {
+    setIsCommandOpen(false);
+    setIsShareOpen(false);
+    setIsSettingsOpen(false);
+
+    if (shouldAnimateMobileRouteSwitch(view)) {
+      pendingRouteRef.current = { view, targetSection, pushHistory: true };
+      setCascadeTrigger((prev) => prev + 1);
+      return;
+    }
+
+    pendingRouteRef.current = null;
+    commitRouteTransition(view, targetSection, true);
+  }, [commitRouteTransition, shouldAnimateMobileRouteSwitch]);
 
   // Clean up copied, toast timers & active transition attributes on unmount
   useEffect(() => {
@@ -374,6 +420,13 @@ export default function App() {
 
       {/* Subtle Adaptive Scroll Edge Vignettes (Top & Bottom Blur) */}
       <ScrollEdgeVignettes />
+
+      {/* Mobile-Only Staggered Curtain Page Transition Overlay (<= 720px) */}
+      <CascadePageTransition
+        trigger={cascadeTrigger}
+        onViewSwap={handleCascadeViewSwap}
+        mobileOnly
+      />
 
       {/* Sticky Navigation Bar (Desktop) */}
       <Navbar

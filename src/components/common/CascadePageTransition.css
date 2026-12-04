@@ -1,0 +1,79 @@
+/* ==========================================================================
+   CASCADE PAGE TRANSITION (Mobile-only route overlay <= 720px)
+   Mirrors reference staggered curtain columns strictly below desktop breakpoint
+   ========================================================================== */
+
+@media (min-width: 721px) {
+  .cascade-page-transition {
+    display: none !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .cascade-page-transition {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .cascade-page-transition.is-vertical {
+    flex-direction: row;
+  }
+
+  .cascade-page-transition.is-horizontal {
+    flex-direction: column;
+  }
+
+  .cascade-transition-panel {
+    position: relative;
+    display: flex;
+    flex: 1 1 0%;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .cascade-transition-panel.is-blocking {
+    pointer-events: auto;
+  }
+
+  .cascade-transition-stroke {
+    position: absolute;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  }
+
+  .cascade-stroke-leading.is-left,
+  .cascade-stroke-trailing.is-right {
+    right: 0;
+    top: 0;
+    bottom: 0;
+  }
+
+  .cascade-stroke-leading.is-right,
+  .cascade-stroke-trailing.is-left {
+    left: 0;
+    top: 0;
+    bottom: 0;
+  }
+
+  .cascade-stroke-leading.is-top,
+  .cascade-stroke-trailing.is-bottom {
+    bottom: 0;
+    left: 0;
+    right: 0;
+  }
+
+  .cascade-stroke-leading.is-bottom,
+  .cascade-stroke-trailing.is-top {
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+}

@@ -75,3 +75,30 @@ test('Root shell reserves mobile-only bottom clearance across all pages without 
     /@media \(max-width: 720px\)\s*\{[\s\S]*\.bg-schematic-grid\s*\{[\s\S]*padding-bottom:\s*calc\(50px \+ env\(safe-area-inset-bottom, 0px\)\);/
   );
 });
+
+test('CascadePageTransition preserves supplied staggered column defaults and runs strictly on mobile (<= 720px)', () => {
+  const cascade = read('src/components/common/CascadePageTransition.jsx');
+  const cascadeCss = read('src/components/common/CascadePageTransition.css');
+  const app = read('src/App.jsx');
+
+  // Reuses existing motion dependency & supplied TSX parameters/palette
+  assert.match(cascade, /from 'motion\/react'/);
+  assert.match(cascade, /columns = 14/);
+  assert.match(cascade, /duration = 0\.55/);
+  assert.match(cascade, /staggerDelay = 0\.035/);
+  assert.match(cascade, /ease = \[0\.76, 0, 0\.24, 1\]/);
+  assert.match(cascade, /direction = 'top'/);
+  assert.match(cascade, /'#f43f5e'/);
+  assert.match(cascade, /'#ec4899'/);
+  assert.match(cascade, /useReducedMotion/);
+  assert.match(cascade, /\(max-width: 720px\)/);
+
+  // Desktop stays untouched via JS + CSS breakpoint lock
+  assert.match(cascadeCss, /@media \(min-width: 721px\)\s*\{[\s\S]*display:\s*none\s*!important;/);
+  assert.match(cascadeCss, /@media \(max-width: 720px\)/);
+
+  // App integrates cascade triggers around route changes without running on initial mount (trigger starts at 0)
+  assert.match(app, /useState\(0\)/);
+  assert.match(app, /<CascadePageTransition[\s\S]*trigger=\{cascadeTrigger\}[\s\S]*onViewSwap=\{handleCascadeViewSwap\}[\s\S]*mobileOnly/);
+  assert.match(app, /shouldAnimateMobileRouteSwitch/);
+});
