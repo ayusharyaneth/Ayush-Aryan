@@ -72,6 +72,6 @@ test('Root shell reserves mobile-only bottom clearance across all pages without 
   assert.match(app, /className="bg-schematic-grid"/);
   assert.match(
     indexCss,
-    /@media \(max-width: 720px\)\s*\{[\s\S]*\.bg-schematic-grid\s*\{[\s\S]*padding-bottom:\s*calc\(64px \+ env\(safe-area-inset-bottom, 0px\)\);/
+    /@media \(max-width: 720px\)\s*\{[\s\S]*\.bg-schematic-grid\s*\{[\s\S]*padding-bottom:\s*calc\(50px \+ env\(safe-area-inset-bottom, 0px\)\);/
   );
 });

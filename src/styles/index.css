@@ -268,10 +268,10 @@ body {
   background-size: 40px 40px;
 }
 
-/* Site-wide mobile clearance so the fixed floating bottom nav never overlaps footer or page bottom controls */
+/* Site-wide mobile clearance so the fixed floating bottom nav sits cleanly below footer & page content */
 @media (max-width: 720px) {
   .bg-schematic-grid {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
   }
 }
 
