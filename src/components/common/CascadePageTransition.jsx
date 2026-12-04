@@ -186,13 +186,20 @@ export default function CascadePageTransition({
               ease,
               delay
             }}
-            className={`cascade-transition-panel ${!hasCustomColors ? `cascade-glass-panel cascade-tone-${i % 4}` : ''} ${isCoveredOrEntering ? 'is-blocking' : ''} ${panelClassName}`.trim()}
+            className={`cascade-transition-panel ${!hasCustomColors ? 'cascade-glass-panel' : ''} ${isCoveredOrEntering ? 'is-blocking' : ''} ${panelClassName}`.trim()}
             style={{
-              ...(customColor ? { backgroundColor: customColor } : {}),
-              width: isVertical ? `calc(${100 / columns}% + 0.5px)` : '100%',
-              height: isVertical ? '100%' : `calc(${100 / columns}% + 0.5px)`,
-              marginLeft: isVertical && i > 0 ? '-0.2px' : '0px',
-              marginTop: !isVertical && i > 0 ? '-0.2px' : '0px'
+              ...(customColor
+                ? {
+                    backgroundColor: customColor,
+                    width: isVertical ? `calc(${100 / columns}% + 0.5px)` : '100%',
+                    height: isVertical ? '100%' : `calc(${100 / columns}% + 0.5px)`,
+                    marginLeft: isVertical && i > 0 ? '-0.2px' : '0px',
+                    marginTop: !isVertical && i > 0 ? '-0.2px' : '0px'
+                  }
+                : {
+                    width: isVertical ? `${100 / columns}%` : '100%',
+                    height: isVertical ? '100%' : `${100 / columns}%`
+                  })
             }}
           >
             {showLeadingStroke && leadingColor && (

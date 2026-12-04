@@ -93,7 +93,7 @@ test('CascadePageTransition preserves supplied staggered column defaults and run
   assert.match(cascade, /useReducedMotion/);
   assert.match(cascade, /\(max-width: 720px\)/);
 
-  assert.match(cascadeCss, /backdrop-filter:\s*blur\(10px\)/);
+  assert.match(cascadeCss, /backdrop-filter:\s*blur\(24px\)/);
 
   // Desktop stays untouched via JS + CSS breakpoint lock
   assert.match(cascadeCss, /@media \(min-width: 721px\)\s*\{[\s\S]*display:\s*none\s*!important;/);
