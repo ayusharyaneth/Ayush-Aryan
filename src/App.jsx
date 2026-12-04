@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
+import { flushSync } from 'react-dom';
 import { AnimatePresence } from 'motion/react';
 import Navbar from './components/layout/Navbar';
 import MobileBottomNav from './components/layout/MobileBottomNav';
@@ -61,6 +62,9 @@ export default function App() {
   const [isCopiedActive, setIsCopiedActive] = useState(false);
   const copiedTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
+  const themeRef = useRef(theme);
+  const themeTransitionSeqRef = useRef(0);
+  const activeViewTransitionRef = useRef(null);
 
   // View Routing: 'home' | 'about' | 'skills' | 'support' | 'privacy' | 'terms' | 'cookies'
   const [currentView, setCurrentView] = useState(() => {
@@ -153,16 +157,18 @@ export default function App() {
     }
   }, []);
 
-  // Clean up copied & toast timers on unmount
+  // Clean up copied, toast timers & active transition attributes on unmount
   useEffect(() => {
     return () => {
       if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      document.documentElement.removeAttribute('data-theme-transition');
     };
   }, []);
 
   // Sync Theme, Font, and Palette to Document Element
   useEffect(() => {
+    themeRef.current = theme;
     const html = document.documentElement;
     html.className = `theme-${theme} font-${font} palette-${palette}`;
     html.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
@@ -172,12 +178,63 @@ export default function App() {
     localStorage.setItem('portfolio-palette', palette);
   }, [theme, font, palette]);
 
-  // Instant Theme Switcher (pure state updater; useEffect syncs DOM & localStorage)
+  // Unified Theme Switcher with top-to-bottom View Transition reveal + graceful fallback
   const handleThemeChange = useCallback((nextTheme) => {
-    setTheme((currentTheme) => {
-      const targetTheme = typeof nextTheme === 'function' ? nextTheme(currentTheme) : nextTheme;
-      return ALLOWED_THEMES.includes(targetTheme) ? targetTheme : currentTheme;
-    });
+    const currentTheme = themeRef.current;
+    const targetTheme = typeof nextTheme === 'function' ? nextTheme(currentTheme) : nextTheme;
+    if (!ALLOWED_THEMES.includes(targetTheme) || targetTheme === currentTheme) {
+      return;
+    }
+
+    themeRef.current = targetTheme;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    const supportsViewTransition =
+      typeof document !== 'undefined' &&
+      typeof document.startViewTransition === 'function';
+
+    if (prefersReducedMotion || !supportsViewTransition) {
+      setTheme(targetTheme);
+      return;
+    }
+
+    const seq = ++themeTransitionSeqRef.current;
+    const html = document.documentElement;
+
+    try {
+      activeViewTransitionRef.current?.skipTransition?.();
+    } catch {
+      // Safe guard if prior transition already settled
+    }
+
+    const applyThemeSynchronously = () => {
+      html.setAttribute('data-theme-transition', 'active');
+      html.classList.remove('theme-dark', 'theme-light');
+      html.classList.add(`theme-${targetTheme}`);
+      html.style.colorScheme = targetTheme === 'dark' ? 'dark' : 'light';
+      flushSync(() => {
+        setTheme(targetTheme);
+      });
+    };
+
+    try {
+      const transition = document.startViewTransition(applyThemeSynchronously);
+      activeViewTransitionRef.current = transition;
+      transition.finished.finally(() => {
+        if (themeTransitionSeqRef.current === seq) {
+          html.removeAttribute('data-theme-transition');
+          if (activeViewTransitionRef.current === transition) {
+            activeViewTransitionRef.current = null;
+          }
+        }
+      });
+    } catch {
+      html.removeAttribute('data-theme-transition');
+      setTheme(targetTheme);
+    }
   }, []);
 
   const showToast = useCallback((message, type = 'info') => {

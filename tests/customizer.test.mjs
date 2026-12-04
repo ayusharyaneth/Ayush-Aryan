@@ -183,3 +183,19 @@ test('Navbar maintains stable layout grouping and syncs active indicator across 
   assert.match(navbarCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.navbar-pill::before/);
   assert.doesNotMatch(indexCss, /\.navbar-pill,/);
 });
+
+test('App and index.css implement synchronized top-to-bottom View Transition theme reveal with fallback', () => {
+  const app = read('src/App.jsx');
+  const indexCss = read('src/styles/index.css');
+
+  assert.match(app, /import\s*\{\s*flushSync\s*\}\s*from\s*'react-dom'/);
+  assert.match(app, /document\.startViewTransition/);
+  assert.match(app, /data-theme-transition/);
+  assert.match(app, /prefers-reduced-motion:\s*reduce/);
+  assert.match(app, /skipTransition/);
+
+  assert.match(indexCss, /html\[data-theme-transition='active'\]/);
+  assert.match(indexCss, /@keyframes\s+theme-reveal-top-to-bottom[\s\S]*clip-path:\s*inset\(0\s+0\s+100%\s+0\)[\s\S]*clip-path:\s*inset\(0\s+0\s+0\s+0\)/);
+  assert.match(indexCss, /::view-transition-new\(root\)[\s\S]*theme-reveal-top-to-bottom/);
+  assert.match(indexCss, /mix-blend-mode:\s*normal/);
+});

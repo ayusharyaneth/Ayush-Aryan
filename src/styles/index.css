@@ -677,6 +677,49 @@ body,
   transform: scale(0.92) !important;
 }
 
+/* Lock per-element color fades during View Transition capture so snapshot captures final colors cleanly */
+html[data-theme-transition='active'],
+html[data-theme-transition='active'] body,
+html[data-theme-transition='active'] *,
+html[data-theme-transition='active'] *::before,
+html[data-theme-transition='active'] *::after {
+  transition: none !important;
+}
+
+/* Full-Viewport Top-to-Bottom Theme Reveal (View Transitions API) */
+@keyframes theme-reveal-top-to-bottom {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  height: 100%;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+  animation: theme-reveal-top-to-bottom 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: clip-path;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
 /* ==========================================================================
    SCROLL FADE EFFECT (Chanh Dai)
    Fade content edges smoothly as you scroll
