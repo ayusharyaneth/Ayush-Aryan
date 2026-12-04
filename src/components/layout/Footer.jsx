@@ -39,7 +39,6 @@ export default function Footer({ personal = {}, currentView = 'home', onNavigate
               <div className="footer-branding">
                 <div className="footer-title">
                   <span className="footer-author-name">© {CURRENT_YEAR} {personal.name || 'Ayush Aryan'}</span>
-                  <span className="footer-brand-dot" />
                 </div>
 
                 <div className="footer-copy-text">

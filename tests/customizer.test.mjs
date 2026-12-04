@@ -106,6 +106,7 @@ test('Footer replaces social links with Privacy, Terms, Cookies and renames Back
   assert.doesNotMatch(footer, /GithubIcon|TwitterIcon|TelegramIcon/);
   assert.match(footer, /<span>Top<\/span>/);
   assert.doesNotMatch(footer, /Back to top/);
+  assert.doesNotMatch(footer, /footer-brand-dot/);
 });
 
 test('App.jsx routes /privacy, /terms, and /cookies and legalData documents actual localStorage keys', async () => {

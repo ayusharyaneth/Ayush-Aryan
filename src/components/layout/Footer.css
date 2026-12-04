@@ -75,15 +75,6 @@
   font-weight: 700;
 }
 
-.footer-brand-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--accent);
-  box-shadow: 0 0 8px var(--accent);
-  display: inline-block;
-}
-
 .footer-copy-text {
   font-family: var(--font-family-mono);
   font-size: 0.76rem;
