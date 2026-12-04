@@ -13,6 +13,7 @@ test('ProjectsSection refines Work cards to match ShareModal minimal visual syst
   assert.match(jsx, /id="work"/);
   assert.match(jsx, /onSelectProject\(project\)/);
   assert.match(jsx, /e\.key === 'Enter' \|\| e\.key === ' '/);
+  assert.match(jsx, /getDistinctStackSummary/);
   assert.match(jsx, /project-card-eyebrow/);
   assert.match(jsx, /project-card-highlight/);
   assert.match(jsx, /project-card-tech/);
@@ -21,7 +22,8 @@ test('ProjectsSection refines Work cards to match ShareModal minimal visual syst
   assert.doesNotMatch(jsx, /project-card-pill-top/);
   assert.doesNotMatch(jsx, /project-card-metric-pill/);
 
-  assert.match(css, /\.project-deck-card\s*\{[\s\S]*border-radius:\s*20px;[\s\S]*border:\s*1px solid var\(--border-line\);/);
+  assert.match(css, /\.project-deck-card\s*\{[\s\S]*border-radius:\s*18px;[\s\S]*border:\s*1px solid var\(--border-line\);/);
+  assert.match(css, /inset 0 1px 0/);
   assert.match(css, /\.project-card-image-box\s*\{[\s\S]*aspect-ratio:\s*2\s*\/\s*1;/);
   assert.match(css, /\.project-list-thumb\s*\{[\s\S]*aspect-ratio:\s*2\s*\/\s*1;/);
   assert.match(css, /\.project-deck-card:focus-visible/);

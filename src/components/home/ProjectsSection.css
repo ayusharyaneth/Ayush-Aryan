@@ -161,14 +161,14 @@
   justify-content: start;
 }
 
-/* Individual Project Card (Aligned with ShareModal refined surfaces & rim depth) */
+/* Individual Project Card (Aligned with refined ShareModal surface & borders) */
 .project-deck-card {
   position: relative;
   width: 100%;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.024) 0%, transparent 42%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, transparent 45%),
     var(--bg-surface);
-  border-radius: 20px;
+  border-radius: 18px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -189,22 +189,22 @@
   background: #ffffff;
   border-color: rgba(0, 0, 0, 0.08);
   box-shadow:
-    0 8px 24px -8px rgba(0, 0, 0, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 8px 24px -10px rgba(0, 0, 0, 0.09),
+    inset 0 1px 0 #ffffff;
 }
 
 .project-deck-card:hover {
   transform: translateY(-3px);
   border-color: var(--border-glow);
   box-shadow:
-    0 16px 32px -10px rgba(0, 0, 0, 0.52),
+    0 16px 32px -12px rgba(0, 0, 0, 0.56),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .theme-light .project-deck-card:hover {
   box-shadow:
-    0 14px 30px -8px rgba(0, 0, 0, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    0 14px 30px -10px rgba(0, 0, 0, 0.13),
+    inset 0 1px 0 #ffffff;
 }
 
 .project-deck-card:active {
@@ -226,7 +226,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 2 / 1;
-  border-radius: 12px;
+  border-radius: 11px;
   overflow: hidden;
   border: 1px solid var(--border-primary);
   background: var(--bg-secondary);
@@ -241,7 +241,7 @@
 }
 
 .project-deck-card:hover .project-card-img {
-  transform: scale(1.025);
+  transform: scale(1.03);
 }
 
 .project-card-arrow-badge {
@@ -251,31 +251,29 @@
   width: 28px;
   height: 28px;
   border-radius: var(--radius-full);
-  background: rgba(12, 12, 16, 0.72);
+  background: rgba(12, 12, 16, 0.78);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: rgba(244, 244, 245, 0.88);
-  opacity: 0.82;
-  transform: scale(0.96);
   display: flex;
   align-items: center;
   justify-content: center;
   transition:
-    opacity var(--duration-fast) var(--ease-smooth),
     transform var(--duration-fast) var(--ease-spring),
     color var(--duration-fast) var(--ease-smooth),
     border-color var(--duration-fast) var(--ease-smooth),
-    background-color var(--duration-fast) var(--ease-smooth);
+    background-color var(--duration-fast) var(--ease-smooth),
+    box-shadow var(--duration-fast) var(--ease-smooth);
 }
 
 .project-deck-card:hover .project-card-arrow-badge,
 .project-deck-card:focus-visible .project-card-arrow-badge {
-  opacity: 1;
+  background: rgba(20, 20, 26, 0.92);
   color: var(--accent);
   border-color: var(--accent-border);
-  background: rgba(12, 12, 16, 0.86);
-  transform: translate(1px, -1px) scale(1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  transform: translate(1.5px, -1.5px);
 }
 
 /* Card Typography & Hierarchical Body */
@@ -328,14 +326,14 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-bottom: 14px;
+  margin-bottom: 15px;
 }
 
 .project-card-title {
   font-family: var(--font-heading);
-  font-size: 1.06rem;
+  font-size: 1.05rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.018em;
   line-height: 1.25;
   color: var(--text-primary);
   margin: 0;
@@ -347,7 +345,7 @@
 
 .project-card-desc {
   font-family: var(--font-body);
-  font-size: 0.82rem;
+  font-size: 0.815rem;
   color: var(--text-secondary);
   line-height: 1.56;
   margin: 0;
@@ -361,7 +359,7 @@
 .project-card-footer-meta {
   margin-top: auto;
   padding-top: 11px;
-  border-top: 1px solid var(--border-secondary);
+  border-top: 1px dashed var(--border-dashed);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -371,7 +369,7 @@
 
 .project-card-highlight {
   font-family: var(--font-family-mono);
-  font-size: 0.71rem;
+  font-size: 0.7rem;
   font-weight: 500;
   color: var(--text-primary);
   white-space: nowrap;
@@ -380,7 +378,7 @@
 
 .project-card-tech {
   font-family: var(--font-family-mono);
-  font-size: 0.69rem;
+  font-size: 0.68rem;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -396,15 +394,15 @@
 }
 
 .project-list-row {
-  padding: 15px 18px;
+  padding: 14px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   cursor: pointer;
-  border-radius: 16px;
+  border-radius: 15px;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.022) 0%, transparent 45%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 45%),
     var(--bg-surface);
   border: 1px solid var(--border-line);
   box-shadow:
@@ -423,21 +421,12 @@
   border-color: rgba(0, 0, 0, 0.08);
   box-shadow:
     0 6px 16px -8px rgba(0, 0, 0, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    inset 0 1px 0 #ffffff;
 }
 
 .project-list-row:hover {
   transform: translateY(-2px);
   border-color: var(--border-glow);
-  box-shadow:
-    0 12px 26px -10px rgba(0, 0, 0, 0.44),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
-}
-
-.theme-light .project-list-row:hover {
-  box-shadow:
-    0 10px 22px -8px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .project-list-row:active {

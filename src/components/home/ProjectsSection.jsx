@@ -22,6 +22,14 @@ const getProjectDateLabel = (project) => {
   return 'v1.0 • Release';
 };
 
+const getDistinctStackSummary = (technologies, dateLabel = '', metricLabel = '') => {
+  if (!Array.isArray(technologies) || technologies.length === 0) return '';
+  const used = `${dateLabel} ${metricLabel}`.toLowerCase();
+  const distinct = technologies.filter((tech) => !used.includes(tech.toLowerCase()));
+  const selected = distinct.length > 0 ? distinct.slice(0, 2) : technologies.slice(0, 2);
+  return selected.join(' · ');
+};
+
 function ProjectCard({ project, idx, onSelectProject }) {
   const [imageFailed, setImageFailed] = useState(false);
   const dateLabel = getProjectDateLabel(project);
@@ -31,9 +39,7 @@ function ProjectCard({ project, idx, onSelectProject }) {
   const metricLabel = project.metrics
     ? project.metrics.split('·')[0].trim()
     : project.category;
-  const stackSummary = Array.isArray(project.technologies)
-    ? project.technologies.slice(0, 2).join(' · ')
-    : '';
+  const stackSummary = getDistinctStackSummary(project.technologies, dateLabel, metricLabel);
 
   const handleOpen = () => {
     sound.playPop();
