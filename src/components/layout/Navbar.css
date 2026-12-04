@@ -47,7 +47,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 20px;
   box-sizing: border-box;
   height: 48px;
   padding: 0 16px;
@@ -120,9 +120,12 @@
 
 /* Brand Link */
 .navbar-brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  line-height: 1.2;
   font-family: var(--font-heading);
   font-size: 1.05rem;
   font-weight: 700;
@@ -181,11 +184,13 @@
   }
 }
 
-/* Navigation Links Container */
+/* Navigation Links Container (Always cleanly anchored left of action divider) */
 .navbar-nav {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 22px;
+  flex-shrink: 0;
   font-size: 0.84rem;
 }
 
@@ -196,9 +201,11 @@
   flex-direction: row;
   align-items: center;
   gap: 3px;
+  flex-shrink: 0;
   color: var(--text-secondary);
   text-decoration: none;
   font-weight: 500;
+  line-height: 1.25;
   padding: 4px 2px;
   white-space: nowrap;
   transition: color 0.2s ease;
@@ -214,11 +221,33 @@
   display: inline-block;
 }
 
+/* Grouped Right Controls (Divider + Actions stay locked together across fonts) */
+.navbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
 /* Actions Section */
 .navbar-actions {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Compact Desktop/Tablet Adaptation for Wider Fonts (e.g. IBM Plex Mono) */
+@media (max-width: 840px) {
+  .navbar-pill {
+    gap: 14px;
+  }
+  .navbar-nav {
+    gap: 16px;
+  }
+  .navbar-controls {
+    gap: 12px;
+  }
 }
 
 /* Responsive adjustments: Hide desktop nav links on mobile; preserve upper brand and action controls */

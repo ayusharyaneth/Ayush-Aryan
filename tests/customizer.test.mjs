@@ -153,3 +153,22 @@ test('CaseStudyModal and HeroSection QR modal expose dialog ARIA roles and focus
   const contact = read('src/components/home/ContactSection.jsx');
   assert.match(contact, /<EmailShowcase/);
 });
+
+test('Navbar maintains stable layout grouping and syncs active indicator across font changes', () => {
+  const app = read('src/App.jsx');
+  const navbar = read('src/components/layout/Navbar.jsx');
+  const navbarCss = read('src/components/layout/Navbar.css');
+
+  assert.match(app, /<Navbar[\s\S]*font=\{font\}/);
+  assert.match(navbar, /font = 'sans'/);
+  assert.match(navbar, /ro\.observe\(navRef\.current\)/);
+  assert.match(navbar, /loadingdone/);
+  assert.match(navbar, /className="navbar-controls"/);
+  assert.match(navbar, /\[updateIndicatorPosition, isScrolled, font\]/);
+
+  assert.match(navbarCss, /\.navbar-brand\s*\{[\s\S]*flex-shrink:\s*0;[\s\S]*white-space:\s*nowrap;/);
+  assert.match(navbarCss, /\.navbar-nav\s*\{[\s\S]*margin-left:\s*auto;[\s\S]*flex-shrink:\s*0;/);
+  assert.match(navbarCss, /\.navbar-controls\s*\{[\s\S]*flex-shrink:\s*0;/);
+  assert.match(navbarCss, /\.navbar-actions\s*\{[\s\S]*flex-shrink:\s*0;/);
+  assert.match(navbarCss, /@media\s*\(max-width:\s*840px\)/);
+});

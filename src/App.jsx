@@ -318,6 +318,7 @@ export default function App() {
       <Navbar
         theme={theme}
         setTheme={handleThemeChange}
+        font={font}
         onShare={handleToggleShare}
         isShareOpen={isShareOpen}
         onOpenCommand={() => {

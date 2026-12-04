@@ -15,6 +15,7 @@ import './Navbar.css';
 export default function Navbar({
   theme,
   setTheme,
+  font = 'sans',
   onShare,
   isShareOpen = false,
   onOpenCommand,
@@ -29,6 +30,7 @@ export default function Navbar({
   const shouldReduceMotion = useReducedMotion();
 
   const pillRef = useRef(null);
+  const navRef = useRef(null);
   const logoDotAnchorRef = useRef(null);
   const navItemRefs = useRef({});
   const isClickScrollingRef = useRef(false);
@@ -104,7 +106,7 @@ export default function Navbar({
     });
   }, [currentView]);
 
-  // Recalculate indicator position on section change or header morph
+  // Recalculate indicator position on section change, font change, or header morph
   useLayoutEffect(() => {
     const rafId = requestAnimationFrame(updateIndicatorPosition);
     const timer = setTimeout(updateIndicatorPosition, 360);
@@ -112,9 +114,9 @@ export default function Navbar({
       cancelAnimationFrame(rafId);
       clearTimeout(timer);
     };
-  }, [updateIndicatorPosition, isScrolled]);
+  }, [updateIndicatorPosition, isScrolled, font]);
 
-  // ResizeObserver & window resize to keep coordinates pixel-perfect
+  // ResizeObserver, window resize, and webfont swap listeners keep coordinates accurate
   useEffect(() => {
     if (!pillRef.current) return;
 
@@ -122,16 +124,21 @@ export default function Navbar({
       updateIndicatorPosition();
     });
     ro.observe(pillRef.current);
+    if (navRef.current) {
+      ro.observe(navRef.current);
+    }
 
     const handleResize = () => {
       updateIndicatorPosition();
     };
     window.addEventListener('resize', handleResize, { passive: true });
 
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        updateIndicatorPosition();
-      });
+    const fontSet = document.fonts;
+    if (fontSet) {
+      if (fontSet.ready) {
+        fontSet.ready.then(updateIndicatorPosition);
+      }
+      fontSet.addEventListener?.('loadingdone', updateIndicatorPosition);
     }
 
     const rafId = requestAnimationFrame(() => {
@@ -141,6 +148,7 @@ export default function Navbar({
     return () => {
       ro.disconnect();
       window.removeEventListener('resize', handleResize);
+      fontSet?.removeEventListener?.('loadingdone', updateIndicatorPosition);
       cancelAnimationFrame(rafId);
     };
   }, [updateIndicatorPosition]);
@@ -358,7 +366,7 @@ export default function Navbar({
         </a>
 
         {/* Section Navigation Links */}
-        <nav className="navbar-nav">
+        <nav ref={navRef} className="navbar-nav">
           <a
             href="/"
             onClick={(e) => handleNavClick(e, 'top')}
@@ -425,11 +433,12 @@ export default function Navbar({
           </a>
         </nav>
 
-        {/* Divider 2 (Preserved between nav and actions) */}
-        <div className="navbar-divider" />
+        {/* Right Control Cluster: Divider anchored cleanly beside action buttons */}
+        <div className="navbar-controls">
+          <div className="navbar-divider" />
 
-        {/* Action Controls & Triggers */}
-        <div className="navbar-actions">
+          {/* Action Controls & Triggers */}
+          <div className="navbar-actions">
           {/* Share Website Trigger */}
           <button
             type="button"
@@ -565,6 +574,7 @@ export default function Navbar({
               </motion.span>
             </span>
           </button>
+          </div>
         </div>
       </div>
     </header>
