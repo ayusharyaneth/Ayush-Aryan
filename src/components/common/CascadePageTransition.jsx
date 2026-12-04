@@ -4,18 +4,7 @@ import './CascadePageTransition.css';
 
 const MOBILE_MEDIA_QUERY = '(max-width: 720px)';
 
-const DEFAULT_PALETTE = [
-  '#f43f5e', // Rose
-  '#84cc16', // Lime Green
-  '#ef4444', // Bright Red
-  '#f97316', // Orange
-  '#a855f7', // Purple
-  '#3b82f6', // Electric Blue
-  '#e0e7ff', // Soft Lavender
-  '#facc15', // Yellow
-  '#14b8a6', // Teal
-  '#ec4899'  // Vibrant Pink
-];
+const DEFAULT_GLASS_STROKE = ['var(--accent)'];
 
 /**
  * CascadePageTransition (Adapted faithfully from supplied TSX reference)
@@ -27,18 +16,18 @@ export default function CascadePageTransition({
   className = '',
   panelClassName = '',
   columns = 14,
-  colors = DEFAULT_PALETTE,
+  colors = null,
   duration = 0.55,
   staggerDelay = 0.035,
   ease = [0.76, 0, 0.24, 1],
   direction = 'top',
   exitOpposite = true,
   mode = 'in-to-out',
-  showLeadingStroke = false,
+  showLeadingStroke = true,
   showTrailingStroke = false,
-  strokeWidth = 10,
-  leadingStrokeColors = DEFAULT_PALETTE,
-  trailingStrokeColors = DEFAULT_PALETTE,
+  strokeWidth = 2,
+  leadingStrokeColors = DEFAULT_GLASS_STROKE,
+  trailingStrokeColors = DEFAULT_GLASS_STROKE,
   mobileOnly = true
 }) {
   const shouldReduceMotion = useReducedMotion();
@@ -149,7 +138,7 @@ export default function CascadePageTransition({
   };
 
   const panels = Array.from({ length: columns }, (_, i) => i);
-  const activeColors = colors?.length ? colors : DEFAULT_PALETTE;
+  const hasCustomColors = Array.isArray(colors) && colors.length > 0;
   const isCoveredOrEntering =
     transitionState === 'entering' || transitionState === 'covered';
 
@@ -170,7 +159,7 @@ export default function CascadePageTransition({
           : delayMultiplier;
 
         const delay = Math.max(0, finalDelayMultiplier * staggerDelay);
-        const color = activeColors[i % activeColors.length];
+        const customColor = hasCustomColors ? colors[i % colors.length] : null;
 
         const leadingColor =
           leadingStrokeColors && leadingStrokeColors.length > 0
@@ -197,9 +186,9 @@ export default function CascadePageTransition({
               ease,
               delay
             }}
-            className={`cascade-transition-panel ${isCoveredOrEntering ? 'is-blocking' : ''} ${panelClassName}`.trim()}
+            className={`cascade-transition-panel ${!hasCustomColors ? `cascade-glass-panel cascade-tone-${i % 4}` : ''} ${isCoveredOrEntering ? 'is-blocking' : ''} ${panelClassName}`.trim()}
             style={{
-              backgroundColor: color,
+              ...(customColor ? { backgroundColor: customColor } : {}),
               width: isVertical ? `calc(${100 / columns}% + 0.5px)` : '100%',
               height: isVertical ? '100%' : `calc(${100 / columns}% + 0.5px)`,
               marginLeft: isVertical && i > 0 ? '-0.2px' : '0px',

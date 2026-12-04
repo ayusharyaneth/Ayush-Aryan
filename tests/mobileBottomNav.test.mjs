@@ -81,17 +81,19 @@ test('CascadePageTransition preserves supplied staggered column defaults and run
   const cascadeCss = read('src/components/common/CascadePageTransition.css');
   const app = read('src/App.jsx');
 
-  // Reuses existing motion dependency & supplied TSX parameters/palette
+  // Reuses existing motion dependency & supplied TSX timing defaults with smoked glass palette
   assert.match(cascade, /from 'motion\/react'/);
   assert.match(cascade, /columns = 14/);
   assert.match(cascade, /duration = 0\.55/);
   assert.match(cascade, /staggerDelay = 0\.035/);
   assert.match(cascade, /ease = \[0\.76, 0, 0\.24, 1\]/);
   assert.match(cascade, /direction = 'top'/);
-  assert.match(cascade, /'#f43f5e'/);
-  assert.match(cascade, /'#ec4899'/);
+  assert.match(cascade, /cascade-glass-panel/);
+  assert.match(cascade, /var\(--accent\)/);
   assert.match(cascade, /useReducedMotion/);
   assert.match(cascade, /\(max-width: 720px\)/);
+
+  assert.match(cascadeCss, /backdrop-filter:\s*blur\(10px\)/);
 
   // Desktop stays untouched via JS + CSS breakpoint lock
   assert.match(cascadeCss, /@media \(min-width: 721px\)\s*\{[\s\S]*display:\s*none\s*!important;/);
