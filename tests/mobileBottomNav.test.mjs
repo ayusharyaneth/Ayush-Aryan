@@ -64,3 +64,13 @@ test('MobileBottomNav stays strictly isolated to <= 720px and leaves desktop nav
   assert.match(mobileCss, /@media \(min-width: 721px\)\s*\{[\s\S]*display:\s*none\s*!important;/);
   assert.match(mobileCss, /@media \(max-width: 720px\)/);
 });
+
+test('Footer reserves mobile-only bottom clearance for floating dock without altering desktop spacing', () => {
+  const footerCss = read('src/components/layout/Footer.css');
+
+  assert.match(footerCss, /\.footer-section\s*\{[\s\S]*padding:\s*24px 0;/);
+  assert.match(
+    footerCss,
+    /@media \(max-width: 720px\)\s*\{[\s\S]*\.footer-section\s*\{[\s\S]*padding-bottom:\s*calc\(84px \+ env\(safe-area-inset-bottom, 0px\)\);/
+  );
+});

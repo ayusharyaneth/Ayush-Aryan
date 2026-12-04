@@ -292,3 +292,10 @@
     gap: 10px;
   }
 }
+
+/* Mobile-only clearance so fixed bottom dock never overlaps footer links or Top button */
+@media (max-width: 720px) {
+  .footer-section {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
