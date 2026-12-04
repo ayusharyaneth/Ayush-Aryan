@@ -1,3 +1,14 @@
+export const ME_SECTIONS = [
+  { id: 'me-overview', label: 'Overview' },
+  { id: 'me-identity', label: 'Identity' },
+  { id: 'me-story', label: 'Story' },
+  { id: 'me-android', label: 'Android & Scripts' },
+  { id: 'me-linux', label: 'Linux & OSS' },
+  { id: 'me-approach', label: 'Approach' },
+  { id: 'me-next', label: 'Next Focus' },
+  { id: 'me-connect', label: 'Connect' }
+];
+
 export const portfolioData = {
   personal: {
     name: "Ayush Aryan",

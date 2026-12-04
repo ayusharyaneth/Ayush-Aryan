@@ -55,6 +55,17 @@ export default function CommandPalette({
   const actions = [
     {
       category: 'Navigation',
+      id: 'nav-me',
+      title: 'Jump to Me',
+      subtitle: 'Scroll profile cards from About bio',
+      icon: User,
+      run: () => {
+        onNavigate?.('me');
+        setIsOpen(false);
+      }
+    },
+    {
+      category: 'Navigation',
       id: 'nav-about',
       title: 'Jump to About',
       subtitle: 'Background, interests & approach',

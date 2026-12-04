@@ -18,6 +18,7 @@ import GithubHeatmap from './components/home/GithubHeatmap';
 import { ScrollReveal } from './components/common/ScrollReveal';
 import SupportPage from './pages/SupportPage';
 import AboutPage from './pages/AboutPage';
+import MePage from './pages/MePage';
 import SkillsPage from './pages/SkillsPage';
 import LegalPage from './pages/LegalPage';
 import SettingsBar from './components/customizer/SettingsBar';
@@ -72,7 +73,7 @@ export default function App() {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname.toLowerCase();
       const hash = window.location.hash.toLowerCase();
-      for (const route of ['support', 'about', 'skills', 'privacy', 'terms', 'cookies']) {
+      for (const route of ['support', 'about', 'me', 'skills', 'privacy', 'terms', 'cookies']) {
         if (path === `/${route}` || hash === `#${route}` || hash === `#/${route}`) {
           return route;
         }
@@ -95,7 +96,7 @@ export default function App() {
   }, [currentView]);
 
   const commitRouteTransition = useCallback((view, targetSection = '', pushHistory = true) => {
-    if (['support', 'about', 'skills', 'privacy', 'terms', 'cookies'].includes(view)) {
+    if (['support', 'about', 'me', 'skills', 'privacy', 'terms', 'cookies'].includes(view)) {
       currentViewRef.current = view;
       setCurrentView(view);
       if (pushHistory) {
@@ -159,7 +160,7 @@ export default function App() {
     const handleLocationChange = () => {
       const path = window.location.pathname.toLowerCase();
       const hash = window.location.hash.toLowerCase();
-      const matchedRoute = ['support', 'about', 'skills', 'privacy', 'terms', 'cookies'].find(
+      const matchedRoute = ['support', 'about', 'me', 'skills', 'privacy', 'terms', 'cookies'].find(
         (route) => path === `/${route}` || hash === `#${route}` || hash === `#/${route}`
       );
       const nextView = matchedRoute || 'home';
@@ -488,6 +489,13 @@ export default function App() {
           />
         ) : currentView === 'about' ? (
           <AboutPage
+            aboutData={portfolioData.about}
+            personal={portfolioData.personal}
+            onCopyEmail={handleCopyEmail}
+            onNavigate={navigateTo}
+          />
+        ) : currentView === 'me' ? (
+          <MePage
             aboutData={portfolioData.about}
             personal={portfolioData.personal}
             onCopyEmail={handleCopyEmail}
