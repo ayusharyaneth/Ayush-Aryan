@@ -223,10 +223,14 @@
 
 /* Responsive adjustments: Hide desktop nav links on mobile; preserve upper brand and action controls */
 @media (max-width: 720px) {
-  .navbar-nav,
-  .navbar-divider,
-  .navbar-indicator,
-  .navbar-brand-dot-anchor {
+  .navbar-nav {
+    display: none !important;
+  }
+  .navbar-divider {
+    display: none !important;
+  }
+  .navbar-brand-dot-anchor,
+  .navbar-indicator {
     display: none !important;
   }
   .navbar-header:not(.scrolled) .navbar-pill {

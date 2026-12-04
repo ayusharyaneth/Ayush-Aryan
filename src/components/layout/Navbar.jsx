@@ -58,12 +58,12 @@ export default function Navbar({
     const pillRect = pillRef.current.getBoundingClientRect();
     const isMobileNavHidden = window.innerWidth <= 720;
 
-    if (isMobileNavHidden) return;
-
     let targetElement = null;
     let isUnderline = false;
 
     const activeKey = currentView !== 'home' ? currentView : 'home';
+
+    if (isMobileNavHidden) return;
 
     if (activeKey && navItemRefs.current[activeKey]) {
       targetElement = navItemRefs.current[activeKey];
@@ -106,9 +106,12 @@ export default function Navbar({
 
   // Recalculate indicator position on section change or header morph
   useLayoutEffect(() => {
-    updateIndicatorPosition();
+    const rafId = requestAnimationFrame(updateIndicatorPosition);
     const timer = setTimeout(updateIndicatorPosition, 360);
-    return () => clearTimeout(timer);
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timer);
+    };
   }, [updateIndicatorPosition, isScrolled]);
 
   // ResizeObserver & window resize to keep coordinates pixel-perfect
