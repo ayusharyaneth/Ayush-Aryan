@@ -223,12 +223,16 @@ export default function App() {
     try {
       const transition = document.startViewTransition(applyThemeSynchronously);
       activeViewTransitionRef.current = transition;
-      transition.finished.finally(() => {
+      const clearSnapshotLock = () => {
         if (themeTransitionSeqRef.current === seq) {
           html.removeAttribute('data-theme-transition');
-          if (activeViewTransitionRef.current === transition) {
-            activeViewTransitionRef.current = null;
-          }
+        }
+      };
+      transition.ready?.finally(clearSnapshotLock);
+      transition.finished.finally(() => {
+        clearSnapshotLock();
+        if (themeTransitionSeqRef.current === seq && activeViewTransitionRef.current === transition) {
+          activeViewTransitionRef.current = null;
         }
       });
     } catch {

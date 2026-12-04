@@ -684,7 +684,7 @@ body,
   transform: scale(0.92) !important;
 }
 
-/* Lock per-element color fades during View Transition capture so snapshot captures final colors cleanly */
+/* Suppress per-element color fades strictly during View Transition snapshot capture (~1 frame) */
 html[data-theme-transition='active'],
 html[data-theme-transition='active'] body,
 html[data-theme-transition='active'] *,
@@ -703,6 +703,14 @@ html[data-theme-transition='active'] *::after {
   }
 }
 
+::view-transition,
+::view-transition-group(root),
+::view-transition-image-pair(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  pointer-events: none;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -716,7 +724,7 @@ html[data-theme-transition='active'] *::after {
 
 ::view-transition-new(root) {
   z-index: 9999;
-  animation: theme-reveal-top-to-bottom 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: theme-reveal-top-to-bottom 850ms cubic-bezier(0.65, 0, 0.35, 1) both;
   will-change: clip-path;
 }
 
