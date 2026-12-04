@@ -167,17 +167,19 @@ test('Navbar maintains stable layout grouping and syncs active indicator across 
   assert.match(navbar, /loadingdone/);
   assert.match(navbar, /className="navbar-controls"/);
   assert.match(navbar, /\[updateIndicatorPosition, isScrolled, font\]/);
+  assert.match(navbar, /computeNavProgressTarget/);
+  assert.match(navbar, /--nav-p/);
   assert.match(navbar, /scrollY > 14 : scrollY > 28/);
 
-  assert.match(navbarCss, /\.navbar-header::before[\s\S]*opacity 260ms/);
-  assert.match(navbarCss, /\.navbar-pill\s*\{[\s\S]*display:\s*grid;[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto\s+minmax\(0,\s*1fr\);[\s\S]*transform 320ms/);
-  assert.match(navbarCss, /translate3d\(0,\s*12px,\s*0\)/);
+  assert.match(navbarCss, /\.navbar-header::before[\s\S]*opacity:\s*calc\(1 - var\(--nav-p\)\)/);
+  assert.match(navbarCss, /\.navbar-pill\s*\{[\s\S]*display:\s*grid;[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto\s+minmax\(0,\s*1fr\);[\s\S]*transform:\s*translate3d\(0,\s*calc\(4px \+ 8px \* var\(--nav-p\)\),\s*0\)/);
+  assert.match(navbarCss, /\.navbar-pill::before\s*\{[\s\S]*opacity:\s*var\(--nav-p\);[\s\S]*backdrop-filter:\s*blur\(20px\)/);
   assert.match(navbarCss, /\.navbar-brand\s*\{[\s\S]*grid-column:\s*1;[\s\S]*justify-self:\s*start;[\s\S]*flex-shrink:\s*0;[\s\S]*white-space:\s*nowrap;/);
   assert.match(navbarCss, /\.navbar-nav\s*\{[\s\S]*grid-column:\s*2;[\s\S]*justify-self:\s*center;[\s\S]*flex-shrink:\s*0;/);
   assert.match(navbarCss, /\.navbar-controls\s*\{[\s\S]*grid-column:\s*3;[\s\S]*justify-self:\s*end;[\s\S]*flex-shrink:\s*0;/);
   assert.match(navbarCss, /\.navbar-actions\s*\{[\s\S]*flex-shrink:\s*0;/);
   assert.match(navbarCss, /@media\s*\(max-width:\s*840px\)/);
   assert.match(navbarCss, /@media\s*\(max-width:\s*720px\)[\s\S]*\.navbar-pill\s*\{[\s\S]*display:\s*flex;/);
-  assert.match(navbarCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.navbar-pill/);
+  assert.match(navbarCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.navbar-pill::before/);
   assert.doesNotMatch(indexCss, /\.navbar-pill,/);
 });

@@ -12,6 +12,12 @@ import { sound } from '../../utils/soundEffects';
 import { smoothScrollTo, cancelSmoothScroll } from '../../utils/smoothScroll';
 import './Navbar.css';
 
+// Continuous smoothstep curve mapping scrollY (6px -> 76px) to attached/floating progress [0..1]
+function computeNavProgressTarget(scrollY) {
+  const clamped = Math.min(1, Math.max(0, (scrollY - 6) / 70));
+  return clamped * clamped * (3 - 2 * clamped);
+}
+
 export default function Navbar({
   theme,
   setTheme,
@@ -29,12 +35,14 @@ export default function Navbar({
   const [hasMounted, setHasMounted] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
+  const headerRef = useRef(null);
   const pillRef = useRef(null);
   const navRef = useRef(null);
   const logoDotAnchorRef = useRef(null);
   const navItemRefs = useRef({});
   const isClickScrollingRef = useRef(false);
   const scrollEndTimerRef = useRef(null);
+  const navProgressRef = useRef({ current: 0, target: 0, rafId: 0, lastTime: 0 });
 
   // Dynamic indicator geometry state (Motion spring-driven dot-to-line morph)
   const [indicatorTarget, setIndicatorTarget] = useState({
@@ -153,16 +161,81 @@ export default function Navbar({
     };
   }, [updateIndicatorPosition]);
 
-  // Active section detection during manual scrolling
+  // Active section detection & critically damped scroll-driven header morph
   useEffect(() => {
     let ticking = false;
 
-    const updateScrollSpy = () => {
+    const applyNavProgress = (value) => {
+      if (headerRef.current) {
+        headerRef.current.style.setProperty('--nav-p', value.toFixed(4));
+      }
+    };
+
+    const stepNavProgress = (now) => {
+      const state = navProgressRef.current;
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+      if (reduceMotion) {
+        state.current = state.target;
+        state.rafId = 0;
+        state.lastTime = 0;
+        applyNavProgress(state.current);
+        return;
+      }
+
+      const dt = state.lastTime
+        ? Math.min((now - state.lastTime) / 1000, 0.05)
+        : 1 / 60;
+      state.lastTime = now;
+
+      const diff = state.target - state.current;
+      if (Math.abs(diff) <= 0.0008) {
+        state.current = state.target;
+        state.rafId = 0;
+        state.lastTime = 0;
+        applyNavProgress(state.current);
+        return;
+      }
+
+      // Frame-rate-independent exponential smoothing; crisp return to attached state
+      const speed = diff > 0 ? 14 : 18;
+      const factor = 1 - Math.exp(-speed * dt);
+      state.current += diff * factor;
+      applyNavProgress(state.current);
+      state.rafId = requestAnimationFrame(stepNavProgress);
+    };
+
+    const updateNavMotion = (scrollY, immediate = false) => {
+      const nextTarget = computeNavProgressTarget(scrollY);
+      const state = navProgressRef.current;
+      state.target = nextTarget;
+
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (immediate || reduceMotion) {
+        if (state.rafId) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = 0;
+        }
+        state.lastTime = 0;
+        state.current = nextTarget;
+        applyNavProgress(nextTarget);
+        return;
+      }
+
+      if (!state.rafId && Math.abs(state.target - state.current) > 0.0008) {
+        state.lastTime = performance.now();
+        state.rafId = requestAnimationFrame(stepNavProgress);
+      }
+    };
+
+    const updateScrollSpy = (immediateMotion = false) => {
       const scrollY = window.scrollY;
       const windowHeight = window.innerHeight;
       const docHeight = document.documentElement.scrollHeight;
 
-      // Header morphs cleanly between attached and floating states with hysteresis
+      updateNavMotion(scrollY, immediateMotion);
+
+      // Header scrolled class maintains semantic state with hysteresis
       setIsScrolled((prev) => (prev ? scrollY > 14 : scrollY > 28));
 
       // Prevent fighting with smooth scroll when user clicked a nav link
@@ -218,8 +291,12 @@ export default function Navbar({
     const handleScroll = () => {
       if (!ticking) {
         ticking = true;
-        requestAnimationFrame(updateScrollSpy);
+        requestAnimationFrame(() => updateScrollSpy(false));
       }
+    };
+
+    const handleScrollResize = () => {
+      updateNavMotion(window.scrollY, true);
     };
 
     const handleUserScrollInterrupt = () => {
@@ -232,17 +309,21 @@ export default function Navbar({
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScrollResize, { passive: true });
     window.addEventListener('wheel', handleUserScrollInterrupt, { passive: true });
     window.addEventListener('touchmove', handleUserScrollInterrupt, { passive: true });
 
-    updateScrollSpy();
+    updateScrollSpy(true);
 
     const timerRef = scrollEndTimerRef;
+    const progressState = navProgressRef.current;
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScrollResize);
       window.removeEventListener('wheel', handleUserScrollInterrupt);
       window.removeEventListener('touchmove', handleUserScrollInterrupt);
       if (timerRef.current) clearTimeout(timerRef.current);
+      if (progressState.rafId) cancelAnimationFrame(progressState.rafId);
       cancelSmoothScroll();
     };
   }, []);
@@ -311,7 +392,7 @@ export default function Navbar({
   };
 
   return (
-    <header className={`navbar-header ${isScrolled ? 'scrolled' : ''}`}>
+    <header ref={headerRef} className={`navbar-header ${isScrolled ? 'scrolled' : ''}`}>
       <div className="navbar-pill" ref={pillRef}>
         {/* Single Shared Animated Indicator (Dot-to-Line morphing driven by Framer Motion) */}
         <motion.div
