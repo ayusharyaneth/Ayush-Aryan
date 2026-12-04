@@ -230,8 +230,8 @@ export default function ShareModal({ isOpen, onClose, personal = {}, showToast }
                   <img
                     src="/avatars/avatar-primary-128.png"
                     alt={personal?.name || 'Ayush Aryan'}
-                    width="30"
-                    height="30"
+                    width="36"
+                    height="36"
                     className="share-preview-avatar"
                     onError={() => setAvatarFailed(true)}
                   />
