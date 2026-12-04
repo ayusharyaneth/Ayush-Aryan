@@ -65,12 +65,13 @@ test('MobileBottomNav stays strictly isolated to <= 720px and leaves desktop nav
   assert.match(mobileCss, /@media \(max-width: 720px\)/);
 });
 
-test('Footer reserves mobile-only bottom clearance for floating dock without altering desktop spacing', () => {
-  const footerCss = read('src/components/layout/Footer.css');
+test('Root shell reserves mobile-only bottom clearance across all pages without altering desktop spacing', () => {
+  const indexCss = read('src/styles/index.css');
+  const app = read('src/App.jsx');
 
-  assert.match(footerCss, /\.footer-section\s*\{[\s\S]*padding:\s*24px 0;/);
+  assert.match(app, /className="bg-schematic-grid"/);
   assert.match(
-    footerCss,
-    /@media \(max-width: 720px\)\s*\{[\s\S]*\.footer-section\s*\{[\s\S]*padding-bottom:\s*calc\(84px \+ env\(safe-area-inset-bottom, 0px\)\);/
+    indexCss,
+    /@media \(max-width: 720px\)\s*\{[\s\S]*\.bg-schematic-grid\s*\{[\s\S]*padding-bottom:\s*calc\(64px \+ env\(safe-area-inset-bottom, 0px\)\);/
   );
 });
