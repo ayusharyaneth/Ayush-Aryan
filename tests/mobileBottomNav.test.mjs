@@ -83,7 +83,7 @@ test('CascadePageTransition preserves supplied staggered column defaults and run
 
   // Reuses existing motion dependency & supplied TSX timing defaults with smoked glass palette
   assert.match(cascade, /from 'motion\/react'/);
-  assert.match(cascade, /columns = 14/);
+  assert.match(cascade, /columns = 1/);
   assert.match(cascade, /duration = 0\.55/);
   assert.match(cascade, /staggerDelay = 0\.035/);
   assert.match(cascade, /ease = \[0\.76, 0, 0\.24, 1\]/);

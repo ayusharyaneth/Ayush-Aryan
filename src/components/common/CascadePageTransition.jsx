@@ -15,7 +15,7 @@ export default function CascadePageTransition({
   onViewSwap,
   className = '',
   panelClassName = '',
-  columns = 14,
+  columns = 1,
   colors = null,
   duration = 0.55,
   staggerDelay = 0.035,
