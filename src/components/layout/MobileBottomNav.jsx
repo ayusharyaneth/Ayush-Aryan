@@ -4,7 +4,7 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { portfolioData, ME_SECTIONS } from '../../data/portfolioData';
+import { portfolioData } from '../../data/portfolioData';
 import { legalDocuments } from '../../data/legalData';
 import { sound } from '../../utils/soundEffects';
 import { smoothScrollTo, cancelSmoothScroll } from '../../utils/smoothScroll';
@@ -18,7 +18,6 @@ const PROGRESS_CIRCUMFERENCE = 2 * Math.PI * PROGRESS_RADIUS;
 
 const NAV_ITEMS = [
   { id: 'top', label: 'Home' },
-  { id: 'me', label: 'Me' },
   { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
   { id: 'support', label: 'Support' }
@@ -54,9 +53,6 @@ const LEGAL_OVERVIEW_LABELS = {
 };
 
 function getSectionsForView(view) {
-  if (view === 'me') {
-    return [{ id: 'me-overview', label: 'Me' }, ...ME_SECTIONS.slice(1)];
-  }
   if (view === 'about') return ABOUT_SECTIONS;
   if (view === 'support') return SUPPORT_SECTIONS;
   if (view === 'skills') {
@@ -381,7 +377,7 @@ export default function MobileBottomNav({ isCopiedActive = false, currentView = 
     sound.playClick();
     setIsOpen(false);
 
-    if (targetId === 'me' || targetId === 'support' || targetId === 'about' || targetId === 'skills') {
+    if (targetId === 'support' || targetId === 'about' || targetId === 'skills') {
       isClickScrollingRef.current = false;
       if (scrollEndTimerRef.current) {
         clearTimeout(scrollEndTimerRef.current);

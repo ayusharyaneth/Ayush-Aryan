@@ -254,17 +254,13 @@
 /* Compact Desktop/Tablet Adaptation for Wider Fonts (e.g. IBM Plex Mono) */
 @media (max-width: 840px) {
   .navbar-pill {
-    column-gap: 10px;
+    column-gap: 12px;
   }
   .navbar-nav {
-    gap: 13px;
-    font-size: 0.8rem;
+    gap: 16px;
   }
   .navbar-controls {
-    gap: 10px;
-  }
-  .navbar-actions {
-    gap: 6px;
+    gap: 12px;
   }
 }
 

@@ -462,23 +462,6 @@ export default function Navbar({
             </span>
           </a>
           <a
-            href="/me"
-            onClick={(e) => {
-              e.preventDefault();
-              sound.playClick();
-              onNavigate?.('me');
-            }}
-            onMouseEnter={() => sound.playHover()}
-            className={`navbar-link ${currentView === 'me' ? 'active' : ''}`}
-          >
-            <span
-              ref={(el) => (navItemRefs.current['me'] = el)}
-              className="navbar-link-text"
-            >
-              Me
-            </span>
-          </a>
-          <a
             href="/about"
             onClick={(e) => {
               e.preventDefault();
