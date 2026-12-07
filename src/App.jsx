@@ -1,32 +1,26 @@
 import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import { flushSync } from 'react-dom';
 import { AnimatePresence } from 'motion/react';
-import Navbar from './components/layout/Navbar';
-import MobileBottomNav from './components/layout/MobileBottomNav';
-import HeroSection from './components/home/HeroSection';
-import BendingPageNav from './components/common/BendingPageNav';
-import ProjectsSection from './components/home/ProjectsSection';
-// import ExperienceSection from './components/home/ExperienceSection';
-// import TheCollection from './components/home/TheCollection';
-import ContactSection from './components/home/ContactSection';
-import Footer from './components/layout/Footer';
-import Toast from './components/overlays/Toast';
-import DotGridSpotlight from './components/common/DotGridSpotlight';
-import ScrollEdgeVignettes from './components/common/ScrollEdgeVignettes';
-import GithubHeatmap from './components/home/GithubHeatmap';
-import { ScrollReveal } from './components/common/ScrollReveal';
-import SupportPage from './pages/SupportPage';
-import AboutPage from './pages/AboutPage';
-import SkillsPage from './pages/SkillsPage';
-import LegalPage from './pages/LegalPage';
-import NotFoundPage from './pages/NotFoundPage';
-import SettingsBar from './components/customizer/SettingsBar';
-import { legalDocuments } from './data/legalData';
+import Navbar from './layouts/Navbar';
+import MobileBottomNav from './layouts/MobileBottomNav';
+import Footer from './layouts/Footer';
+import Toast from './components/Toast';
+import DotGridSpotlight from './components/DotGridSpotlight';
+import ScrollEdgeVignettes from './components/ScrollEdgeVignettes';
+import HomePage from './pages/home/HomePage';
+import SupportPage from './pages/support/SupportPage';
+import AboutPage from './pages/about/AboutPage';
+import SkillsPage from './pages/skills/SkillsPage';
+import PrivacyPage from './pages/legal/privacy/PrivacyPage';
+import TermsPage from './pages/legal/terms/TermsPage';
+import CookiesPage from './pages/legal/cookies/CookiesPage';
+import NotFoundPage from './pages/not-found/NotFoundPage';
+import SettingsBar from './features/customizer/SettingsBar';
 
 // Secondary Modals & Drawers: Split into asynchronous chunks to keep initial bundle ultra-light
-const CommandPalette = lazy(() => import('./components/overlays/CommandPalette'));
-const CaseStudyModal = lazy(() => import('./components/overlays/CaseStudyModal'));
-const ShareModal = lazy(() => import('./components/overlays/ShareModal'));
+const CommandPalette = lazy(() => import('./features/command-palette/CommandPalette'));
+const CaseStudyModal = lazy(() => import('./features/work/CaseStudyModal'));
+const ShareModal = lazy(() => import('./features/share/ShareModal'));
 
 import { portfolioData } from './data/portfolioData';
 import { sound } from './utils/soundEffects';
@@ -367,9 +361,9 @@ export default function App() {
   // Idle prefetch overlay modals for instant response on user interaction
   useEffect(() => {
     const prefetchModals = () => {
-      import('./components/overlays/CommandPalette');
-      import('./components/overlays/CaseStudyModal');
-      import('./components/overlays/ShareModal');
+      import('./features/command-palette/CommandPalette');
+      import('./features/work/CaseStudyModal');
+      import('./features/share/ShareModal');
     };
     if (typeof window !== 'undefined') {
       if ('requestIdleCallback' in window) {
@@ -446,9 +440,20 @@ export default function App() {
             skillsData={portfolioData.skills}
             onNavigate={navigateTo}
           />
-        ) : legalDocuments[currentView] ? (
-          <LegalPage
-            doc={legalDocuments[currentView]}
+        ) : currentView === 'privacy' ? (
+          <PrivacyPage
+            onNavigate={navigateTo}
+            onCopyEmail={handleCopyEmail}
+            showToast={showToast}
+          />
+        ) : currentView === 'terms' ? (
+          <TermsPage
+            onNavigate={navigateTo}
+            onCopyEmail={handleCopyEmail}
+            showToast={showToast}
+          />
+        ) : currentView === 'cookies' ? (
+          <CookiesPage
             onNavigate={navigateTo}
             onCopyEmail={handleCopyEmail}
             showToast={showToast}
@@ -456,47 +461,14 @@ export default function App() {
         ) : currentView === 'not-found' ? (
           <NotFoundPage onNavigate={navigateTo} />
         ) : (
-          <>
-            {/* Desktop-only Bending Line Section Navigation */}
-            <BendingPageNav />
-
-            {/* Hero Section */}
-            <HeroSection
-              personal={portfolioData.personal}
-              onCopyEmail={handleCopyEmail}
-              onNavigateSupport={() => navigateTo('support')}
-            />
-
-            {/* Open Source Activity (GitHub Heatmap) */}
-            <section id="activity" style={{ paddingTop: '4px', paddingBottom: '24px' }}>
-              <div className="container">
-                <ScrollReveal variant="fade-up" distance={18} duration={0.65}>
-                  <GithubHeatmap />
-                </ScrollReveal>
-              </div>
-            </section>
-
-            {/* Featured Projects Section */}
-            <ProjectsSection
-              projects={portfolioData.projects}
-              onSelectProject={(project) => setSelectedCaseStudy(project)}
-            />
-
-            {/* Experience Timeline (hidden)
-            <ExperienceSection experience={portfolioData.experience} />
-            */}
-
-            {/* The Collection: Security Research, Milestones & Writing (hidden)
-            <TheCollection collection={portfolioData.theCollection} />
-            */}
-
-            {/* Contact CTA (Editorial Headline & Graphic Stickers) */}
-            <ContactSection
-              personal={portfolioData.personal}
-              onCopyEmail={handleCopyEmail}
-              showToast={showToast}
-            />
-          </>
+          <HomePage
+            personal={portfolioData.personal}
+            projects={portfolioData.projects}
+            onCopyEmail={handleCopyEmail}
+            onNavigateSupport={() => navigateTo('support')}
+            onSelectProject={(project) => setSelectedCaseStudy(project)}
+            showToast={showToast}
+          />
         )}
       </main>
 

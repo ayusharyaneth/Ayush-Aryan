@@ -31,8 +31,8 @@ test('resolveRoute preserves all valid routes and maps unknown paths to not-foun
 });
 
 test('NotFoundPage combines shared-spring magnetic digits and pointer spotlight with clean accessibility', () => {
-  const jsx = read('src/pages/NotFoundPage.jsx');
-  const css = read('src/pages/NotFoundPage.css');
+  const jsx = read('src/pages/not-found/NotFoundPage.jsx');
+  const css = read('src/pages/not-found/NotFoundPage.css');
   const app = read('src/App.jsx');
 
   // Unified GPU MotionValue pipeline (zero per-pointermove React state updates)

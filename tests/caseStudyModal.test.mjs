@@ -21,8 +21,8 @@ test('All portfolio projects contain complete case-study data and existing visua
 });
 
 test('CaseStudyModal implements compact centered popup card, highlights, stack, blur portal, and accessibility', () => {
-  const modal = read('src/components/overlays/CaseStudyModal.jsx');
-  const css = read('src/components/overlays/CaseStudyModal.css');
+  const modal = read('src/features/work/CaseStudyModal.jsx');
+  const css = read('src/features/work/CaseStudyModal.css');
   const app = read('src/App.jsx');
 
   assert.match(modal, /role="dialog"/);

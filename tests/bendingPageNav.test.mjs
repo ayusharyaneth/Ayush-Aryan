@@ -9,31 +9,31 @@ const root = process.cwd();
 const read = (relPath) => fs.readFileSync(path.join(root, relPath), 'utf8');
 
 test('BendingPageNav targets match all homepage section IDs and App renders it in Home view', () => {
-  const nav = read('src/components/common/BendingPageNav.jsx');
-  const app = read('src/App.jsx');
-  const hero = read('src/components/home/HeroSection.jsx');
-  const projects = read('src/components/home/ProjectsSection.jsx');
-  const contact = read('src/components/home/ContactSection.jsx');
+  const nav = read('src/components/BendingPageNav.jsx');
+  const home = read('src/pages/home/HomePage.jsx');
+  const hero = read('src/pages/home/HeroSection.jsx');
+  const projects = read('src/features/work/ProjectsSection.jsx');
+  const contact = read('src/pages/home/ContactSection.jsx');
 
   for (const id of ['top', 'activity', 'work', 'contact']) {
     assert.match(nav, new RegExp(`id:\\s*'${id}'`), `Missing section id '${id}' in BendingPageNav`);
   }
 
   assert.match(hero, /id="top"/);
-  assert.match(app, /id="activity"/);
+  assert.match(home, /id="activity"/);
   assert.match(projects, /id="work"/);
   assert.match(contact, /id="contact"/);
 
-  const homeBranchStart = app.indexOf('/* Hero Section */');
-  const navRenderIdx = app.indexOf('<BendingPageNav />');
-  assert.ok(navRenderIdx !== -1, 'BendingPageNav must be rendered in App.jsx');
-  assert.ok(navRenderIdx < homeBranchStart, 'BendingPageNav must be rendered in Home branch');
-  assert.equal(app.indexOf('<BendingPageNav />', navRenderIdx + 1), -1, 'BendingPageNav must render once in App.jsx');
+  const homeBranchStart = home.indexOf('/* Hero Section */');
+  const navRenderIdx = home.indexOf('<BendingPageNav />');
+  assert.ok(navRenderIdx !== -1, 'BendingPageNav must be rendered in HomePage.jsx');
+  assert.ok(navRenderIdx < homeBranchStart, 'BendingPageNav must be rendered above HeroSection');
+  assert.equal(home.indexOf('<BendingPageNav />', navRenderIdx + 1), -1, 'BendingPageNav must render once in HomePage.jsx');
 });
 
 test('Shared BendingPageNav is desktop-only, uses IntersectionObserver, smoothScrollTo, and reduced-motion', () => {
-  const nav = read('src/components/common/BendingPageNav.jsx');
-  const css = read('src/components/common/BendingPageNav.css');
+  const nav = read('src/components/BendingPageNav.jsx');
+  const css = read('src/components/BendingPageNav.css');
 
   assert.match(nav, /min-width:\s*1200px/);
   assert.match(nav, /if\s*\(!isDesktop\s*\|\|\s*sections\.length\s*<\s*2\)\s*return\s*null/);
@@ -61,7 +61,7 @@ test('Shared BendingPageNav is desktop-only, uses IntersectionObserver, smoothSc
 });
 
 test('AboutPage wires BendingPageNav with its 6 ordered sections and matching DOM IDs', () => {
-  const about = read('src/pages/AboutPage.jsx');
+  const about = read('src/pages/about/AboutPage.jsx');
   const expected = [
     ['about-overview', 'Overview'],
     ['about-story', 'Story'],
@@ -84,7 +84,7 @@ test('AboutPage wires BendingPageNav with its 6 ordered sections and matching DO
 });
 
 test('SkillsPage and SupportPage wire BendingPageNav with matching section IDs', () => {
-  const skills = read('src/pages/SkillsPage.jsx');
+  const skills = read('src/pages/skills/SkillsPage.jsx');
   assert.match(skills, /id="skills-overview"/);
   assert.match(skills, /id=\{`skills-\$\{group\.id\}`\}/);
   assert.match(skills, /id="skills-evidence"/);
@@ -93,7 +93,7 @@ test('SkillsPage and SupportPage wire BendingPageNav with matching section IDs',
     assert.ok(group.navLabel, `Missing navLabel on skills group ${group.id}`);
   }
 
-  const support = read('src/pages/SupportPage.jsx');
+  const support = read('src/pages/support/SupportPage.jsx');
   for (const [id, label] of [
     ['support-overview', 'Overview'],
     ['support-quick', 'Quick Support'],
@@ -107,7 +107,14 @@ test('SkillsPage and SupportPage wire BendingPageNav with matching section IDs',
 });
 
 test('LegalPage wires BendingPageNav across Privacy, Terms, and Cookies with dynamic section IDs', () => {
-  const legal = read('src/pages/LegalPage.jsx');
+  const legal = read('src/pages/legal/LegalPage.jsx');
+  const privacy = read('src/pages/legal/privacy/PrivacyPage.jsx');
+  const terms = read('src/pages/legal/terms/TermsPage.jsx');
+  const cookies = read('src/pages/legal/cookies/CookiesPage.jsx');
+
+  assert.match(privacy, /legalDocuments\.privacy/);
+  assert.match(terms, /legalDocuments\.terms/);
+  assert.match(cookies, /legalDocuments\.cookies/);
   assert.match(legal, /id=\{`legal-\$\{doc\.id\}-overview`\}/);
   assert.match(legal, /id=\{`legal-\$\{doc\.id\}-\$\{section\.num\}`\}/);
   assert.match(legal, /<BendingPageNav[\s\S]*key=\{doc\.id\}[\s\S]*sections=\{legalSections\}/);

@@ -7,8 +7,8 @@ const root = process.cwd();
 const read = (relPath) => fs.readFileSync(path.join(root, relPath), 'utf8');
 
 test('ProjectsSection refines Work cards to match ShareModal minimal visual system without removing info', () => {
-  const jsx = read('src/components/home/ProjectsSection.jsx');
-  const css = read('src/components/home/ProjectsSection.css');
+  const jsx = read('src/features/work/ProjectsSection.jsx');
+  const css = read('src/features/work/ProjectsSection.css');
 
   assert.match(jsx, /id="work"/);
   assert.match(jsx, /onSelectProject\(project\)/);
@@ -33,10 +33,10 @@ test('ProjectsSection refines Work cards to match ShareModal minimal visual syst
 });
 
 test('MobileExpandableProjects implements mobile-only Aceternity Expandable Cards list and preserves desktop Work', () => {
-  const projectsJsx = read('src/components/home/ProjectsSection.jsx');
-  const projectsCss = read('src/components/home/ProjectsSection.css');
-  const mobileJsx = read('src/components/home/MobileExpandableProjects.jsx');
-  const mobileCss = read('src/components/home/MobileExpandableProjects.css');
+  const projectsJsx = read('src/features/work/ProjectsSection.jsx');
+  const projectsCss = read('src/features/work/ProjectsSection.css');
+  const mobileJsx = read('src/features/work/MobileExpandableProjects.jsx');
+  const mobileCss = read('src/features/work/MobileExpandableProjects.css');
 
   // Strict <= 720px mobile-only boundary; desktop Grid/List & styles preserved intact
   assert.match(projectsJsx, /MOBILE_WORK_MEDIA_QUERY = '\(max-width: 720px\)'/);
@@ -78,9 +78,9 @@ test('MobileExpandableProjects implements mobile-only Aceternity Expandable Card
 });
 
 test('DesktopHoverImageList defaults desktop Work to vertical list with spring cursor-following preview and zero mobile impact', () => {
-  const projectsJsx = read('src/components/home/ProjectsSection.jsx');
-  const desktopJsx = read('src/components/home/DesktopHoverImageList.jsx');
-  const desktopCss = read('src/components/home/DesktopHoverImageList.css');
+  const projectsJsx = read('src/features/work/ProjectsSection.jsx');
+  const desktopJsx = read('src/features/work/DesktopHoverImageList.jsx');
+  const desktopCss = read('src/features/work/DesktopHoverImageList.css');
 
   // Defaults to vertical hover-image list on desktop while keeping mobile untouched
   assert.match(projectsJsx, /const \[viewMode, setViewMode\] = useState\('list'\);/);

@@ -7,7 +7,7 @@ const root = process.cwd();
 const read = (relPath) => fs.readFileSync(path.join(root, relPath), 'utf8');
 
 test('Navbar trigger button exposes data-settings-trigger, aria-expanded, and animated Sliders/X layers', () => {
-  const navbar = read('src/components/layout/Navbar.jsx');
+  const navbar = read('src/layouts/Navbar.jsx');
   assert.match(navbar, /data-settings-trigger="true"/);
   assert.match(navbar, /aria-expanded=\{isSettingsOpen\}/);
   assert.match(navbar, /<Sliders size=\{15\} \/>/);
@@ -16,12 +16,12 @@ test('Navbar trigger button exposes data-settings-trigger, aria-expanded, and an
 });
 
 test('SettingsBar uses shared CenteredPopupOverlay with scale-fade, blur backdrop, Escape, and focus lock', () => {
-  const settingsBar = read('src/components/customizer/SettingsBar.jsx');
-  const settingsCss = read('src/components/customizer/SettingsBar.css');
-  const overlay = read('src/components/common/CenteredPopupOverlay.jsx');
-  const overlayCss = read('src/components/common/CenteredPopupOverlay.css');
+  const settingsBar = read('src/features/customizer/SettingsBar.jsx');
+  const settingsCss = read('src/features/customizer/SettingsBar.css');
+  const overlay = read('src/components/CenteredPopupOverlay.jsx');
+  const overlayCss = read('src/components/CenteredPopupOverlay.css');
 
-  assert.match(settingsBar, /import CenteredPopupOverlay from '\.\.\/common\/CenteredPopupOverlay'/);
+  assert.match(settingsBar, /import CenteredPopupOverlay from '\.\.\/\.\.\/components\/CenteredPopupOverlay'/);
   assert.match(settingsBar, /<CenteredPopupOverlay/);
   assert.match(settingsBar, /ariaLabelledBy="settings-modal-title"/);
   assert.match(settingsBar, /Done/);
@@ -52,7 +52,7 @@ test('SettingsBar uses shared CenteredPopupOverlay with scale-fade, blur backdro
   const app = read('src/App.jsx');
   assert.match(app, /AnimatePresence/);
   assert.match(app, /isShareOpen \|\| isSettingsOpen/);
-  assert.match(app, /import SettingsBar from '\.\/components\/customizer\/SettingsBar'/);
+  assert.match(app, /import SettingsBar from '\.\/features\/customizer\/SettingsBar'/);
 });
 
 test('All accent palettes in index.css define --accent and --accent-border', () => {
@@ -99,7 +99,7 @@ test('SoundEngine persists mute state in localStorage', async () => {
 });
 
 test('Footer replaces social links with Privacy, Terms, Cookies and renames Back to top to Top', () => {
-  const footer = read('src/components/layout/Footer.jsx');
+  const footer = read('src/layouts/Footer.jsx');
   assert.match(footer, /href:\s*'\/privacy'/);
   assert.match(footer, /href:\s*'\/terms'/);
   assert.match(footer, /href:\s*'\/cookies'/);
@@ -132,33 +132,33 @@ test('App.jsx routes /privacy, /terms, and /cookies and legalData documents actu
 });
 
 test('CaseStudyModal and HeroSection QR modal expose dialog ARIA roles and focus management', () => {
-  const modal = read('src/components/overlays/CaseStudyModal.jsx');
+  const modal = read('src/features/work/CaseStudyModal.jsx');
   assert.match(modal, /role="dialog"/);
   assert.match(modal, /aria-modal="true"/);
   assert.match(modal, /previousFocusRef/);
 
-  const hero = read('src/components/home/HeroSection.jsx');
+  const hero = read('src/pages/home/HeroSection.jsx');
   assert.match(hero, /role="dialog"/);
   assert.match(hero, /aria-label="Scan QR Code"/);
   assert.match(hero, /qrPrevFocusRef/);
 
-  const palette = read('src/components/overlays/CommandPalette.jsx');
+  const palette = read('src/features/command-palette/CommandPalette.jsx');
   assert.match(palette, /legal-privacy/);
   assert.match(palette, /legal-terms/);
   assert.match(palette, /legal-cookies/);
 
-  const legalPage = read('src/pages/LegalPage.jsx');
+  const legalPage = read('src/pages/legal/LegalPage.jsx');
   assert.match(legalPage, /doc\.id === 'cookies' && section\.num === '05'/);
   assert.match(legalPage, /<EmailShowcase/);
 
-  const contact = read('src/components/home/ContactSection.jsx');
+  const contact = read('src/pages/home/ContactSection.jsx');
   assert.match(contact, /<EmailShowcase/);
 });
 
 test('Navbar maintains stable layout grouping and syncs active indicator across font changes', () => {
   const app = read('src/App.jsx');
-  const navbar = read('src/components/layout/Navbar.jsx');
-  const navbarCss = read('src/components/layout/Navbar.css');
+  const navbar = read('src/layouts/Navbar.jsx');
+  const navbarCss = read('src/layouts/Navbar.css');
   const indexCss = read('src/styles/index.css');
 
   assert.match(app, /<Navbar[\s\S]*font=\{font\}/);

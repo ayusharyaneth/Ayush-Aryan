@@ -8,13 +8,13 @@ import {
   copyShareUrl,
   getPublicShareUrl,
   triggerNativeShare
-} from '../src/utils/shareWebsite.js';
+} from '../src/features/share/shareWebsite.js';
 
 const root = process.cwd();
 const read = (relPath) => fs.readFileSync(path.join(root, relPath), 'utf8');
 
 test('Navbar places Share button immediately to the left of Search button with dialog toggle attributes', () => {
-  const navbar = read('src/components/layout/Navbar.jsx');
+  const navbar = read('src/layouts/Navbar.jsx');
   const actionsIdx = navbar.indexOf('className="navbar-actions"');
   const shareIdx = navbar.indexOf('aria-label="Share website"');
   const searchIdx = navbar.indexOf('aria-label="Search"');
@@ -176,8 +176,8 @@ test('copyShareUrl handles clipboard success and graceful failure without false 
 });
 
 test('ShareModal opens centered across desktop and mobile with scale-fade enter/exit, focus lock, and native enhancement', () => {
-  const modal = read('src/components/overlays/ShareModal.jsx');
-  const css = read('src/components/overlays/ShareModal.css');
+  const modal = read('src/features/share/ShareModal.jsx');
+  const css = read('src/features/share/ShareModal.css');
   const app = read('src/App.jsx');
 
   assert.match(app, /setIsShareOpen\(\(prev\) => !prev\)/);

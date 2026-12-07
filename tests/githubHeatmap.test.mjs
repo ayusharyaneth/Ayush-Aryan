@@ -7,7 +7,7 @@ import {
   extractRepoCreationsByDate,
   formatContributionDate,
   mapCountToIntensityLevel
-} from '../src/utils/githubActivity.js';
+} from '../src/services/githubActivity.js';
 
 const root = process.cwd();
 const read = (relPath) => fs.readFileSync(path.join(root, relPath), 'utf8');
@@ -87,8 +87,8 @@ test('buildContributionCalendar aligns 12-month boundary, leap days, weekday row
 });
 
 test('GithubHeatmap implements circular UI, real APIs, loading/error states, and dark/light accessibility', () => {
-  const jsx = read('src/components/home/GithubHeatmap.jsx');
-  const css = read('src/components/home/GithubHeatmap.css');
+  const jsx = read('src/pages/home/GithubHeatmap.jsx');
+  const css = read('src/pages/home/GithubHeatmap.css');
 
   // Uses real public APIs without hardcoded sample fallback data, starting Sep 6, 2026
   assert.match(jsx, /ACTIVITY_START_DATE = '2026-09-06'/);

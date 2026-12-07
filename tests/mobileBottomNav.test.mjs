@@ -9,18 +9,18 @@ const root = process.cwd();
 const read = (relPath) => fs.readFileSync(path.join(root, relPath), 'utf8');
 
 test('MobileBottomNav resolves section labels per route and tracks active section via IntersectionObserver', () => {
-  const mobileNav = read('src/components/layout/MobileBottomNav.jsx');
-  const app = read('src/App.jsx');
-  const hero = read('src/components/home/HeroSection.jsx');
-  const projects = read('src/components/home/ProjectsSection.jsx');
-  const contact = read('src/components/home/ContactSection.jsx');
+  const mobileNav = read('src/layouts/MobileBottomNav.jsx');
+  const home = read('src/pages/home/HomePage.jsx');
+  const hero = read('src/pages/home/HeroSection.jsx');
+  const projects = read('src/features/work/ProjectsSection.jsx');
+  const contact = read('src/pages/home/ContactSection.jsx');
 
   // Homepage section IDs match rendered landmarks
   for (const id of ['top', 'activity', 'work', 'contact']) {
     assert.match(mobileNav, new RegExp(`id:\\s*'${id}'`), `Missing homepage section id '${id}'`);
   }
   assert.match(hero, /id="top"/);
-  assert.match(app, /id="activity"/);
+  assert.match(home, /id="activity"/);
   assert.match(projects, /id="work"/);
   assert.match(contact, /id="contact"/);
 
@@ -41,7 +41,7 @@ test('MobileBottomNav resolves section labels per route and tracks active sectio
 });
 
 test('MobileBottomNav highlights active route page from currentView instead of stale Home/scroll state', () => {
-  const mobileNav = read('src/components/layout/MobileBottomNav.jsx');
+  const mobileNav = read('src/layouts/MobileBottomNav.jsx');
 
   assert.match(mobileNav, /const activePageId = currentView === 'home' \? 'top' : currentView;/);
   assert.match(mobileNav, /const isActive = activePageId === item\.id;/);
@@ -54,8 +54,8 @@ test('MobileBottomNav highlights active route page from currentView instead of s
 });
 
 test('MobileBottomNav stays strictly isolated to <= 720px and leaves desktop navigation untouched', () => {
-  const mobileNav = read('src/components/layout/MobileBottomNav.jsx');
-  const mobileCss = read('src/components/layout/MobileBottomNav.css');
+  const mobileNav = read('src/layouts/MobileBottomNav.jsx');
+  const mobileCss = read('src/layouts/MobileBottomNav.css');
 
   assert.match(mobileNav, /const MOBILE_MEDIA_QUERY = '\(max-width: 720px\)'/);
   assert.match(mobileNav, /if \(!isMobile\) return null;/);
@@ -66,11 +66,11 @@ test('MobileBottomNav stays strictly isolated to <= 720px and leaves desktop nav
 });
 
 test('MobileBottomNav hosts shared Search and ThemeToggleButton while hiding mobile duplicates up top', () => {
-  const mobileNav = read('src/components/layout/MobileBottomNav.jsx');
-  const mobileCss = read('src/components/layout/MobileBottomNav.css');
-  const navbar = read('src/components/layout/Navbar.jsx');
-  const navbarCss = read('src/components/layout/Navbar.css');
-  const themeBtn = read('src/components/common/ThemeToggleButton.jsx');
+  const mobileNav = read('src/layouts/MobileBottomNav.jsx');
+  const mobileCss = read('src/layouts/MobileBottomNav.css');
+  const navbar = read('src/layouts/Navbar.jsx');
+  const navbarCss = read('src/layouts/Navbar.css');
+  const themeBtn = read('src/components/ThemeToggleButton.jsx');
   const app = read('src/App.jsx');
 
   // Reuses shared ThemeToggleButton + App command/theme handlers without duplicating state
