@@ -222,9 +222,6 @@ export default function MobileExpandableProjects({ projects = [] }) {
                     >
                       {activeProject.title}
                     </h3>
-                    <p className="mobile-expand-modal-subtitle">
-                      {activeProject.tagline || activeProject.category}
-                    </p>
                   </div>
 
                   {activeSourceUrl && (
