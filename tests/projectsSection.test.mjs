@@ -47,7 +47,8 @@ test('MobileExpandableProjects implements mobile-only Aceternity Expandable Card
   assert.match(mobileCss, /@media \(min-width: 721px\)\s*\{[\s\S]*display:\s*none\s*!important;/);
   assert.match(mobileCss, /@media \(max-width: 720px\)/);
 
-  // Aceternity UI pattern: vertical list + AnimatePresence + shared layoutId + outside/Escape/X close + scroll lock
+  // Aceternity UI pattern: vertical list + LayoutGroup + single AnimatePresence + aspect-locked layoutId + Escape/X close + scroll lock
+  assert.match(mobileJsx, /LayoutGroup/);
   assert.match(mobileJsx, /AnimatePresence/);
   assert.match(mobileJsx, /layoutId=/);
   assert.match(mobileJsx, /<ul className="mobile-expand-list"/);
@@ -56,8 +57,18 @@ test('MobileExpandableProjects implements mobile-only Aceternity Expandable Card
   assert.match(mobileJsx, /event\.key === 'Escape'/);
   assert.match(mobileJsx, /aria-label="Close expanded project card"/);
   assert.match(mobileJsx, /window\.lenis\?\.stop\(\)/);
+  assert.match(mobileJsx, /preventScroll:\s*true/);
   assert.match(mobileJsx, /useReducedMotion/);
   assert.match(mobileJsx, /popstate/);
+
+  // Stage 1 collapsed hierarchy & Stage 2 zero-distortion morph (no conflicting text layoutIds or CSS transform transitions)
+  assert.match(mobileJsx, /mobile-expand-row-top/);
+  assert.match(mobileJsx, /mobile-expand-row-footer/);
+  assert.match(mobileJsx, /getCompactStackSummary/);
+  assert.doesNotMatch(mobileJsx, /mobile-work-title-/);
+  assert.doesNotMatch(mobileJsx, /mobile-work-cta-/);
+  assert.match(mobileCss, /\.mobile-expand-row-thumb[\s\S]*aspect-ratio:\s*2\s*\/\s*1;/);
+  assert.match(mobileCss, /touch-action:\s*none;/);
 });
 
 test('DesktopHoverImageList defaults desktop Work to vertical list with spring cursor-following preview and zero mobile impact', () => {

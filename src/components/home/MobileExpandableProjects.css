@@ -1,9 +1,12 @@
 /* ==========================================================================
    MOBILE EXPANDABLE WORK CARDS (Strictly <= 720px; Aceternity UI pattern)
+   Stage 1: Minimal architectural collapsed cards matching portfolio hierarchy
+   Stage 2: Aspect-locked shared layout morph without text distortion or jump
    ========================================================================== */
 
 @media (min-width: 721px) {
   .mobile-expandable-root,
+  .mobile-expand-overlay-root,
   .mobile-expand-backdrop,
   .mobile-expand-viewport {
     display: none !important;
@@ -22,7 +25,7 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
     width: 100%;
   }
 
@@ -30,41 +33,38 @@
     width: 100%;
   }
 
+  /* Stage 1: Collapsed Architectural Card (No CSS transform transition so FLIP stays pure) */
   .mobile-expand-row {
     width: 100%;
-    padding: 12px 14px;
-    border-radius: 16px;
+    padding: 13px 14px;
+    border-radius: 18px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    flex-direction: column;
+    gap: 10px;
     text-align: left;
     cursor: pointer;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.024) 0%, transparent 50%),
-      var(--bg-surface);
+    background: var(--bg-surface);
     border: 1px solid var(--border-line);
     box-shadow:
-      0 8px 22px -10px rgba(0, 0, 0, 0.36),
+      0 8px 22px -12px rgba(0, 0, 0, 0.38),
       inset 0 1px 0 rgba(255, 255, 255, 0.055);
     -webkit-tap-highlight-color: transparent;
     transition:
       background-color 180ms ease,
-      border-color 180ms ease,
-      transform 140ms ease;
+      border-color 180ms ease;
   }
 
   .theme-light .mobile-expand-row {
     background: #ffffff;
-    border-color: rgba(0, 0, 0, 0.08);
+    border-color: rgba(0, 0, 0, 0.085);
     box-shadow:
-      0 6px 18px -8px rgba(0, 0, 0, 0.08),
+      0 6px 18px -10px rgba(0, 0, 0, 0.09),
       inset 0 1px 0 #ffffff;
   }
 
   .mobile-expand-row:active {
-    transform: scale(0.988);
-    border-color: var(--border-glow);
+    border-color: var(--accent-border);
+    background: var(--bg-card-hover);
   }
 
   .mobile-expand-row:focus-visible {
@@ -72,16 +72,76 @@
     outline-offset: 2px;
   }
 
-  .mobile-expand-row-left {
+  /* Row Top: Category Eyebrow & Open Pill */
+  .mobile-expand-row-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .mobile-expand-row-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-family: var(--font-family-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mobile-expand-row-num {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .mobile-expand-row-sep {
+    opacity: 0.45;
+  }
+
+  .mobile-expand-row-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-family: var(--font-family-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    flex-shrink: 0;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-primary);
+    color: var(--text-secondary);
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .mobile-expand-row:hover .mobile-expand-row-cta,
+  .mobile-expand-row:focus-visible .mobile-expand-row-cta {
+    background: var(--accent-tint);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+
+  /* Row Middle: Crisp 2:1 Thumbnail + Title & 2-Line Tagline */
+  .mobile-expand-row-main {
+    width: 100%;
     display: flex;
     align-items: center;
     gap: 12px;
     min-width: 0;
-    flex: 1;
   }
 
   .mobile-expand-row-thumb {
-    width: 80px;
+    width: 92px;
     aspect-ratio: 2 / 1;
     border-radius: 10px;
     overflow: hidden;
@@ -102,14 +162,15 @@
     flex-direction: column;
     gap: 3px;
     min-width: 0;
+    flex: 1;
   }
 
   .mobile-expand-row-title {
     margin: 0;
     font-family: var(--font-heading);
-    font-size: 0.98rem;
-    font-weight: 600;
-    letter-spacing: -0.018em;
+    font-size: 1rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
     line-height: 1.25;
     color: var(--text-primary);
     white-space: nowrap;
@@ -121,41 +182,48 @@
     margin: 0;
     font-family: var(--font-body);
     font-size: 0.8rem;
-    line-height: 1.35;
+    line-height: 1.4;
     color: var(--text-secondary);
     display: -webkit-box;
-    -webkit-line-clamp: 1;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
 
-  .mobile-expand-row-cta {
-    display: inline-flex;
+  /* Row Footer: Minimal Dashed Hairline + Concise Tech Stack & Release Label */
+  .mobile-expand-row-footer {
+    width: 100%;
+    display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 7px 14px;
-    border-radius: var(--radius-full);
-    font-family: var(--font-body);
-    font-size: 0.78rem;
-    font-weight: 600;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--border-dashed);
+    font-family: var(--font-family-mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+
+  .mobile-expand-row-tech {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mobile-expand-row-date {
     flex-shrink: 0;
-    background: var(--bg-muted);
-    border: 1px solid var(--border-line);
-    color: var(--text-primary);
-    transition:
-      background-color 180ms ease,
-      color 180ms ease,
-      border-color 180ms ease;
+    color: var(--text-secondary);
   }
 
-  .mobile-expand-row:hover .mobile-expand-row-cta,
-  .mobile-expand-row:focus-visible .mobile-expand-row-cta {
-    background: var(--accent-tint);
-    border-color: var(--accent-border);
-    color: var(--accent);
+  /* Stage 2: Expanded Card Overlay & Backdrop (Unified single AnimatePresence tree) */
+  .mobile-expand-overlay-root {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    touch-action: none;
   }
 
-  /* Expanded Card Modal & Backdrop */
   .mobile-expand-backdrop {
     position: fixed;
     inset: 0;
@@ -177,6 +245,7 @@
     place-items: center;
     padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
     overflow: hidden;
+    touch-action: none;
   }
 
   .mobile-expand-modal-card {
@@ -194,6 +263,7 @@
       0 26px 56px -12px rgba(0, 0, 0, 0.72),
       0 0 0 1px var(--border-primary),
       inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    will-change: transform;
   }
 
   .theme-light .mobile-expand-modal-card {
@@ -212,6 +282,7 @@
     background: var(--bg-secondary);
     overflow: hidden;
     border-bottom: 1px solid var(--border-primary);
+    will-change: transform;
   }
 
   .mobile-expand-modal-img {
@@ -250,6 +321,13 @@
   .mobile-expand-close-btn:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+
+  .mobile-expand-modal-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
   }
 
   .mobile-expand-modal-header {
@@ -307,6 +385,7 @@
     padding: 0 18px 18px;
     overflow-y: auto;
     overscroll-behavior: contain;
+    touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
     display: flex;
     flex-direction: column;
@@ -409,6 +488,5 @@
   .mobile-expand-row,
   .mobile-expand-row-cta {
     transition: none !important;
-    transform: none !important;
   }
 }
