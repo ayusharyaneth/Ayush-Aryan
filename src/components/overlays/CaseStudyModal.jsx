@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ExternalLink, X } from 'lucide-react';
 import { motion, useIsPresent, useReducedMotion } from 'motion/react';
@@ -9,9 +9,15 @@ import './CaseStudyModal.css';
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
+const getModalImageUrl = (url, width = 960, quality = 82) => {
+  if (!url || typeof url !== 'string' || !url.includes('images.unsplash.com')) return url;
+  return url.replace(/w=\d+/, `w=${width}`).replace(/q=\d+/, `q=${quality}`);
+};
+
 export default function CaseStudyModal({ project, onClose }) {
   const shouldReduceMotion = useReducedMotion();
   const isPresent = useIsPresent();
+  const [failedImageId, setFailedImageId] = useState(null);
   const cardRef = useRef(null);
   const scrollBodyRef = useRef(null);
   const closeBtnRef = useRef(null);
@@ -82,13 +88,15 @@ export default function CaseStudyModal({ project, onClose }) {
   const hasLiveDemo = Boolean(project.demoUrl && project.demoUrl !== project.githubUrl);
   const eyebrowParts = project.eyebrow ? project.eyebrow.split('/') : [];
   const eyebrowNum = eyebrowParts.length > 1 ? eyebrowParts[0].trim() : null;
-  const eyebrowLabel =
-    eyebrowParts.length > 1 ? eyebrowParts.slice(1).join('/').trim() : project.eyebrow;
+  const metaParts = [project.category, project.dateLabel].filter(Boolean);
 
-  const introText = project.description || project.tagline;
-  const contextLine = [project.category, project.dateLabel].filter(Boolean).join(' · ');
-  const highlightSummary = project.caseStudy?.outcome || project.metrics;
+  const summaryText = project.description || project.tagline;
+  const taglineText =
+    project.tagline && project.tagline !== summaryText ? project.tagline : '';
+  const outcomeSummary = project.caseStudy?.outcome || project.metrics;
+  const stackLine = Array.isArray(project.technologies) ? project.technologies.join(' · ') : '';
   const hasActions = Boolean(project.githubUrl || hasLiveDemo);
+  const showImage = Boolean(project.image && failedImageId !== project.id);
 
   const handleClose = () => {
     if (isClosingRef.current) return;
@@ -144,99 +152,104 @@ export default function CaseStudyModal({ project, onClose }) {
               : { opacity: 0, scale: 0.94, transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }
           }
         >
-          {/* Compact Top Chrome */}
+          {/* Quiet Architectural Header Bar */}
           <div className="case-study-popup-header">
-            <div className="case-study-eyebrow-row">
-              {project.eyebrow && (
-                <span className="case-study-eyebrow">
-                  {eyebrowNum && (
-                    <>
-                      <span className="case-study-eyebrow-num">{eyebrowNum}</span>
-                      <span className="case-study-eyebrow-sep" aria-hidden="true">/</span>
-                    </>
-                  )}
-                  <span>{eyebrowLabel}</span>
-                </span>
+            <div className="case-study-eyebrow">
+              {eyebrowNum && (
+                <>
+                  <span className="case-study-eyebrow-num">{eyebrowNum}</span>
+                  <span className="case-study-eyebrow-sep" aria-hidden="true">·</span>
+                </>
               )}
-              {project.status && (
-                <span className="case-study-status">
-                  <span className="case-study-status-dot" aria-hidden="true" />
-                  <span>{project.status}</span>
-                </span>
-              )}
+              <span>{metaParts.join(' · ')}</span>
             </div>
 
-            <div className="case-study-close-group">
-              <kbd className="kbd-chip case-study-esc-chip" aria-hidden="true">
-                ESC
-              </kbd>
-              <button
-                ref={closeBtnRef}
-                type="button"
-                onMouseEnter={() => sound.playHover()}
-                onClick={handleClose}
-                className="btn-icon case-study-close-btn"
-                aria-label="Close project details"
-                title="Close (Esc)"
-              >
-                <X size={15} />
-              </button>
-            </div>
+            <button
+              ref={closeBtnRef}
+              type="button"
+              onMouseEnter={() => sound.playHover()}
+              onClick={handleClose}
+              className="btn-icon case-study-close-btn"
+              aria-label="Close project details"
+              title="Close (Esc)"
+            >
+              <X size={15} />
+            </button>
           </div>
 
-          {/* Focused Scrollable Body */}
+          {/* Editorial Project-Detail Body */}
           <div ref={scrollBodyRef} className="case-study-popup-body" data-lenis-prevent>
-            {/* Title & Short Intro */}
-            <header className="case-study-header">
-              <div className="case-study-title-block">
+            {/* Title, Tagline & Understated Actions */}
+            <header className="case-study-header-row">
+              <div className="case-study-title-group">
                 <h2 id="case-study-title" className="case-study-title">
                   {project.title}
                 </h2>
-                {contextLine && <span className="case-study-context">{contextLine}</span>}
+                {taglineText && <p className="case-study-tagline">{taglineText}</p>}
               </div>
 
-              {introText && <p className="case-study-summary">{introText}</p>}
+              {hasActions && (
+                <div className="case-study-actions-bar">
+                  {project.githubUrl && (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onMouseEnter={() => sound.playHover()}
+                      onClick={() => sound.playClick()}
+                      className="case-study-action-link"
+                    >
+                      <GithubIcon size={14} />
+                      <span>Source</span>
+                    </a>
+                  )}
+                  {hasLiveDemo && (
+                    <a
+                      href={project.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onMouseEnter={() => sound.playHover()}
+                      onClick={() => sound.playClick()}
+                      className="case-study-action-link is-primary"
+                    >
+                      <span>Live</span>
+                      <ExternalLink size={13} />
+                    </a>
+                  )}
+                </div>
+              )}
             </header>
 
-            {/* Highlights */}
-            {highlightSummary && (
-              <section className="case-study-section" aria-label="Highlights">
-                <span className="case-study-section-label">Highlights</span>
-                <p className="case-study-outcome">{highlightSummary}</p>
-              </section>
-            )}
+            {/* Balanced Inset 2:1 Cover Visual */}
+            <div className="case-study-media-frame">
+              {showImage ? (
+                <img
+                  src={getModalImageUrl(project.image, 960, 82)}
+                  alt={project.title}
+                  className="case-study-media-img"
+                  onError={() => setFailedImageId(project.id)}
+                />
+              ) : (
+                <div className="case-study-media-fallback">
+                  {eyebrowNum && (
+                    <span className="case-study-media-fallback-num">{eyebrowNum}</span>
+                  )}
+                  <span className="case-study-media-fallback-title">{project.title}</span>
+                </div>
+              )}
+            </div>
 
-            {/* Primary & Secondary Actions */}
-            {hasActions && (
-              <div className="case-study-actions-bar">
-                {project.githubUrl && (
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onMouseEnter={() => sound.playHover()}
-                    onClick={() => sound.playClick()}
-                    className={hasLiveDemo ? 'btn-secondary' : 'btn-primary'}
-                  >
-                    <GithubIcon size={14} />
-                    <span>Source</span>
-                  </a>
-                )}
-                {hasLiveDemo && (
-                  <a
-                    href={project.demoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onMouseEnter={() => sound.playHover()}
-                    onClick={() => sound.playClick()}
-                    className="btn-primary"
-                  >
-                    <span>Explore Live</span>
-                    <ExternalLink size={14} />
-                  </a>
-                )}
-              </div>
-            )}
+            {/* Readable Description + Compact Outcome & Technologies */}
+            <div className="case-study-details">
+              {summaryText && <p className="case-study-summary">{summaryText}</p>}
+
+              {(outcomeSummary || stackLine) && (
+                <div className="case-study-meta-footer">
+                  {outcomeSummary && <p className="case-study-outcome">{outcomeSummary}</p>}
+                  {stackLine && <p className="case-study-stack">{stackLine}</p>}
+                </div>
+              )}
+            </div>
           </div>
         </motion.div>
       </div>

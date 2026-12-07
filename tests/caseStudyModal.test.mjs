@@ -39,23 +39,21 @@ test('CaseStudyModal implements compact centered popup card, highlights, stack, 
   assert.match(modal, /onClick=\{\(e\) => e\.stopPropagation\(\)\}/);
   assert.match(modal, /useReducedMotion/);
   assert.match(modal, /case-study-eyebrow-num/);
+  assert.match(modal, /case-study-media-frame/);
+  assert.match(modal, /case-study-media-fallback/);
   assert.match(modal, /case-study-outcome/);
+  assert.match(modal, /case-study-stack/);
   assert.match(modal, /case-study-actions-bar/);
-  assert.doesNotMatch(modal, /case-study-highlights-list/);
-  assert.doesNotMatch(modal, /Built With/);
-  assert.doesNotMatch(modal, /Why I Built It/);
-  assert.doesNotMatch(modal, /How It Works/);
-  assert.doesNotMatch(modal, /case-study-visual/);
   assert.match(modal, /rel="noopener noreferrer"/);
 
   assert.match(app, /<AnimatePresence>[\s\S]*<CaseStudyModal/);
 
   assert.match(css, /\.case-study-root\s*\{[\s\S]*position:\s*fixed;[\s\S]*inset:\s*0;[\s\S]*z-index:\s*1050;/);
   assert.match(css, /\.case-study-viewport\s*\{[\s\S]*align-items:\s*center;[\s\S]*justify-content:\s*center;/);
-  assert.match(css, /\.case-study-card\s*\{[\s\S]*max-width:\s*500px;[\s\S]*border-radius:\s*20px;/);
+  assert.match(css, /\.case-study-card\s*\{[\s\S]*max-width:\s*660px;[\s\S]*border-radius:\s*20px;/);
+  assert.match(css, /\.case-study-media-frame\s*\{[\s\S]*aspect-ratio:\s*2\s*\/\s*1;/);
   assert.match(css, /\.case-study-popup-body\s*\{[\s\S]*overflow-y:\s*auto;/);
-  assert.doesNotMatch(css, /\.case-study-visual/);
+  assert.match(css, /\.theme-light \.case-study-card/);
   assert.match(css, /@media\s*\(max-width:\s*560px\)/);
-  assert.match(css, /@media\s*\(max-width:\s*420px\)/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });

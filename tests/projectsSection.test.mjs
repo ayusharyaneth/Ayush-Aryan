@@ -96,6 +96,7 @@ test('DesktopHoverImageList defaults desktop Work to vertical list with spring c
   assert.match(desktopJsx, /useReducedMotion/);
 
   // Floating preview never intercepts clicks or causes horizontal scroll, and renders coordinated project info
+  assert.match(desktopJsx, /desktop-hover-row-stack/);
   assert.match(desktopJsx, /desktop-hover-preview-details/);
   assert.match(desktopJsx, /desktop-hover-preview-title/);
   assert.match(desktopJsx, /desktop-hover-preview-tagline/);
