@@ -65,6 +65,31 @@ test('MobileBottomNav stays strictly isolated to <= 720px and leaves desktop nav
   assert.match(mobileCss, /@media \(max-width: 720px\)/);
 });
 
+test('MobileBottomNav hosts shared ThemeToggleButton right of pill while hiding top toggle on mobile only', () => {
+  const mobileNav = read('src/components/layout/MobileBottomNav.jsx');
+  const mobileCss = read('src/components/layout/MobileBottomNav.css');
+  const navbar = read('src/components/layout/Navbar.jsx');
+  const navbarCss = read('src/components/layout/Navbar.css');
+  const themeBtn = read('src/components/common/ThemeToggleButton.jsx');
+  const app = read('src/App.jsx');
+
+  // Reuses shared ThemeToggleButton + single App theme state without duplicating state
+  assert.match(themeBtn, /aria-label="Toggle color theme"/);
+  assert.match(navbar, /<ThemeToggleButton[\s\S]*navbar-theme-toggle-btn/);
+  assert.match(mobileNav, /<ThemeToggleButton[\s\S]*mobile-theme-toggle-btn/);
+  assert.match(app, /<MobileBottomNav[\s\S]*theme=\{theme\}[\s\S]*setTheme=\{handleThemeChange\}/);
+
+  // Mobile pill precedes right-hand toggle inside mobile-dock-row
+  const rowIdx = mobileNav.indexOf('className="mobile-dock-row"');
+  const pillIdx = mobileNav.indexOf('className="mobile-nav-pill-wrapper"');
+  const toggleIdx = mobileNav.indexOf('mobile-theme-toggle-btn');
+  assert.ok(rowIdx !== -1 && pillIdx > rowIdx && toggleIdx > pillIdx);
+
+  // Desktop navbar toggle stays untouched (>720px) and hidden strictly inside <=720px media query
+  assert.match(navbarCss, /@media\s*\(max-width:\s*720px\)[\s\S]*\.navbar-theme-toggle-btn[\s\S]*display:\s*none\s*!important;/);
+  assert.match(mobileCss, /\.mobile-theme-toggle-btn/);
+});
+
 test('Root shell reserves mobile-only bottom clearance across all pages without altering desktop spacing', () => {
   const indexCss = read('src/styles/index.css');
   const app = read('src/App.jsx');

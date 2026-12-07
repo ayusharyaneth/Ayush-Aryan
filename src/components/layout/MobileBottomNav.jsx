@@ -8,6 +8,7 @@ import { portfolioData } from '../../data/portfolioData';
 import { legalDocuments } from '../../data/legalData';
 import { sound } from '../../utils/soundEffects';
 import { smoothScrollTo, cancelSmoothScroll } from '../../utils/smoothScroll';
+import ThemeToggleButton from '../common/ThemeToggleButton';
 import './MobileBottomNav.css';
 
 const MOBILE_MEDIA_QUERY = '(max-width: 720px)';
@@ -158,7 +159,13 @@ function detectMobileActiveSection(sections, currentActiveId, { useHysteresis = 
   return candidateId;
 }
 
-export default function MobileBottomNav({ isCopiedActive = false, currentView = 'home', onNavigate }) {
+export default function MobileBottomNav({
+  isCopiedActive = false,
+  currentView = 'home',
+  onNavigate,
+  theme = 'dark',
+  setTheme
+}) {
   const shouldReduceMotion = useReducedMotion();
   const [isMobile, setIsMobile] = useState(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return true;
@@ -474,6 +481,10 @@ export default function MobileBottomNav({ isCopiedActive = false, currentView = 
     setIsOpen((prev) => !prev);
   }, []);
 
+  const handleToggleTheme = useCallback(() => {
+    setTheme?.((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, [setTheme]);
+
   if (!isMobile) return null;
 
   return (
@@ -635,6 +646,14 @@ export default function MobileBottomNav({ isCopiedActive = false, currentView = 
               </button>
             </div>
           </div>
+
+          <ThemeToggleButton
+            theme={theme}
+            onToggle={handleToggleTheme}
+            className="mobile-dock-btn theme-toggle-btn mobile-theme-toggle-btn"
+            iconSize={15}
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          />
         </div>
       </nav>
     </>

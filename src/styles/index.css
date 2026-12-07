@@ -693,10 +693,20 @@ html[data-theme-transition='active'] *::after {
   transition: none !important;
 }
 
-/* Full-Viewport Top-to-Bottom Theme Reveal (View Transitions API) */
+/* Full-Viewport Top-to-Bottom Theme Reveal (Desktop View Transitions API) */
 @keyframes theme-reveal-top-to-bottom {
   from {
     clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Mobile-Only Bottom-to-Top Theme Reveal (originates from bottom dock toggle) */
+@keyframes theme-reveal-bottom-to-top {
+  from {
+    clip-path: inset(100% 0 0 0);
   }
   to {
     clip-path: inset(0 0 0 0);
@@ -726,6 +736,12 @@ html[data-theme-transition='active'] *::after {
   z-index: 9999;
   animation: theme-reveal-top-to-bottom 850ms cubic-bezier(0.65, 0, 0.35, 1) both;
   will-change: clip-path;
+}
+
+@media (max-width: 720px) {
+  ::view-transition-new(root) {
+    animation: theme-reveal-bottom-to-top 850ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -291,7 +291,8 @@
     display: none !important;
   }
   .navbar-brand-dot-anchor,
-  .navbar-indicator {
+  .navbar-indicator,
+  .navbar-theme-toggle-btn {
     display: none !important;
   }
 }

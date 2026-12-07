@@ -2,12 +2,11 @@ import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from
 import {
   Sliders,
   X,
-  Moon,
-  Sun,
   Share2,
   Search
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
+import ThemeToggleButton from '../common/ThemeToggleButton';
 import { sound } from '../../utils/soundEffects';
 import { smoothScrollTo, cancelSmoothScroll } from '../../utils/smoothScroll';
 import './Navbar.css';
@@ -329,7 +328,6 @@ export default function Navbar({
   }, []);
 
   const toggleTheme = () => {
-    sound.playToggle();
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
@@ -560,19 +558,13 @@ export default function Navbar({
             <Search size={15} />
           </button>
 
-          {/* Theme Quick Toggle */}
-          <button
-            onClick={toggleTheme}
-            onMouseEnter={() => sound.playHover()}
-            className="btn-icon theme-toggle-btn"
+          {/* Theme Quick Toggle (hidden on mobile <= 720px; placed beside bottom dock instead) */}
+          <ThemeToggleButton
+            theme={theme}
+            onToggle={toggleTheme}
+            className="btn-icon theme-toggle-btn navbar-theme-toggle-btn"
             style={{ width: '32px', height: '32px' }}
-            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode (D)`}
-            aria-label="Toggle color theme"
-          >
-            <span className={`theme-toggle-icon ${theme === 'dark' ? 'is-dark' : 'is-light'}`}>
-              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-            </span>
-          </button>
+          />
 
           {/* Interface Customizer Modal Button */}
           <button

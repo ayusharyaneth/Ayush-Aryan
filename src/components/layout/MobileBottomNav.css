@@ -88,6 +88,12 @@
     outline-offset: 2px;
   }
 
+  .mobile-theme-toggle-btn {
+    border-color: var(--border-primary, rgba(255, 255, 255, 0.1));
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
   /* Center Nav Pill */
   .mobile-nav-pill-wrapper {
     position: relative;

@@ -197,6 +197,8 @@ test('App and index.css implement synchronized top-to-bottom View Transition the
   assert.match(indexCss, /html\[data-theme-transition='active'\]/);
   assert.match(indexCss, /::view-transition-new\(root\)[\s\S]*pointer-events:\s*none/);
   assert.match(indexCss, /@keyframes\s+theme-reveal-top-to-bottom[\s\S]*clip-path:\s*inset\(0\s+0\s+100%\s+0\)[\s\S]*clip-path:\s*inset\(0\s+0\s+0\s+0\)/);
+  assert.match(indexCss, /@keyframes\s+theme-reveal-bottom-to-top[\s\S]*clip-path:\s*inset\(100%\s+0\s+0\s+0\)[\s\S]*clip-path:\s*inset\(0\s+0\s+0\s+0\)/);
   assert.match(indexCss, /::view-transition-new\(root\)[\s\S]*850ms\s+cubic-bezier\(0\.65,\s*0,\s*0\.35,\s*1\)/);
+  assert.match(indexCss, /@media\s*\(max-width:\s*720px\)\s*\{[\s\S]*::view-transition-new\(root\)\s*\{[\s\S]*theme-reveal-bottom-to-top[\s\S]*850ms\s+cubic-bezier\(0\.65,\s*0,\s*0\.35,\s*1\)/);
   assert.match(indexCss, /mix-blend-mode:\s*normal/);
 });

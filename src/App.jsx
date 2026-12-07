@@ -457,6 +457,8 @@ export default function App() {
         isCopiedActive={isCopiedActive}
         currentView={currentView}
         onNavigate={navigateTo}
+        theme={theme}
+        setTheme={handleThemeChange}
       />
 
       {/* Header layout spacer so page flow begins naturally beneath fixed navbar on desktop */}
