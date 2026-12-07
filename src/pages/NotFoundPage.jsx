@@ -231,11 +231,6 @@ export default function NotFoundPage({ onNavigate }) {
   return (
     <section className="not-found-page" aria-labelledby="not-found-title">
       <div className="container not-found-inner">
-        <div className="not-found-eyebrow">
-          <span className="not-found-status-dot" aria-hidden="true" />
-          <span>ERR_404 · Route Not Found</span>
-        </div>
-
         {/* Combined Spotlight + Magnetic Interactive 404 Stage */}
         <div
           ref={stageRef}

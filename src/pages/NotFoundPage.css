@@ -20,33 +20,6 @@
   text-align: center;
 }
 
-/* Subtle Monospace Status Eyebrow */
-.not-found-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-family-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  padding: 5px 12px;
-  border-radius: var(--radius-full);
-  background: var(--bg-muted);
-  border: 1px solid var(--border-primary);
-  margin-bottom: clamp(14px, 2.8vh, 24px);
-}
-
-.not-found-status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 8px var(--accent-glow);
-  flex-shrink: 0;
-}
-
 /* Interactive 404 Visual Stage */
 .not-found-code-stage {
   position: relative;
