@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { GithubIcon, ExternalLinkIcon } from '../common/Icons';
 import { sound } from '../../utils/soundEffects';
 import {
