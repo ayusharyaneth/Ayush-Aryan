@@ -61,13 +61,15 @@ test('MobileExpandableProjects implements mobile-only Aceternity Expandable Card
   assert.match(mobileJsx, /useReducedMotion/);
   assert.match(mobileJsx, /popstate/);
 
-  // Stage 1 collapsed hierarchy & Stage 2 zero-distortion morph (no conflicting text layoutIds or CSS transform transitions)
-  assert.match(mobileJsx, /mobile-expand-row-top/);
-  assert.match(mobileJsx, /mobile-expand-row-footer/);
+  // Editorial collapsed row & calm project-detail sheet (no FLIP text distortion or tag pill clutter)
+  assert.match(mobileJsx, /mobile-expand-row-meta/);
+  assert.match(mobileJsx, /mobile-expand-detail-topbar/);
+  assert.match(mobileJsx, /mobile-expand-detail-stack/);
   assert.match(mobileJsx, /getCompactStackSummary/);
   assert.doesNotMatch(mobileJsx, /mobile-work-title-/);
   assert.doesNotMatch(mobileJsx, /mobile-work-cta-/);
   assert.match(mobileCss, /\.mobile-expand-row-thumb[\s\S]*aspect-ratio:\s*2\s*\/\s*1;/);
+  assert.match(mobileCss, /\.mobile-expand-modal-media[\s\S]*aspect-ratio:\s*2\s*\/\s*1;/);
   assert.match(mobileCss, /touch-action:\s*none;/);
 });
 

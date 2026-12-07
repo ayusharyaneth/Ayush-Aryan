@@ -10,7 +10,7 @@ const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
 const EXPAND_SPRING = { type: 'spring', stiffness: 380, damping: 34, mass: 0.85 };
-const CONTENT_ENTER_TRANSITION = { duration: 0.2, delay: 0.08, ease: [0.16, 1, 0.3, 1] };
+const CONTENT_ENTER_TRANSITION = { duration: 0.2, delay: 0.07, ease: [0.16, 1, 0.3, 1] };
 const CONTENT_EXIT_TRANSITION = { duration: 0.09, ease: 'easeOut' };
 
 const getCardThumbnailUrl = (url, width = 280, quality = 78) => {
@@ -25,8 +25,8 @@ const getCompactStackSummary = (technologies = []) => {
 
 /**
  * MobileExpandableProjects
- * Mobile-only (<= 720px) vertical project list featuring refined minimalist cards
- * and fluid aspect-locked shared-layout expansion with zero text distortion.
+ * Mobile-only (<= 720px) minimal project list expanding into a calm,
+ * editorial project-detail view with aspect-locked smooth spring motion.
  */
 export default function MobileExpandableProjects({ projects = [] }) {
   const uid = useId();
@@ -115,10 +115,21 @@ export default function MobileExpandableProjects({ projects = [] }) {
 
   const cardTransition = shouldReduceMotion ? { duration: 0 } : EXPAND_SPRING;
 
+  const activeIndex = activeProject
+    ? projects.findIndex((p) => p.id === activeProject.id)
+    : -1;
+  const activeEyebrowNum = activeProject?.eyebrow
+    ? activeProject.eyebrow.split('/')[0].trim()
+    : activeIndex >= 0
+      ? `0${activeIndex + 1}`
+      : '';
   const activeHasLiveDemo = Boolean(
     activeProject?.demoUrl && activeProject.demoUrl !== activeProject?.githubUrl
   );
   const activeSourceUrl = activeProject?.githubUrl || activeProject?.demoUrl;
+  const activeStackLine = Array.isArray(activeProject?.technologies)
+    ? activeProject.technologies.join(' · ')
+    : '';
 
   const overlay = (
     <AnimatePresence>
@@ -167,7 +178,82 @@ export default function MobileExpandableProjects({ projects = [] }) {
               className="mobile-expand-modal-card"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Aspect-matched 2:1 Expanding Media Header */}
+              {/* Top Editorial Utility Row: Meta Index + Category + Restrained Close Button */}
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0 }}
+                animate={{
+                  opacity: 1,
+                  transition: shouldReduceMotion ? { duration: 0 } : CONTENT_ENTER_TRANSITION
+                }}
+                exit={
+                  shouldReduceMotion
+                    ? { opacity: 0, transition: { duration: 0 } }
+                    : { opacity: 0, transition: CONTENT_EXIT_TRANSITION }
+                }
+                className="mobile-expand-detail-topbar"
+              >
+                <div className="mobile-expand-detail-meta">
+                  {activeEyebrowNum && (
+                    <span className="mobile-expand-detail-num">{activeEyebrowNum}</span>
+                  )}
+                  <span className="mobile-expand-detail-sep" aria-hidden="true">·</span>
+                  <span>{activeProject.category}</span>
+                  {activeProject.dateLabel && (
+                    <>
+                      <span className="mobile-expand-detail-sep" aria-hidden="true">·</span>
+                      <span>{activeProject.dateLabel}</span>
+                    </>
+                  )}
+                </div>
+
+                <button
+                  ref={closeBtnRef}
+                  type="button"
+                  className="mobile-expand-close-btn"
+                  onClick={handleClose}
+                  aria-label="Close expanded project card"
+                >
+                  <X size={15} />
+                </button>
+              </motion.div>
+
+              {/* Editorial Header: Prominent Title + GitHub Source Action */}
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 5 }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  transition: shouldReduceMotion ? { duration: 0 } : CONTENT_ENTER_TRANSITION
+                }}
+                exit={
+                  shouldReduceMotion
+                    ? { opacity: 0, transition: { duration: 0 } }
+                    : { opacity: 0, transition: CONTENT_EXIT_TRANSITION }
+                }
+                className="mobile-expand-modal-header"
+              >
+                <h3
+                  id={`mobile-expand-title-${activeProject.id}`}
+                  className="mobile-expand-modal-title"
+                >
+                  {activeProject.title}
+                </h3>
+
+                {activeSourceUrl && (
+                  <a
+                    href={activeSourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mobile-expand-header-source"
+                    onClick={() => sound.playClick()}
+                  >
+                    <GithubIcon size={14} />
+                    <span>Source</span>
+                  </a>
+                )}
+              </motion.div>
+
+              {/* Restrained Inset 2:1 Expanding Preview Visual */}
               <motion.div
                 layoutId={
                   shouldReduceMotion
@@ -187,19 +273,9 @@ export default function MobileExpandableProjects({ projects = [] }) {
                     }
                   />
                 )}
-
-                <button
-                  ref={closeBtnRef}
-                  type="button"
-                  className="mobile-expand-close-btn"
-                  onClick={handleClose}
-                  aria-label="Close expanded project card"
-                >
-                  <X size={16} />
-                </button>
               </motion.div>
 
-              {/* Title + Subtitle + Action Pill fade cleanly to prevent FLIP text distortion */}
+              {/* Calm Detail Body: Full Description + Understated Tech Line + Visit Action */}
               <motion.div
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
                 animate={{
@@ -212,63 +288,31 @@ export default function MobileExpandableProjects({ projects = [] }) {
                     ? { opacity: 0, transition: { duration: 0 } }
                     : { opacity: 0, transition: CONTENT_EXIT_TRANSITION }
                 }
-                className="mobile-expand-modal-content"
+                className="mobile-expand-modal-body"
+                data-lenis-prevent
               >
-                <div className="mobile-expand-modal-header">
-                  <div className="mobile-expand-modal-heading-group">
-                    <h3
-                      id={`mobile-expand-title-${activeProject.id}`}
-                      className="mobile-expand-modal-title"
-                    >
-                      {activeProject.title}
-                    </h3>
-                  </div>
+                {activeProject.description && (
+                  <p className="mobile-expand-desc">{activeProject.description}</p>
+                )}
 
-                  {activeSourceUrl && (
+                {activeStackLine && (
+                  <p className="mobile-expand-detail-stack">{activeStackLine}</p>
+                )}
+
+                {activeHasLiveDemo && (
+                  <div className="mobile-expand-links-row">
                     <a
-                      href={activeSourceUrl}
+                      href={activeProject.demoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-secondary mobile-expand-header-source"
+                      className="mobile-expand-visit-link"
                       onClick={() => sound.playClick()}
                     >
-                      <GithubIcon size={14} />
-                      <span>Source</span>
+                      <span>Visit Project</span>
+                      <ExternalLink size={13} />
                     </a>
-                  )}
-                </div>
-
-                <div className="mobile-expand-modal-body" data-lenis-prevent>
-                  <div className="mobile-expand-meta-strip">
-                    <span>{activeProject.category}</span>
-                    {activeProject.dateLabel && <span>{activeProject.dateLabel}</span>}
-                    {activeProject.status && (
-                      <span className="mobile-expand-status">
-                        <span className="mobile-expand-status-dot" aria-hidden="true" />
-                        {activeProject.status}
-                      </span>
-                    )}
                   </div>
-
-                  {activeProject.description && (
-                    <p className="mobile-expand-desc">{activeProject.description}</p>
-                  )}
-
-                  {activeHasLiveDemo && (
-                    <div className="mobile-expand-links-row">
-                      <a
-                        href={activeProject.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-primary mobile-expand-action-link"
-                        onClick={() => sound.playClick()}
-                      >
-                        <span>Visit Project</span>
-                        <ExternalLink size={14} />
-                      </a>
-                    </div>
-                  )}
-                </div>
+                )}
               </motion.div>
             </motion.div>
           </div>
@@ -306,61 +350,49 @@ export default function MobileExpandableProjects({ projects = [] }) {
                   className="mobile-expand-row"
                   aria-label={`Expand ${project.title}`}
                 >
-                  {/* Card Top Meta Row: Index / Category + Open Pill */}
-                  <div className="mobile-expand-row-top">
-                    <span className="mobile-expand-row-eyebrow">
+                  <motion.div
+                    layoutId={
+                      shouldReduceMotion
+                        ? undefined
+                        : `mobile-work-image-${project.id}-${uid}`
+                    }
+                    transition={cardTransition}
+                    className="mobile-expand-row-thumb"
+                  >
+                    {!failedImages[project.id] && project.image && (
+                      <img
+                        src={getCardThumbnailUrl(project.image, 280, 78)}
+                        alt={project.title}
+                        loading="lazy"
+                        decoding="async"
+                        onError={() =>
+                          setFailedImages((prev) => ({ ...prev, [project.id]: true }))
+                        }
+                      />
+                    )}
+                  </motion.div>
+
+                  <div className="mobile-expand-row-copy">
+                    <div className="mobile-expand-row-meta">
                       <span className="mobile-expand-row-num">{eyebrowNum}</span>
-                      <span className="mobile-expand-row-sep" aria-hidden="true">/</span>
+                      <span aria-hidden="true">·</span>
                       <span>{project.category}</span>
-                    </span>
-
-                    <span className="mobile-expand-row-cta" aria-hidden="true">
-                      <span>Open</span>
-                      <ArrowUpRight size={11} />
-                    </span>
-                  </div>
-
-                  {/* Card Middle Row: Crisp 2:1 Visual Thumbnail + Title & 2-Line Tagline */}
-                  <div className="mobile-expand-row-main">
-                    <motion.div
-                      layoutId={
-                        shouldReduceMotion
-                          ? undefined
-                          : `mobile-work-image-${project.id}-${uid}`
-                      }
-                      transition={cardTransition}
-                      className="mobile-expand-row-thumb"
-                    >
-                      {!failedImages[project.id] && project.image && (
-                        <img
-                          src={getCardThumbnailUrl(project.image, 280, 78)}
-                          alt={project.title}
-                          loading="lazy"
-                          decoding="async"
-                          onError={() =>
-                            setFailedImages((prev) => ({ ...prev, [project.id]: true }))
-                          }
-                        />
-                      )}
-                    </motion.div>
-
-                    <div className="mobile-expand-row-copy">
-                      <h3 className="mobile-expand-row-title">{project.title}</h3>
-                      {summaryText && (
-                        <p className="mobile-expand-row-subtitle">{summaryText}</p>
-                      )}
                     </div>
-                  </div>
 
-                  {/* Card Bottom Row: Tech Stack & Metadata Footer */}
-                  {(stackSummary || project.dateLabel) && (
-                    <div className="mobile-expand-row-footer">
+                    <h3 className="mobile-expand-row-title">{project.title}</h3>
+
+                    {summaryText && (
+                      <p className="mobile-expand-row-subtitle">{summaryText}</p>
+                    )}
+
+                    {stackSummary && (
                       <span className="mobile-expand-row-tech">{stackSummary}</span>
-                      {project.dateLabel && (
-                        <span className="mobile-expand-row-date">{project.dateLabel}</span>
-                      )}
-                    </div>
-                  )}
+                    )}
+                  </div>
+
+                  <span className="mobile-expand-row-arrow" aria-hidden="true">
+                    <ArrowUpRight size={15} />
+                  </span>
                 </motion.button>
               </li>
             );
