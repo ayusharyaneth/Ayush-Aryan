@@ -278,7 +278,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 10px 12px;
     margin-bottom: 14px;
     flex-shrink: 0;
   }
@@ -294,21 +295,34 @@
     color: var(--text-primary);
   }
 
-  .mobile-expand-header-source {
+  .mobile-expand-header-actions {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 12px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .mobile-expand-header-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
     border-radius: var(--radius-full);
     background: var(--bg-muted);
     border: 1px solid var(--border-primary);
     color: var(--text-primary);
     font-family: var(--font-body);
-    font-size: 0.77rem;
+    font-size: 0.76rem;
     font-weight: 500;
     text-decoration: none;
     flex-shrink: 0;
     transition: border-color 160ms ease, background-color 160ms ease;
+  }
+
+  .mobile-expand-header-preview {
+    background: transparent;
+    border-color: var(--border-line);
   }
 
   .mobile-expand-header-source:hover {
@@ -368,38 +382,6 @@
     line-height: 1.5;
     color: var(--text-muted);
   }
-
-  .mobile-expand-links-row {
-    display: flex;
-    align-items: center;
-    padding-top: 4px;
-  }
-
-  .mobile-expand-visit-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    border-radius: var(--radius-full);
-    background: transparent;
-    border: 1px solid var(--border-line);
-    color: var(--text-primary);
-    font-family: var(--font-body);
-    font-size: 0.8rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: border-color 160ms ease, background-color 160ms ease;
-  }
-
-  .mobile-expand-visit-link:hover {
-    border-color: var(--border-glow);
-    background: var(--bg-muted);
-  }
-
-  .mobile-expand-visit-link:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
 }
 
 @media (max-width: 380px) {
@@ -421,8 +403,7 @@
   .mobile-expand-row,
   .mobile-expand-row-arrow,
   .mobile-expand-close-btn,
-  .mobile-expand-header-source,
-  .mobile-expand-visit-link {
+  .mobile-expand-header-source {
     transition: none !important;
   }
 }

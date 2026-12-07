@@ -234,17 +234,34 @@ export default function MobileExpandableProjects({ projects = [] }) {
                   {activeProject.title}
                 </h3>
 
-                {activeSourceUrl && (
-                  <a
-                    href={activeSourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mobile-expand-header-source"
-                    onClick={() => sound.playClick()}
-                  >
-                    <GithubIcon size={14} />
-                    <span>Source</span>
-                  </a>
+                {(activeHasLiveDemo || activeSourceUrl) && (
+                  <div className="mobile-expand-header-actions">
+                    {activeHasLiveDemo && (
+                      <a
+                        href={activeProject.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mobile-expand-header-source mobile-expand-header-preview"
+                        onClick={() => sound.playClick()}
+                      >
+                        <span>Preview</span>
+                        <ExternalLink size={12} />
+                      </a>
+                    )}
+
+                    {activeSourceUrl && (
+                      <a
+                        href={activeSourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mobile-expand-header-source"
+                        onClick={() => sound.playClick()}
+                      >
+                        <GithubIcon size={14} />
+                        <span>Source</span>
+                      </a>
+                    )}
+                  </div>
                 )}
               </motion.div>
 
@@ -270,7 +287,7 @@ export default function MobileExpandableProjects({ projects = [] }) {
                 )}
               </motion.div>
 
-              {/* Calm Detail Body: Full Description + Understated Tech Line + Visit Action */}
+              {/* Calm Detail Body: Full Description + Understated Tech Line */}
               <motion.div
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
                 animate={{
@@ -292,21 +309,6 @@ export default function MobileExpandableProjects({ projects = [] }) {
 
                 {activeStackLine && (
                   <p className="mobile-expand-detail-stack">{activeStackLine}</p>
-                )}
-
-                {activeHasLiveDemo && (
-                  <div className="mobile-expand-links-row">
-                    <a
-                      href={activeProject.demoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mobile-expand-visit-link"
-                      onClick={() => sound.playClick()}
-                    >
-                      <span>Visit Project</span>
-                      <ExternalLink size={13} />
-                    </a>
-                  </div>
                 )}
               </motion.div>
             </motion.div>
