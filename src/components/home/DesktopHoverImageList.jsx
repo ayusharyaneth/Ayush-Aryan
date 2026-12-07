@@ -291,12 +291,6 @@ export default function DesktopHoverImageList({ projects = [], onSelectProject }
                   <span className="desktop-hover-row-num">{eyebrowNum}</span>
                   <span className="desktop-hover-row-sep" aria-hidden="true">·</span>
                   <span className="desktop-hover-row-cat">{project.category}</span>
-                  {project.dateLabel && (
-                    <>
-                      <span className="desktop-hover-row-sep" aria-hidden="true">·</span>
-                      <span className="desktop-hover-row-date">{project.dateLabel}</span>
-                    </>
-                  )}
                 </div>
                 <h3 className="desktop-hover-row-title">{project.title}</h3>
                 <p className="desktop-hover-row-desc">
