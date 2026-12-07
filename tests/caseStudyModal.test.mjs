@@ -46,6 +46,8 @@ test('CaseStudyModal implements compact centered popup card, highlights, stack, 
   assert.match(modal, /case-study-media-fallback/);
   assert.match(modal, /case-study-outcome/);
   assert.match(modal, /case-study-stack/);
+  assert.match(modal, /project\.technologies\.slice\(0,\s*3\)/);
+  assert.doesNotMatch(modal, /project\.dateLabel/);
   assert.match(modal, /case-study-actions-bar/);
   assert.match(modal, /rel="noopener noreferrer"/);
 

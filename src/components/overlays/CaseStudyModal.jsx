@@ -93,8 +93,9 @@ export default function CaseStudyModal({ project, onClose }) {
   const taglineText =
     project.tagline && project.tagline !== summaryText ? project.tagline : '';
   const outcomeSummary = project.caseStudy?.outcome || '';
-  const stackLine = Array.isArray(project.technologies) ? project.technologies.join(' · ') : '';
-  const metaTags = [project.dateLabel, project.status].filter(Boolean).join(' · ');
+  const stackLine = Array.isArray(project.technologies)
+    ? project.technologies.slice(0, 3).join(' · ')
+    : '';
   const hasActions = Boolean(project.githubUrl || hasLiveDemo);
   const showImage = Boolean(project.image && failedImageId !== project.id);
 
@@ -200,10 +201,9 @@ export default function CaseStudyModal({ project, onClose }) {
                   )}
                 </div>
 
-                {(stackLine || metaTags) && (
+                {stackLine && (
                   <div className="case-study-rail-meta">
-                    {stackLine && <p className="case-study-stack">{stackLine}</p>}
-                    {metaTags && <p className="case-study-status-line">{metaTags}</p>}
+                    <p className="case-study-stack">{stackLine}</p>
                   </div>
                 )}
 

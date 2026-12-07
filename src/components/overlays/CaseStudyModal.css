@@ -215,24 +215,15 @@
 
 .case-study-rail-meta {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
   padding-top: 2px;
 }
 
 .case-study-stack {
   font-family: var(--font-family-mono);
-  font-size: 0.72rem;
-  line-height: 1.55;
+  font-size: 0.73rem;
+  line-height: 1.45;
   color: var(--text-secondary);
-  margin: 0;
-}
-
-.case-study-status-line {
-  font-family: var(--font-family-mono);
-  font-size: 0.68rem;
-  line-height: 1.4;
-  color: var(--text-muted);
   margin: 0;
 }
 
