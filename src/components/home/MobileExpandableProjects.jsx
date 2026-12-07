@@ -118,10 +118,7 @@ export default function MobileExpandableProjects({ projects = [] }) {
   const activeHasLiveDemo = Boolean(
     activeProject?.demoUrl && activeProject.demoUrl !== activeProject?.githubUrl
   );
-  const activePrimaryUrl = activeHasLiveDemo
-    ? activeProject?.demoUrl
-    : activeProject?.githubUrl || activeProject?.demoUrl;
-  const activePrimaryLabel = activeHasLiveDemo ? 'Live' : 'Source';
+  const activeSourceUrl = activeProject?.githubUrl || activeProject?.demoUrl;
 
   const overlay = (
     <AnimatePresence>
@@ -230,16 +227,16 @@ export default function MobileExpandableProjects({ projects = [] }) {
                     </p>
                   </div>
 
-                  {activePrimaryUrl && (
+                  {activeSourceUrl && (
                     <a
-                      href={activePrimaryUrl}
+                      href={activeSourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mobile-expand-primary-pill"
+                      className="btn-secondary mobile-expand-header-source"
                       onClick={() => sound.playClick()}
                     >
-                      <span>{activePrimaryLabel}</span>
-                      <ExternalLink size={12} />
+                      <GithubIcon size={14} />
+                      <span>Source</span>
                     </a>
                   )}
                 </div>
@@ -260,32 +257,18 @@ export default function MobileExpandableProjects({ projects = [] }) {
                     <p className="mobile-expand-desc">{activeProject.description}</p>
                   )}
 
-                  {(activeProject.githubUrl || activeHasLiveDemo) && (
+                  {activeHasLiveDemo && (
                     <div className="mobile-expand-links-row">
-                      {activeProject.githubUrl && (
-                        <a
-                          href={activeProject.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn-secondary mobile-expand-action-link"
-                          onClick={() => sound.playClick()}
-                        >
-                          <GithubIcon size={14} />
-                          <span>View Source</span>
-                        </a>
-                      )}
-                      {activeHasLiveDemo && (
-                        <a
-                          href={activeProject.demoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn-primary mobile-expand-action-link"
-                          onClick={() => sound.playClick()}
-                        >
-                          <span>Visit Project</span>
-                          <ExternalLink size={14} />
-                        </a>
-                      )}
+                      <a
+                        href={activeProject.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-primary mobile-expand-action-link"
+                        onClick={() => sound.playClick()}
+                      >
+                        <span>Visit Project</span>
+                        <ExternalLink size={14} />
+                      </a>
                     </div>
                   )}
                 </div>
