@@ -101,31 +101,16 @@ test('Root shell reserves mobile-only bottom clearance across all pages without 
   );
 });
 
-test('CascadePageTransition preserves supplied staggered column defaults and runs strictly on mobile (<= 720px)', () => {
-  const cascade = read('src/components/common/CascadePageTransition.jsx');
-  const cascadeCss = read('src/components/common/CascadePageTransition.css');
+test('Mobile route navigation commits immediately without CascadePageTransition curtain delay', () => {
   const app = read('src/App.jsx');
+  const cascadeJsxPath = path.join(root, 'src/components/common/CascadePageTransition.jsx');
+  const cascadeCssPath = path.join(root, 'src/components/common/CascadePageTransition.css');
 
-  // Reuses existing motion dependency & clear single-sheet glass transition on mobile
-  assert.match(cascade, /from 'motion\/react'/);
-  assert.match(cascade, /columns = 1/);
-  assert.match(cascade, /duration = 0\.55/);
-  assert.match(cascade, /staggerDelay = 0\.035/);
-  assert.match(cascade, /ease = \[0\.76, 0, 0\.24, 1\]/);
-  assert.match(cascade, /direction = 'top'/);
-  assert.match(cascade, /cascade-glass-panel/);
-  assert.match(cascade, /var\(--accent\)/);
-  assert.match(cascade, /useReducedMotion/);
-  assert.match(cascade, /\(max-width: 720px\)/);
-
-  assert.match(cascadeCss, /backdrop-filter:\s*blur\(24px\)/);
-
-  // Desktop stays untouched via JS + CSS breakpoint lock
-  assert.match(cascadeCss, /@media \(min-width: 721px\)\s*\{[\s\S]*display:\s*none\s*!important;/);
-  assert.match(cascadeCss, /@media \(max-width: 720px\)/);
-
-  // App integrates cascade triggers around route changes without running on initial mount (trigger starts at 0)
-  assert.match(app, /useState\(0\)/);
-  assert.match(app, /<CascadePageTransition[\s\S]*trigger=\{cascadeTrigger\}[\s\S]*onViewSwap=\{handleCascadeViewSwap\}[\s\S]*mobileOnly/);
-  assert.match(app, /shouldAnimateMobileRouteSwitch/);
+  assert.equal(fs.existsSync(cascadeJsxPath), false, 'CascadePageTransition.jsx should be removed');
+  assert.equal(fs.existsSync(cascadeCssPath), false, 'CascadePageTransition.css should be removed');
+  assert.doesNotMatch(app, /CascadePageTransition/);
+  assert.doesNotMatch(app, /cascadeTrigger/);
+  assert.doesNotMatch(app, /shouldAnimateMobileRouteSwitch/);
+  assert.match(app, /navigateTo[\s\S]*commitRouteTransition\(view, targetSection, true\)/);
+  assert.match(app, /handleLocationChange[\s\S]*commitRouteTransition\(nextView, hashSection, false\)/);
 });
