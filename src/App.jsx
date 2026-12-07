@@ -13,6 +13,7 @@ import Footer from './components/layout/Footer';
 import Toast from './components/overlays/Toast';
 import DotGridSpotlight from './components/common/DotGridSpotlight';
 import ScrollEdgeVignettes from './components/common/ScrollEdgeVignettes';
+import Folio from './components/common/Folio';
 import GithubHeatmap from './components/home/GithubHeatmap';
 import { ScrollReveal } from './components/common/ScrollReveal';
 import SupportPage from './pages/SupportPage';
@@ -420,9 +421,103 @@ export default function App() {
         setTheme={handleThemeChange}
       />
 
-      {/* Header layout spacer so page flow begins naturally beneath fixed navbar on desktop */}
-      <div className="navbar-spacer" style={{ height: 'var(--header-height)' }} aria-hidden="true" />
+      {/* Header layout spacer + Tilting Folio Content Plane across all routes */}
+      <div data-folio-page="" className="folio-page-plane">
+        <div className="navbar-spacer" style={{ height: 'var(--header-height)' }} aria-hidden="true" />
 
+        {/* Main Content Assembly */}
+        <main style={{ position: 'relative', zIndex: 1 }}>
+          {currentView === 'support' ? (
+            <SupportPage
+              supportData={portfolioData.support}
+              showToast={showToast}
+              onNavigate={navigateTo}
+            />
+          ) : currentView === 'about' ? (
+            <AboutPage
+              aboutData={portfolioData.about}
+              personal={portfolioData.personal}
+              onCopyEmail={handleCopyEmail}
+              onNavigate={navigateTo}
+            />
+          ) : currentView === 'skills' ? (
+            <SkillsPage
+              skillsData={portfolioData.skills}
+              onNavigate={navigateTo}
+            />
+          ) : legalDocuments[currentView] ? (
+            <LegalPage
+              doc={legalDocuments[currentView]}
+              onNavigate={navigateTo}
+              onCopyEmail={handleCopyEmail}
+              showToast={showToast}
+            />
+          ) : currentView === 'not-found' ? (
+            <NotFoundPage onNavigate={navigateTo} />
+          ) : (
+            <>
+              {/* Desktop-only Bending Line Section Navigation */}
+              <BendingPageNav />
+
+              {/* Hero Section */}
+              <HeroSection
+                personal={portfolioData.personal}
+                onCopyEmail={handleCopyEmail}
+                onNavigateSupport={() => navigateTo('support')}
+              />
+
+              {/* Open Source Activity (GitHub Heatmap) */}
+              <section id="activity" style={{ paddingTop: '4px', paddingBottom: '24px' }}>
+                <div className="container">
+                  <ScrollReveal variant="fade-up" distance={18} duration={0.65}>
+                    <GithubHeatmap />
+                  </ScrollReveal>
+                </div>
+              </section>
+
+              {/* Featured Projects Section */}
+              <ProjectsSection
+                projects={portfolioData.projects}
+                onSelectProject={(project) => setSelectedCaseStudy(project)}
+              />
+
+              {/* Experience Timeline (hidden)
+              <ExperienceSection experience={portfolioData.experience} />
+              */}
+
+              {/* The Collection: Security Research, Milestones & Writing (hidden)
+              <TheCollection collection={portfolioData.theCollection} />
+              */}
+
+              {/* Contact CTA (Editorial Headline & Graphic Stickers) */}
+              <ContactSection
+                personal={portfolioData.personal}
+                onCopyEmail={handleCopyEmail}
+                showToast={showToast}
+              />
+            </>
+          )}
+        </main>
+
+        {/* Footer & Signature (Only shown on Home view) */}
+        {currentView === 'home' && (
+          <Footer
+            personal={portfolioData.personal}
+            currentView={currentView}
+            onNavigate={navigateTo}
+          />
+        )}
+      </div>
+
+      {/* Directional 3D Scroll Tilt & Spring-Back (23rd.dev Folio) */}
+      <Folio
+        windowScroll
+        blur={3}
+        perspective={1350}
+        returnMs={640}
+      />
+
+      {/* Floating Interface Customizer Panel */}
       {/* Floating Interface Customizer Panel */}
       <AnimatePresence>
         {isSettingsOpen && (
@@ -441,89 +536,6 @@ export default function App() {
           />
         )}
       </AnimatePresence>
-
-      {/* Main Content Assembly */}
-      <main style={{ position: 'relative', zIndex: 1 }}>
-        {currentView === 'support' ? (
-          <SupportPage
-            supportData={portfolioData.support}
-            showToast={showToast}
-            onNavigate={navigateTo}
-          />
-        ) : currentView === 'about' ? (
-          <AboutPage
-            aboutData={portfolioData.about}
-            personal={portfolioData.personal}
-            onCopyEmail={handleCopyEmail}
-            onNavigate={navigateTo}
-          />
-        ) : currentView === 'skills' ? (
-          <SkillsPage
-            skillsData={portfolioData.skills}
-            onNavigate={navigateTo}
-          />
-        ) : legalDocuments[currentView] ? (
-          <LegalPage
-            doc={legalDocuments[currentView]}
-            onNavigate={navigateTo}
-            onCopyEmail={handleCopyEmail}
-            showToast={showToast}
-          />
-        ) : currentView === 'not-found' ? (
-          <NotFoundPage onNavigate={navigateTo} />
-        ) : (
-          <>
-            {/* Desktop-only Bending Line Section Navigation */}
-            <BendingPageNav />
-
-            {/* Hero Section */}
-            <HeroSection
-              personal={portfolioData.personal}
-              onCopyEmail={handleCopyEmail}
-              onNavigateSupport={() => navigateTo('support')}
-            />
-
-            {/* Open Source Activity (GitHub Heatmap) */}
-            <section id="activity" style={{ paddingTop: '4px', paddingBottom: '24px' }}>
-              <div className="container">
-                <ScrollReveal variant="fade-up" distance={18} duration={0.65}>
-                  <GithubHeatmap />
-                </ScrollReveal>
-              </div>
-            </section>
-
-            {/* Featured Projects Section */}
-            <ProjectsSection
-              projects={portfolioData.projects}
-              onSelectProject={(project) => setSelectedCaseStudy(project)}
-            />
-
-            {/* Experience Timeline (hidden)
-            <ExperienceSection experience={portfolioData.experience} />
-            */}
-
-            {/* The Collection: Security Research, Milestones & Writing (hidden)
-            <TheCollection collection={portfolioData.theCollection} />
-            */}
-
-            {/* Contact CTA (Editorial Headline & Graphic Stickers) */}
-            <ContactSection
-              personal={portfolioData.personal}
-              onCopyEmail={handleCopyEmail}
-              showToast={showToast}
-            />
-          </>
-        )}
-      </main>
-
-      {/* Footer & Signature (Only shown on Home view) */}
-      {currentView === 'home' && (
-        <Footer
-          personal={portfolioData.personal}
-          currentView={currentView}
-          onNavigate={navigateTo}
-        />
-      )}
 
       {/* Secondary Modals & Overlays Wrapped in Suspense */}
       <Suspense fallback={null}>
