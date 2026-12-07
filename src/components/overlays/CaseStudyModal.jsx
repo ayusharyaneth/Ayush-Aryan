@@ -92,7 +92,6 @@ export default function CaseStudyModal({ project, onClose }) {
   const summaryText = project.description || project.tagline;
   const taglineText =
     project.tagline && project.tagline !== summaryText ? project.tagline : '';
-  const outcomeSummary = project.caseStudy?.outcome || '';
   const stackLine = Array.isArray(project.technologies)
     ? project.technologies.slice(0, 3).join(' · ')
     : '';
@@ -239,7 +238,7 @@ export default function CaseStudyModal({ project, onClose }) {
                 )}
               </aside>
 
-              {/* Right Column: Editorial Identity, Description & Outcome */}
+              {/* Right Column: Editorial Identity & Description */}
               <div className="case-study-editorial">
                 <header className="case-study-title-group">
                   <h2 id="case-study-title" className="case-study-title">
@@ -249,13 +248,6 @@ export default function CaseStudyModal({ project, onClose }) {
                 </header>
 
                 {summaryText && <p className="case-study-summary">{summaryText}</p>}
-
-                {outcomeSummary && (
-                  <div className="case-study-outcome-block">
-                    <span className="case-study-outcome-label">Outcome</span>
-                    <p className="case-study-outcome">{outcomeSummary}</p>
-                  </div>
-                )}
               </div>
             </div>
           </div>

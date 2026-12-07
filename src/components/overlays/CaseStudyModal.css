@@ -280,7 +280,7 @@
   outline-offset: 2px;
 }
 
-/* Right Editorial Column: Title, Tagline, Description & Outcome */
+/* Right Editorial Column: Title, Tagline & Description */
 .case-study-editorial {
   display: flex;
   flex-direction: column;
@@ -319,31 +319,6 @@
   font-size: 0.91rem;
   line-height: 1.68;
   color: var(--text-secondary);
-  margin: 0;
-}
-
-.case-study-outcome-block {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border-primary);
-}
-
-.case-study-outcome-label {
-  font-family: var(--font-family-mono);
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.case-study-outcome {
-  font-family: var(--font-body);
-  font-size: 0.87rem;
-  line-height: 1.58;
-  color: var(--text-primary);
   margin: 0;
 }
 
