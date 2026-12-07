@@ -1,24 +1,72 @@
-import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { GithubIcon, ExternalLinkIcon } from '../common/Icons';
 import { sound } from '../../utils/soundEffects';
-import cachedFallbackData from '../../data/githubContributions.json';
+import {
+  buildContributionCalendar,
+  extractRepoCreationsByDate,
+  formatContributionDate
+} from '../../utils/githubActivity';
 import './GithubHeatmap.css';
 
-const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const ACTIVITY_START_DATE = '2026-06-01';
+const CACHE_TTL_MS = 15 * 60 * 1000;
+const CELL_SIZE = 13;
+const CELL_GAP = 2;
+const CELL_STEP = CELL_SIZE + CELL_GAP;
+const CELL_RADIUS = 6.2;
+const MONTH_ROW_HEIGHT = 18;
+const LEVELS = [0, 1, 2, 3, 4];
 
-/**
- * Format YYYY-MM-DD into "MMM D, YYYY" (e.g. "Oct 15, 2026")
- * Avoids timezone drift by splitting strings directly.
- */
-function formatDateLabel(dateStr) {
-  if (!dateStr) return '';
-  const parts = dateStr.split('-');
-  if (parts.length !== 3) return dateStr;
-  const year = parseInt(parts[0], 10);
-  const monthIdx = parseInt(parts[1], 10) - 1;
-  const day = parseInt(parts[2], 10);
-  return `${MONTH_NAMES[monthIdx]} ${day}, ${year}`;
+function readCachedActivity(cacheKey) {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(cacheKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed?.contributions) && parsed.contributions.length > 0) {
+      return parsed;
+    }
+  } catch {
+    // Ignore storage corruption cleanly
+  }
+  return null;
+}
+
+async function fetchGithubActivityPayload(username, signal) {
+  const [contribRes, reposRes] = await Promise.all([
+    fetch(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`, {
+      signal
+    }),
+    fetch(
+      `https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&type=owner`,
+      { signal }
+    ).catch(() => null)
+  ]);
+
+  if (!contribRes.ok) {
+    throw new Error(`Contributions API returned ${contribRes.status}`);
+  }
+
+  const contribJson = await contribRes.json();
+  if (!Array.isArray(contribJson?.contributions) || !contribJson.contributions.length) {
+    throw new Error('Empty GitHub contributions payload');
+  }
+
+  let reposByDate = {};
+  if (reposRes && reposRes.ok) {
+    try {
+      const reposJson = await reposRes.json();
+      reposByDate = extractRepoCreationsByDate(reposJson);
+    } catch {
+      reposByDate = {};
+    }
+  }
+
+  return {
+    contributions: contribJson.contributions,
+    total: contribJson.total || null,
+    reposByDate,
+    fetchedAt: Date.now()
+  };
 }
 
 export default function GithubHeatmap({
@@ -26,194 +74,102 @@ export default function GithubHeatmap({
   profileUrl = 'https://github.com/ayusharyaneth/',
   style = {}
 }) {
+  const cacheKey = `github_contrib_${username}`;
+  const initialCache = readCachedActivity(cacheKey);
+
   const cardRef = useRef(null);
   const containerRef = useRef(null);
   const tooltipRef = useRef(null);
+
+  const [activity, setActivity] = useState(initialCache);
+  const [status, setStatus] = useState(initialCache ? 'ready' : 'loading');
+  const [reloadTick, setReloadTick] = useState(0);
+  const [hoveredCell, setHoveredCell] = useState(null);
   const [tooltipPos, setTooltipPos] = useState(null);
 
-  // Initialize with Ayush's real cached data from storage or fallback JSON
-  const [data, setData] = useState(() => {
-    try {
-      const stored = localStorage.getItem(`github_contrib_${username}`);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed?.contributions?.length) {
-          return parsed;
-        }
-      }
-    } catch {
-      // Fall through to bundled fallback
-    }
-    return cachedFallbackData;
-  });
-
-  const [hoveredCell, setHoveredCell] = useState(null);
-
-  // Fetch fresh live activity from the public GitHub Contributions API
   useEffect(() => {
-    let isMounted = true;
-    const fetchContributions = async () => {
-      try {
-        const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${username}?y=last`);
-        if (!res.ok) return;
-        const fresh = await res.json();
-        if (fresh?.contributions?.length && isMounted) {
-          setData(fresh);
-          try {
-            localStorage.setItem(`github_contrib_${username}`, JSON.stringify(fresh));
-          } catch {
-            // Ignore quota errors
-          }
+    const controller = new AbortController();
+    const cached = readCachedActivity(cacheKey);
+    const isFresh =
+      cached?.fetchedAt &&
+      Date.now() - cached.fetchedAt < CACHE_TTL_MS &&
+      cached.contributions.length >= 300;
+
+    if (isFresh && reloadTick === 0) {
+      return undefined;
+    }
+
+    fetchGithubActivityPayload(username, controller.signal)
+      .then((payload) => {
+        if (controller.signal.aborted) return;
+        setActivity(payload);
+        setStatus('ready');
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(payload));
+        } catch {
+          // Ignore storage quota restrictions
         }
-      } catch {
-        // Fallback already loaded, fail silently
-      }
-    };
+      })
+      .catch((err) => {
+        if (err?.name === 'AbortError' || controller.signal.aborted) return;
+        setStatus((prev) => (prev === 'ready' ? 'ready' : 'error'));
+      });
 
-    fetchContributions();
     return () => {
-      isMounted = false;
+      controller.abort();
     };
-  }, [username]);
+  }, [username, cacheKey, reloadTick]);
 
-  // Transform raw contribution days into calendar weeks (starting from 1 Jun 2026)
-  const { weeks, monthLabels, totalCommits } = useMemo(() => {
-    const rawContributions = data?.contributions || [];
-    if (!rawContributions.length) {
-      return { weeks: [], monthLabels: [], totalCommits: 0 };
+  const { weeks, monthLabels, totalCommits, hasRepoEvents } = useMemo(
+    () => buildContributionCalendar(activity?.contributions, activity?.reposByDate || {}),
+    [activity]
+  );
+
+  // Automatically align horizontal scroll on narrow mobile screens to the most recent month
+  useEffect(() => {
+    if (status !== 'ready' || !containerRef.current) return;
+    const el = containerRef.current;
+    if (el.scrollWidth > el.clientWidth) {
+      el.scrollLeft = el.scrollWidth - el.clientWidth;
     }
+  }, [status, weeks.length]);
 
-    // Filter to start strictly from 1 Jun 2026
-    const filteredByDate = rawContributions.filter(
-      (day) => day && day.date >= ACTIVITY_START_DATE
-    );
+  // Dismiss tooltip when tapping outside the card on touch devices
+  useEffect(() => {
+    if (!hoveredCell) return;
 
-    // Ensure sorted chronologically
-    const sorted = [...filteredByDate].sort((a, b) => a.date.localeCompare(b.date));
-
-    if (!sorted.length) {
-      return { weeks: [], monthLabels: [], totalCommits: 0 };
-    }
-
-    // Pad beginning if needed so week 0 starts from row 0 (Sunday)
-    const firstDate = new Date(`${sorted[0].date}T00:00:00`);
-    const startDayOfWeek = firstDate.getDay();
-
-    const padded = [];
-    for (let i = startDayOfWeek; i > 0; i--) {
-      const padDate = new Date(firstDate);
-      padDate.setDate(padDate.getDate() - i);
-      const yyyy = padDate.getFullYear();
-      const mm = String(padDate.getMonth() + 1).padStart(2, '0');
-      const dd = String(padDate.getDate()).padStart(2, '0');
-      const dateStr = `${yyyy}-${mm}-${dd}`;
-      const existing = rawContributions.find((d) => d && d.date === dateStr);
-      padded.push(existing || { date: dateStr, count: 0, level: 0 });
-    }
-    padded.push(...sorted);
-
-    // Group into 7-day columns
-    const weekColumns = [];
-    for (let i = 0; i < padded.length; i += 7) {
-      const chunk = padded.slice(i, i + 7);
-      while (chunk.length < 7) {
-        chunk.push(null);
+    const handleOutside = (e) => {
+      if (cardRef.current && !cardRef.current.contains(e.target)) {
+        setHoveredCell(null);
+        setTooltipPos(null);
       }
-      weekColumns.push(chunk);
-    }
-
-    // Determine month label positions aligned with the week index
-    const rawMonthLabels = [];
-    weekColumns.forEach((week, wIdx) => {
-      const activeDay = week.find((day) => day !== null);
-      if (!activeDay) return;
-
-      const mIdx = parseInt(activeDay.date.split('-')[1], 10) - 1;
-      const monthLabel = MONTH_NAMES[mIdx];
-      const prev = rawMonthLabels[rawMonthLabels.length - 1];
-
-      if (wIdx === 0 || !prev || prev.label !== monthLabel) {
-        rawMonthLabels.push({ weekIndex: wIdx, label: monthLabel });
-      }
-    });
-
-    // Filter month labels to avoid visual overlapping
-    const filteredMonthLabels = rawMonthLabels.filter((item, idx) => {
-      if (idx === 0) {
-        return rawMonthLabels[1] ? rawMonthLabels[1].weekIndex - item.weekIndex >= 2 : true;
-      }
-      if (idx === rawMonthLabels.length - 1) {
-        return weekColumns.length - item.weekIndex >= 2;
-      }
-      return true;
-    });
-
-    // Compute total commits by summing counts from 1 Jun 2026
-    const computedTotal = sorted
-      .filter((day) => day && day.date >= ACTIVITY_START_DATE)
-      .reduce((acc, curr) => acc + (curr.count || 0), 0);
-
-    return {
-      weeks: weekColumns,
-      monthLabels: filteredMonthLabels,
-      totalCommits: computedTotal
     };
-  }, [data]);
 
-  // Chanh Dai & Portfolio Cyan-Accent Cell Colors
-  const getCellColor = (level) => {
-    switch (level) {
-      case 1:
-        return 'rgba(56, 189, 248, 0.28)';
-      case 2:
-        return 'rgba(56, 189, 248, 0.52)';
-      case 3:
-        return 'rgba(56, 189, 248, 0.78)';
-      case 4:
-        return 'var(--accent, #38bdf8)';
-      default:
-        return 'var(--github-cell-empty, rgba(255, 255, 255, 0.05))';
-    }
-  };
+    document.addEventListener('pointerdown', handleOutside, { passive: true });
+    return () => document.removeEventListener('pointerdown', handleOutside);
+  }, [hoveredCell]);
 
-  // SVG Dimension Metrics
-  const BLOCK_SIZE = 11;
-  const BLOCK_MARGIN = 3;
-  const BLOCK_RADIUS = 2;
-  const LABEL_HEIGHT = 18;
-  const WEEKDAY_WIDTH = 28;
+  const totalWidth = Math.max(220, weeks.length * CELL_STEP - CELL_GAP);
+  const totalHeight = MONTH_ROW_HEIGHT + 7 * CELL_STEP - CELL_GAP;
 
-  const totalWidth = WEEKDAY_WIDTH + weeks.length * (BLOCK_SIZE + BLOCK_MARGIN) - BLOCK_MARGIN;
-  const totalHeight = LABEL_HEIGHT + 7 * (BLOCK_SIZE + BLOCK_MARGIN) - BLOCK_MARGIN;
-
-  // Handle cell hover positioning for floating tooltip (relative to cardRef)
-  const handleCellMouseEnter = (e, day) => {
-    if (!day || !cardRef.current) return;
-    const cellRect = e.currentTarget.getBoundingClientRect();
+  const showCellTooltip = useCallback((targetEl, day) => {
+    if (!day || !day.inRange || !cardRef.current || !targetEl) return;
+    const cellRect = targetEl.getBoundingClientRect();
     const cardRect = cardRef.current.getBoundingClientRect();
 
     setHoveredCell({
       ...day,
-      formattedDate: formatDateLabel(day.date),
+      formattedDate: formatContributionDate(day.date),
       cellCenterX: cellRect.left - cardRect.left + cellRect.width / 2,
       cellTopY: cellRect.top - cardRect.top
     });
-  };
+  }, []);
 
-  const handleCellMouseLeave = () => {
+  const clearCellTooltip = useCallback(() => {
     setHoveredCell(null);
     setTooltipPos(null);
-  };
+  }, []);
 
-  // Hide floating tooltip while horizontally scrolling on mobile/smaller screens
-  const handleContainerScroll = () => {
-    if (hoveredCell) {
-      setHoveredCell(null);
-      setTooltipPos(null);
-    }
-  };
-
-  // Dynamically clamp tooltip bubble within card edges and align pointer arrow to cell
   useLayoutEffect(() => {
     if (!hoveredCell || !cardRef.current || !tooltipRef.current) {
       setTooltipPos(null);
@@ -225,163 +181,268 @@ export default function GithubHeatmap({
     const tooltipWidth = tooltipRect.width || 190;
     const halfWidth = tooltipWidth / 2;
 
-    // Keep bubble securely inside the card boundaries with 14px padding
-    const minCenter = halfWidth + 14;
-    const maxCenter = Math.max(minCenter, cardRect.width - halfWidth - 14);
-
+    const minCenter = halfWidth + 12;
+    const maxCenter = Math.max(minCenter, cardRect.width - halfWidth - 12);
     const clampedCenter = Math.max(minCenter, Math.min(hoveredCell.cellCenterX, maxCenter));
+
+    const maxArrowShift = Math.max(0, halfWidth - 12);
     const rawArrowOffset = hoveredCell.cellCenterX - clampedCenter;
-    // Keep arrow within bubble borders (with 14px margin from bubble corners)
-    const maxArrowShift = Math.max(0, halfWidth - 14);
     const arrowOffset = Math.max(-maxArrowShift, Math.min(rawArrowOffset, maxArrowShift));
 
     setTooltipPos({
       left: clampedCenter,
-      top: hoveredCell.cellTopY - 6,
+      top: Math.max(40, hoveredCell.cellTopY - 8),
       arrowOffset
     });
   }, [hoveredCell]);
 
+  const renderCellSummary = (cell) => {
+    const baseText =
+      cell.count === 0
+        ? 'No contributions'
+        : `${cell.count} contribution${cell.count > 1 ? 's' : ''}`;
+    const repoNote = cell.createdRepos?.length
+      ? ` · New repo: ${cell.createdRepos.join(', ')}`
+      : '';
+    return { baseText, repoNote };
+  };
+
   return (
     <div className="github-contributions-card" ref={cardRef} style={style}>
-      {/* Header Bar */}
+      {/* Compact Header */}
       <div className="github-contributions-header">
         <div className="github-contributions-title-group">
-          <div className="github-icon-badge" title="Verified GitHub Activity">
-            <GithubIcon size={18} />
+          <div className="github-icon-badge" aria-hidden="true">
+            <GithubIcon size={17} />
           </div>
 
           <div>
             <div className="github-contributions-title">
-              <span>Open Source Activity</span>
-              <span className="github-live-badge">
-                <span className="github-live-dot" />
-                Live
-              </span>
+              <span>GitHub Activity</span>
+              {status === 'ready' && (
+                <span className="github-live-badge">
+                  <span className="github-live-dot" />
+                  Live
+                </span>
+              )}
             </div>
 
-            <div className="github-contributions-subtitle">
-              {hoveredCell ? (
+            <div className="github-contributions-subtitle" aria-live="polite">
+              {status === 'loading' ? (
+                <span>Loading 12-month GitHub activity…</span>
+              ) : status === 'error' ? (
+                <span>Unable to load GitHub activity</span>
+              ) : hoveredCell ? (
                 <span>
-                  <strong>
-                    {hoveredCell.count === 0 ? 'No contributions' : `${hoveredCell.count} contribution${hoveredCell.count > 1 ? 's' : ''}`}
-                  </strong>{' '}
-                  on {hoveredCell.formattedDate}
+                  <strong>{renderCellSummary(hoveredCell).baseText}</strong> on{' '}
+                  {hoveredCell.formattedDate}
+                  {hoveredCell.createdRepos?.length ? (
+                    <span className="github-subtitle-repo">
+                      {' '}
+                      · New repo: {hoveredCell.createdRepos.join(', ')}
+                    </span>
+                  ) : null}
                 </span>
               ) : (
                 <span>
-                  <strong>{totalCommits.toLocaleString()} contributions</strong> in 2026
+                  <strong>{totalCommits.toLocaleString()} contributions</strong> in the last 12 months
                 </span>
               )}
             </div>
           </div>
         </div>
 
-        {/* Profile Link Button */}
         <a
           href={profileUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="github-profile-link"
-          title={`View ${username} on GitHub`}
+          title={`View @${username} on GitHub`}
           onMouseEnter={() => sound.playHover()}
           onClick={() => sound.playClick()}
         >
           <GithubIcon size={13} />
           <span>@{username}</span>
-          <ExternalLinkIcon size={12} style={{ opacity: 0.6 }} />
+          <ExternalLinkIcon size={12} style={{ opacity: 0.65 }} />
         </a>
       </div>
 
-      {/* Contribution Heatmap Calendar Grid */}
-      <div className="github-calendar-container" ref={containerRef} onScroll={handleContainerScroll}>
-        <svg
-          className="github-calendar-svg"
-          width={totalWidth}
-          height={totalHeight}
-          viewBox={`0 0 ${totalWidth} ${totalHeight}`}
-        >
-          <title>GitHub Contributions - @{username}</title>
+      {/* State 1: Loading Skeleton */}
+      {status === 'loading' && (
+        <div className="github-state-loading" role="status" aria-busy="true">
+          <div className="github-skeleton-grid" aria-hidden="true" />
+        </div>
+      )}
 
-          {/* Month Labels */}
-          <g className="github-month-labels">
-            {monthLabels.map(({ label, weekIndex }) => (
-              <text
-                key={`m-${weekIndex}`}
-                x={WEEKDAY_WIDTH + (BLOCK_SIZE + BLOCK_MARGIN) * weekIndex}
-                y={11}
-                className="github-month-text"
-              >
-                {label}
-              </text>
-            ))}
-          </g>
+      {/* State 2: Clean Error / Unavailable Fallback (Zero fabricated fallback data) */}
+      {status === 'error' && (
+        <div className="github-state-error" role="alert">
+          <p className="github-error-text">
+            GitHub contribution data is temporarily unavailable.
+          </p>
+          <button
+            type="button"
+            className="github-retry-btn"
+            onClick={() => {
+              sound.playClick();
+              setStatus('loading');
+              setReloadTick((tick) => tick + 1);
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
-          {/* Weekday Labels (Mon, Wed, Fri) */}
-          <g className="github-weekday-labels">
-            <text x={0} y={LABEL_HEIGHT + (BLOCK_SIZE + BLOCK_MARGIN) * 1 + 9} className="github-weekday-text">
-              Mon
-            </text>
-            <text x={0} y={LABEL_HEIGHT + (BLOCK_SIZE + BLOCK_MARGIN) * 3 + 9} className="github-weekday-text">
-              Wed
-            </text>
-            <text x={0} y={LABEL_HEIGHT + (BLOCK_SIZE + BLOCK_MARGIN) * 5 + 9} className="github-weekday-text">
-              Fri
-            </text>
-          </g>
+      {/* State 3: Circular Contribution Calendar */}
+      {status === 'ready' && weeks.length > 0 && (
+        <>
+          <div
+            className="github-calendar-container"
+            ref={containerRef}
+            onScroll={clearCellTooltip}
+          >
+            <svg
+              className="github-calendar-svg"
+              viewBox={`0 0 ${totalWidth} ${totalHeight}`}
+              role="img"
+              aria-label={`GitHub contributions for @${username}: ${totalCommits} contributions in the last 12 months`}
+            >
+              <g className="github-month-labels">
+                {monthLabels.map(({ label, weekIndex, monthKey }) => (
+                  <text
+                    key={`${monthKey}-${weekIndex}`}
+                    x={weekIndex * CELL_STEP}
+                    y={10}
+                    className="github-month-text"
+                  >
+                    {label}
+                  </text>
+                ))}
+              </g>
 
-          {/* Contribution Cells (weeks x 7 days) */}
-          <g className="github-cells">
-            {weeks.map((week, wIdx) =>
-              week.map((day, dIdx) => {
-                if (!day) return null;
-                const posX = WEEKDAY_WIDTH + (BLOCK_SIZE + BLOCK_MARGIN) * wIdx;
-                const posY = LABEL_HEIGHT + (BLOCK_SIZE + BLOCK_MARGIN) * dIdx;
+              <g className="github-cells">
+                {weeks.map((week, wIdx) =>
+                  week.map((day, dIdx) => {
+                    if (!day || !day.inRange) return null;
 
-                return (
-                  <rect
-                    key={`${wIdx}-${dIdx}-${day.date}`}
-                    x={posX}
-                    y={posY}
-                    width={BLOCK_SIZE}
-                    height={BLOCK_SIZE}
-                    rx={BLOCK_RADIUS}
-                    ry={BLOCK_RADIUS}
-                    fill={getCellColor(day.level)}
-                    stroke="var(--github-cell-stroke, rgba(255, 255, 255, 0.05))"
-                    strokeWidth="0.5"
-                    className="github-day-block"
-                    data-date={day.date}
-                    data-count={day.count}
-                    data-level={day.level}
-                    aria-label={`${day.count === 0 ? 'No contributions' : `${day.count} contribution${day.count > 1 ? 's' : ''}`} on ${formatDateLabel(day.date)}`}
-                    onMouseEnter={(e) => handleCellMouseEnter(e, day)}
-                    onMouseLeave={handleCellMouseLeave}
-                  />
-                );
-              })
+                    const cx = wIdx * CELL_STEP + CELL_SIZE / 2;
+                    const cy = MONTH_ROW_HEIGHT + dIdx * CELL_STEP + CELL_SIZE / 2;
+                    const hasRepoCreated = day.createdRepos?.length > 0;
+                    const { baseText, repoNote } = renderCellSummary(day);
+                    const cellAria = `${baseText} on ${formatContributionDate(day.date)}${repoNote}`;
+                    const isSelected = hoveredCell?.date === day.date;
+
+                    return (
+                      <g
+                        key={day.date}
+                        className={`github-day-group ${isSelected ? 'is-active' : ''}`}
+                        tabIndex={0}
+                        role="button"
+                        aria-label={cellAria}
+                        data-date={day.date}
+                        data-count={day.count}
+                        data-level={day.level}
+                        onMouseEnter={(e) => showCellTooltip(e.currentTarget, day)}
+                        onMouseLeave={clearCellTooltip}
+                        onFocus={(e) => showCellTooltip(e.currentTarget, day)}
+                        onBlur={clearCellTooltip}
+                        onClick={(e) => {
+                          if (isSelected) {
+                            clearCellTooltip();
+                          } else {
+                            showCellTooltip(e.currentTarget, day);
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            if (isSelected) clearCellTooltip();
+                            else showCellTooltip(e.currentTarget, day);
+                          }
+                        }}
+                      >
+                        <circle
+                          cx={cx}
+                          cy={cy}
+                          r={CELL_RADIUS}
+                          className={`github-day-circle is-level-${day.level} ${hasRepoCreated ? 'is-repo-event' : ''}`}
+                        />
+
+                        {hasRepoCreated ? (
+                          <text
+                            x={cx}
+                            y={cy + 0.4}
+                            className="github-day-event-icon"
+                            textAnchor="middle"
+                            dominantBaseline="central"
+                            aria-hidden="true"
+                          >
+                            💥
+                          </text>
+                        ) : day.count > 0 ? (
+                          <text
+                            x={cx}
+                            y={cy + 0.3}
+                            className={`github-day-count is-level-${day.level}`}
+                            textAnchor="middle"
+                            dominantBaseline="central"
+                            aria-hidden="true"
+                          >
+                            {day.count > 99 ? '99+' : day.count}
+                          </text>
+                        ) : null}
+                      </g>
+                    );
+                  })
+                )}
+              </g>
+            </svg>
+          </div>
+
+          {/* Centered Bottom Legend matching Reference Screenshot */}
+          <div className="github-legend-bar" aria-label="Contribution intensity legend">
+            <div className="github-legend-scale">
+              <span className="github-legend-label">Less</span>
+              <span className="github-legend-dots" aria-hidden="true">
+                {LEVELS.map((lvl) => (
+                  <span key={lvl} className={`github-legend-dot is-level-${lvl}`} />
+                ))}
+              </span>
+              <span className="github-legend-label">More</span>
+            </div>
+
+            {hasRepoEvents && (
+              <div className="github-legend-event">
+                <span aria-hidden="true">💥</span>
+                <span>New repo</span>
+              </div>
             )}
-          </g>
-        </svg>
-      </div>
+          </div>
+        </>
+      )}
 
-      {/* Floating Tooltip Bubble (positioned relative to cardRef and clamped within card borders) */}
+      {/* Viewport-Safe Interactive Tooltip */}
       {hoveredCell && (
         <div
           ref={tooltipRef}
           className="github-heatmap-tooltip"
           style={{
             left: tooltipPos ? `${tooltipPos.left}px` : `${hoveredCell.cellCenterX}px`,
-            top: tooltipPos ? `${tooltipPos.top}px` : `${hoveredCell.cellTopY - 6}px`,
+            top: tooltipPos ? `${tooltipPos.top}px` : `${hoveredCell.cellTopY - 8}px`,
             opacity: tooltipPos ? 1 : 0,
             visibility: tooltipPos ? 'visible' : 'hidden'
           }}
         >
           <div className="github-heatmap-tooltip-bubble">
-            <strong>
-              {hoveredCell.count === 0 ? 'No contributions' : `${hoveredCell.count} contribution${hoveredCell.count > 1 ? 's' : ''}`}
-            </strong>{' '}
-            on {hoveredCell.formattedDate}
+            <strong>{renderCellSummary(hoveredCell).baseText}</strong> on{' '}
+            {hoveredCell.formattedDate}
+            {hoveredCell.createdRepos?.length ? (
+              <span className="github-tooltip-repo">
+                {' '}
+                · 💥 New repo: {hoveredCell.createdRepos.join(', ')}
+              </span>
+            ) : null}
           </div>
           <div
             className="github-heatmap-tooltip-arrow"
@@ -392,6 +453,5 @@ export default function GithubHeatmap({
         </div>
       )}
     </div>
-
   );
 }

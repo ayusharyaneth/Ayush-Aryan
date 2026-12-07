@@ -1,56 +1,40 @@
 /* ==========================================================================
-   GitHub Contributions Heatmap Component (Chanh Dai aesthetic)
-   Live data from https://github-contributions-api.jogruber.de/v4/ayusharyaneth
+   GITHUB ACTIVITY SECTION (mohanx.in & reference screenshot visual design)
+   Circular 12-month calendar grid, numeric activity counts, real repo events
    ========================================================================== */
 
 .github-contributions-card {
   position: relative;
-  background: rgba(15, 17, 23, 0.72);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px dashed #444444;
+  background: rgba(11, 13, 18, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px dashed var(--border-dashed);
   border-radius: 14px;
-  padding: 22px 26px 18px;
-  box-shadow: 
-    0 10px 30px -10px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
-  overflow: hidden;
-  --github-cell-empty: rgba(255, 255, 255, 0.05);
-  --github-cell-stroke: rgba(255, 255, 255, 0.05);
+  padding: 20px 24px 16px;
+  transition: border-color var(--duration-fast) var(--ease-smooth);
+  --gh-l0: #161b22;
+  --gh-l1: #0c3a6e;
+  --gh-l2: #155eef;
+  --gh-l3: #2e90fa;
+  --gh-l4: #58b6ff;
+  --gh-count-dark: #f8fafc;
+  --gh-count-high: #081322;
 }
 
 .theme-light .github-contributions-card {
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px dashed #d1d5db;
-  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.08);
-  --github-cell-empty: #e4e7eb;
-  --github-cell-stroke: rgba(0, 0, 0, 0.06);
+  background: rgba(255, 255, 255, 0.88);
+  border-color: var(--border-dashed);
+  --gh-l0: #e5e7eb;
+  --gh-l1: #dbeafe;
+  --gh-l2: #93c5fd;
+  --gh-l3: #2563eb;
+  --gh-l4: #1d4ed8;
+  --gh-count-dark: #ffffff;
+  --gh-count-high: #ffffff;
 }
 
 .github-contributions-card:hover {
-  border-color: #888888;
-  box-shadow: 
-    0 14px 36px -10px rgba(0, 0, 0, 0.6),
-    0 0 20px rgba(56, 189, 248, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.theme-light .github-contributions-card:hover {
-  border-color: #9ca3af;
-  box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.12);
-}
-
-/* Subtle corner technical blueprint accents */
-.github-contributions-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.25), transparent);
-  pointer-events: none;
+  border-color: var(--border-glow);
 }
 
 /* Header */
@@ -59,39 +43,36 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 22px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .github-contributions-title-group {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
 .github-icon-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 9px;
-  background: rgba(56, 189, 248, 0.08);
-  border: 1px solid rgba(56, 189, 248, 0.2);
-  color: var(--accent, #38bdf8);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s ease;
-}
-
-.github-contributions-card:hover .github-icon-badge {
-  transform: scale(1.05);
-  background: rgba(56, 189, 248, 0.14);
+  background: var(--bg-muted);
+  border: 1px solid var(--border-primary);
+  color: var(--accent);
+  flex-shrink: 0;
 }
 
 .github-contributions-title {
-  font-size: 0.98rem;
+  font-family: var(--font-heading);
+  font-size: 0.96rem;
   font-weight: 600;
   color: var(--text-primary);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -101,14 +82,20 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.68rem;
-  font-family: var(--font-family-mono, monospace);
+  font-size: 0.66rem;
+  font-family: var(--font-family-mono), monospace;
   font-weight: 500;
   padding: 2px 7px;
-  border-radius: 12px;
+  border-radius: 9999px;
   background: rgba(34, 197, 94, 0.1);
   border: 1px solid rgba(34, 197, 94, 0.25);
   color: #4ade80;
+}
+
+.theme-light .github-live-badge {
+  color: #15803d;
+  border-color: rgba(21, 128, 61, 0.24);
+  background: rgba(34, 197, 94, 0.12);
 }
 
 .github-live-dot {
@@ -126,120 +113,308 @@
     transform: scale(1);
   }
   50% {
-    opacity: 0.4;
+    opacity: 0.45;
     transform: scale(0.85);
   }
 }
 
 .github-contributions-subtitle {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
-  font-family: var(--font-family-mono, monospace);
+  font-family: var(--font-family-mono), monospace;
   margin-top: 2px;
-  height: 18px;
-  line-height: 18px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  overflow: hidden;
+  min-height: 18px;
+  line-height: 1.4;
+  word-break: break-word;
 }
 
 .github-contributions-subtitle strong {
-  color: var(--accent, #38bdf8);
+  color: var(--text-primary);
   font-weight: 600;
 }
 
-/* Header profile link button */
+.github-subtitle-repo {
+  color: var(--accent);
+}
+
 .github-profile-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 0.74rem;
-  font-family: var(--font-family-mono, monospace);
+  font-family: var(--font-family-mono), monospace;
   color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border-secondary, rgba(255, 255, 255, 0.08));
-  padding: 6px 12px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-primary);
+  padding: 6px 11px;
   border-radius: 8px;
   text-decoration: none;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .github-profile-link:hover {
   color: var(--text-primary);
-  background: rgba(56, 189, 248, 0.08);
-  border-color: rgba(56, 189, 248, 0.35);
+  border-color: var(--accent-border);
   transform: translateY(-1px);
 }
 
-/* Calendar Container */
+/* Loading & Unavailable States */
+.github-state-loading {
+  padding: 8px 0 4px;
+}
+
+.github-skeleton-grid {
+  width: 100%;
+  height: 120px;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 25%,
+    rgba(255, 255, 255, 0.07) 50%,
+    rgba(255, 255, 255, 0.03) 75%
+  );
+  background-size: 200% 100%;
+  animation: ghSkeletonShimmer 1.4s ease-in-out infinite;
+}
+
+.theme-light .github-skeleton-grid {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.04) 25%,
+    rgba(0, 0, 0, 0.08) 50%,
+    rgba(0, 0, 0, 0.04) 75%
+  );
+  background-size: 200% 100%;
+}
+
+@keyframes ghSkeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.github-state-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 14px;
+  border-radius: 10px;
+  background: var(--bg-muted);
+  border: 1px dashed var(--border-dashed);
+}
+
+.github-error-text {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.github-retry-btn {
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-line);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.github-retry-btn:hover {
+  border-color: var(--accent);
+}
+
+/* Circular Calendar Container */
 .github-calendar-container {
   position: relative;
   overflow-x: auto;
   overflow-y: hidden;
   padding-bottom: 4px;
-  margin-bottom: 0;
   -webkit-overflow-scrolling: touch;
 }
 
-/* Custom minimal scrollbar */
 .github-calendar-container::-webkit-scrollbar {
-  height: 5px;
+  height: 4px;
 }
 
 .github-calendar-container::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.02);
-  border-radius: 4px;
+  background: transparent;
 }
 
 .github-calendar-container::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
 }
 
-.github-calendar-container::-webkit-scrollbar-thumb:hover {
-  background: rgba(56, 189, 248, 0.35);
+.theme-light .github-calendar-container::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
 }
 
-/* SVG Chart */
 .github-calendar-svg {
   display: block;
+  width: 100%;
+  height: auto;
   overflow: visible;
-  font-family: var(--font-family-mono, monospace);
+  font-family: var(--font-body);
 }
 
-.github-month-text,
-.github-weekday-text {
-  font-size: 9px;
-  fill: var(--text-muted, #71717a);
+.github-month-text {
+  font-size: 9.5px;
+  font-weight: 500;
+  fill: var(--text-muted);
   user-select: none;
 }
 
-.github-day-block {
-  cursor: default;
-  shape-rendering: geometricPrecision;
-  transition: fill 0.15s ease, stroke 0.15s ease, filter 0.15s ease;
+.github-day-group {
+  cursor: pointer;
+  outline: none;
 }
 
-.theme-light .github-day-block[data-level="0"] {
-  fill: var(--github-cell-empty, #e4e7eb);
-  stroke: var(--github-cell-stroke, rgba(0, 0, 0, 0.06));
+.github-day-circle {
+  transition: transform 0.14s ease, stroke 0.14s ease, filter 0.14s ease;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
-.github-day-block:hover {
-  stroke: var(--accent, #38bdf8) !important;
-  stroke-width: 1.5px !important;
-  filter: brightness(1.35) drop-shadow(0 0 4px rgba(56, 189, 248, 0.8));
+.github-day-circle.is-level-0 {
+  fill: var(--gh-l0);
 }
 
-.theme-light .github-day-block:hover {
-  stroke: var(--accent, #0284c7) !important;
-  stroke-width: 1.5px !important;
-  filter: brightness(0.94) drop-shadow(0 1px 3px rgba(2, 132, 199, 0.25));
+.github-day-circle.is-level-1 {
+  fill: var(--gh-l1);
 }
 
-/* Floating interactive tooltip */
+.github-day-circle.is-level-2 {
+  fill: var(--gh-l2);
+}
+
+.github-day-circle.is-level-3 {
+  fill: var(--gh-l3);
+}
+
+.github-day-circle.is-level-4 {
+  fill: var(--gh-l4);
+}
+
+.github-day-circle.is-repo-event {
+  fill: #271522;
+}
+
+.theme-light .github-day-circle.is-repo-event {
+  fill: #fee2e2;
+}
+
+.github-day-group:hover .github-day-circle,
+.github-day-group:focus-visible .github-day-circle,
+.github-day-group.is-active .github-day-circle {
+  stroke: #ffffff;
+  stroke-width: 1.25px;
+  transform: scale(1.16);
+}
+
+.theme-light .github-day-group:hover .github-day-circle,
+.theme-light .github-day-group:focus-visible .github-day-circle,
+.theme-light .github-day-group.is-active .github-day-circle {
+  stroke: #0f172a;
+}
+
+.github-day-count {
+  font-size: 6.4px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  pointer-events: none;
+  user-select: none;
+}
+
+.github-day-count.is-level-1,
+.github-day-count.is-level-2,
+.github-day-count.is-level-3 {
+  fill: var(--gh-count-dark);
+}
+
+.github-day-count.is-level-4 {
+  fill: var(--gh-count-high);
+}
+
+.theme-light .github-day-count.is-level-1,
+.theme-light .github-day-count.is-level-2 {
+  fill: #1e3a8a;
+}
+
+.theme-light .github-day-count.is-level-3,
+.theme-light .github-day-count.is-level-4 {
+  fill: #ffffff;
+}
+
+.github-day-event-icon {
+  font-size: 8.6px;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Centered Legend Matching Reference Screenshot */
+.github-legend-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 12px;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.github-legend-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.github-legend-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.github-legend-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  display: inline-block;
+}
+
+.github-legend-dot.is-level-0 {
+  background: var(--gh-l0);
+}
+.github-legend-dot.is-level-1 {
+  background: var(--gh-l1);
+}
+.github-legend-dot.is-level-2 {
+  background: var(--gh-l2);
+}
+.github-legend-dot.is-level-3 {
+  background: var(--gh-l3);
+}
+.github-legend-dot.is-level-4 {
+  background: var(--gh-l4);
+}
+
+.github-legend-event {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+}
+
+/* Floating Tooltip */
 .github-heatmap-tooltip {
   position: absolute;
   transform: translate(-50%, -100%);
@@ -247,23 +422,33 @@
   user-select: none;
   z-index: 50;
   transition: opacity 0.1s ease;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
 }
 
 .github-heatmap-tooltip-bubble {
   background: #090a0f;
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  border-radius: 7px;
-  padding: 5px 9px;
+  border: 1px solid rgba(88, 182, 255, 0.45);
+  border-radius: 8px;
+  padding: 5px 10px;
   font-size: 0.72rem;
-  font-family: var(--font-family-mono, monospace);
+  font-family: var(--font-family-mono), monospace;
   white-space: nowrap;
   color: #f1f5f9;
-  line-height: 1.25;
+  line-height: 1.3;
+}
+
+.theme-light .github-heatmap-tooltip-bubble {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: rgba(37, 99, 235, 0.35);
 }
 
 .github-heatmap-tooltip-bubble strong {
-  color: var(--accent, #38bdf8);
+  color: var(--accent);
+}
+
+.github-tooltip-repo {
+  color: var(--text-secondary);
 }
 
 .github-heatmap-tooltip-arrow {
@@ -271,19 +456,43 @@
   height: 0;
   border-left: 5px solid transparent;
   border-right: 5px solid transparent;
-  border-top: 5px solid rgba(56, 189, 248, 0.4);
+  border-top: 5px solid rgba(88, 182, 255, 0.45);
   margin: 0 auto;
 }
 
-/* Mobile Responsiveness */
-@media (max-width: 640px) {
+.theme-light .github-heatmap-tooltip-arrow {
+  border-top-color: rgba(37, 99, 235, 0.35);
+}
+
+@media (max-width: 720px) {
   .github-contributions-card {
-    padding: 16px 14px 12px;
+    padding: 16px 14px 14px;
   }
-  
+
   .github-contributions-header {
-    gap: 12px;
-    margin-bottom: 14px;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .github-calendar-svg {
+    min-width: 660px;
+  }
+
+  .github-heatmap-tooltip-bubble {
+    white-space: normal;
+    max-width: min(260px, calc(100vw - 48px));
+    text-align: center;
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .github-live-dot,
+  .github-skeleton-grid {
+    animation: none;
+  }
+
+  .github-day-circle,
+  .github-profile-link {
+    transition: none;
+  }
+}
