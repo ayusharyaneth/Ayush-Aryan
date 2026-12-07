@@ -452,22 +452,6 @@
     color: var(--text-primary);
   }
 
-  .mobile-expand-tech-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .mobile-expand-tech-chip {
-    padding: 4px 10px;
-    border-radius: 9999px;
-    font-family: var(--font-family-mono);
-    font-size: 0.7rem;
-    color: var(--text-secondary);
-    background: var(--bg-muted);
-    border: 1px solid var(--border-primary);
-  }
-
   .mobile-expand-links-row {
     display: flex;
     flex-wrap: wrap;

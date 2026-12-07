@@ -268,17 +268,6 @@ export default function MobileExpandableProjects({ projects = [] }) {
                     </div>
                   )}
 
-                  {Array.isArray(activeProject.technologies) &&
-                    activeProject.technologies.length > 0 && (
-                      <div className="mobile-expand-tech-wrap" aria-label="Technologies used">
-                        {activeProject.technologies.map((tech) => (
-                          <span key={tech} className="mobile-expand-tech-chip">
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
                   {(activeProject.githubUrl || activeHasLiveDemo) && (
                     <div className="mobile-expand-links-row">
                       {activeProject.githubUrl && (
