@@ -227,13 +227,7 @@
   margin: 0;
 }
 
-.case-study-actions-bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 4px;
-}
+/* Compact action pills beside project heading */
 
 .case-study-action-link {
   display: inline-flex;
@@ -304,10 +298,18 @@
   gap: 10px 12px;
 }
 
-.case-study-header-source {
-  height: 32px;
-  padding: 0 12px;
-  font-size: 0.77rem;
+.case-study-title-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.case-study-header-action {
+  height: 31px;
+  padding: 0 11px;
+  font-size: 0.76rem;
   flex-shrink: 0;
 }
 

@@ -204,22 +204,6 @@ export default function CaseStudyModal({ project, onClose }) {
                     <p className="case-study-stack">{stackLine}</p>
                   </div>
                 )}
-
-                {hasLiveDemo && (
-                  <div className="case-study-actions-bar">
-                    <a
-                      href={project.demoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onMouseEnter={() => sound.playHover()}
-                      onClick={() => sound.playClick()}
-                      className="case-study-action-link is-primary"
-                    >
-                      <span>Visit Live</span>
-                      <ExternalLink size={13} />
-                    </a>
-                  </div>
-                )}
               </aside>
 
               {/* Right Column: Editorial Identity & Description */}
@@ -229,18 +213,35 @@ export default function CaseStudyModal({ project, onClose }) {
                     <h2 id="case-study-title" className="case-study-title">
                       {project.title}
                     </h2>
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onMouseEnter={() => sound.playHover()}
-                        onClick={() => sound.playClick()}
-                        className="case-study-action-link case-study-header-source"
-                      >
-                        <GithubIcon size={14} />
-                        <span>Source</span>
-                      </a>
+                    {(hasLiveDemo || project.githubUrl) && (
+                      <div className="case-study-title-actions">
+                        {hasLiveDemo && (
+                          <a
+                            href={project.demoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onMouseEnter={() => sound.playHover()}
+                            onClick={() => sound.playClick()}
+                            className="case-study-action-link is-primary case-study-header-action"
+                          >
+                            <span>Preview</span>
+                            <ExternalLink size={12} />
+                          </a>
+                        )}
+                        {project.githubUrl && (
+                          <a
+                            href={project.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onMouseEnter={() => sound.playHover()}
+                            onClick={() => sound.playClick()}
+                            className="case-study-action-link case-study-header-action"
+                          >
+                            <GithubIcon size={14} />
+                            <span>Source</span>
+                          </a>
+                        )}
+                      </div>
                     )}
                   </div>
                   {taglineText && <p className="case-study-tagline">{taglineText}</p>}
