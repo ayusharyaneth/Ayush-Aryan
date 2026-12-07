@@ -101,6 +101,7 @@ test('DesktopHoverImageList defaults desktop Work to vertical list with spring c
   assert.match(desktopJsx, /desktop-hover-preview-title/);
   assert.match(desktopJsx, /desktop-hover-preview-tagline/);
   assert.match(desktopJsx, /desktop-hover-preview-footer/);
+  assert.doesNotMatch(desktopJsx, /desktop-hover-preview-date/);
   assert.match(desktopJsx, /desktop-hover-preview-fallback/);
   assert.match(desktopCss, /\.desktop-hover-preview-card\s*\{[\s\S]*pointer-events:\s*none;/);
   assert.match(desktopCss, /\.desktop-hover-preview-stage\s*\{[\s\S]*aspect-ratio:\s*2\s*\/\s*1;/);

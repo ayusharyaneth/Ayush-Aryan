@@ -339,8 +339,7 @@
     border-top: 1px dashed var(--border-dashed);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    justify-content: flex-start;
     font-family: var(--font-family-mono);
     font-size: 0.66rem;
     color: var(--text-muted);
@@ -351,11 +350,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  .desktop-hover-preview-date {
-    flex-shrink: 0;
-    color: var(--text-secondary);
   }
 }
 

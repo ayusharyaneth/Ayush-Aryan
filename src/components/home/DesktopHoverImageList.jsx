@@ -240,12 +240,9 @@ export default function DesktopHoverImageList({ projects = [], onSelectProject }
                     <p className="desktop-hover-preview-tagline">{activeSummary}</p>
                   )}
 
-                  {(activeTechSummary || activeProject.dateLabel) && (
+                  {activeTechSummary && (
                     <div className="desktop-hover-preview-footer">
                       <span className="desktop-hover-preview-tech">{activeTechSummary}</span>
-                      {activeProject.dateLabel && (
-                        <span className="desktop-hover-preview-date">{activeProject.dateLabel}</span>
-                      )}
                     </div>
                   )}
                 </motion.div>
