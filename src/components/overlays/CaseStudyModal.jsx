@@ -95,7 +95,6 @@ export default function CaseStudyModal({ project, onClose }) {
   const stackLine = Array.isArray(project.technologies)
     ? project.technologies.slice(0, 3).join(' · ')
     : '';
-  const hasActions = Boolean(project.githubUrl || hasLiveDemo);
   const showImage = Boolean(project.image && failedImageId !== project.id);
 
   const handleClose = () => {
@@ -206,34 +205,19 @@ export default function CaseStudyModal({ project, onClose }) {
                   </div>
                 )}
 
-                {hasActions && (
+                {hasLiveDemo && (
                   <div className="case-study-actions-bar">
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onMouseEnter={() => sound.playHover()}
-                        onClick={() => sound.playClick()}
-                        className="case-study-action-link"
-                      >
-                        <GithubIcon size={14} />
-                        <span>Source</span>
-                      </a>
-                    )}
-                    {hasLiveDemo && (
-                      <a
-                        href={project.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onMouseEnter={() => sound.playHover()}
-                        onClick={() => sound.playClick()}
-                        className="case-study-action-link is-primary"
-                      >
-                        <span>Visit Live</span>
-                        <ExternalLink size={13} />
-                      </a>
-                    )}
+                    <a
+                      href={project.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onMouseEnter={() => sound.playHover()}
+                      onClick={() => sound.playClick()}
+                      className="case-study-action-link is-primary"
+                    >
+                      <span>Visit Live</span>
+                      <ExternalLink size={13} />
+                    </a>
                   </div>
                 )}
               </aside>
@@ -241,9 +225,24 @@ export default function CaseStudyModal({ project, onClose }) {
               {/* Right Column: Editorial Identity & Description */}
               <div className="case-study-editorial">
                 <header className="case-study-title-group">
-                  <h2 id="case-study-title" className="case-study-title">
-                    {project.title}
-                  </h2>
+                  <div className="case-study-title-row">
+                    <h2 id="case-study-title" className="case-study-title">
+                      {project.title}
+                    </h2>
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onMouseEnter={() => sound.playHover()}
+                        onClick={() => sound.playClick()}
+                        className="case-study-action-link case-study-header-source"
+                      >
+                        <GithubIcon size={14} />
+                        <span>Source</span>
+                      </a>
+                    )}
+                  </div>
                   {taglineText && <p className="case-study-tagline">{taglineText}</p>}
                 </header>
 

@@ -296,6 +296,21 @@
   border-bottom: 1px solid var(--border-primary);
 }
 
+.case-study-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.case-study-header-source {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 0.77rem;
+  flex-shrink: 0;
+}
+
 .case-study-title {
   font-family: var(--font-heading);
   font-size: clamp(1.48rem, 2.3vw, 1.72rem);
@@ -304,6 +319,7 @@
   line-height: 1.15;
   color: var(--text-primary);
   margin: 0;
+  min-width: 0;
 }
 
 .case-study-tagline {
