@@ -195,16 +195,12 @@ export default function MobileExpandableProjects({ projects = [] }) {
               >
                 <div className="mobile-expand-detail-meta">
                   {activeEyebrowNum && (
-                    <span className="mobile-expand-detail-num">{activeEyebrowNum}</span>
-                  )}
-                  <span className="mobile-expand-detail-sep" aria-hidden="true">·</span>
-                  <span>{activeProject.category}</span>
-                  {activeProject.dateLabel && (
                     <>
+                      <span className="mobile-expand-detail-num">{activeEyebrowNum}</span>
                       <span className="mobile-expand-detail-sep" aria-hidden="true">·</span>
-                      <span>{activeProject.dateLabel}</span>
                     </>
                   )}
+                  <span>{activeProject.category}</span>
                 </div>
 
                 <button

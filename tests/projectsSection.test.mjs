@@ -64,6 +64,7 @@ test('MobileExpandableProjects implements mobile-only Aceternity Expandable Card
   // Editorial collapsed row & calm project-detail sheet (no FLIP text distortion or tag pill clutter)
   assert.match(mobileJsx, /mobile-expand-row-meta/);
   assert.match(mobileJsx, /mobile-expand-detail-topbar/);
+  assert.doesNotMatch(mobileJsx, /activeProject\.dateLabel/);
   assert.match(mobileJsx, /mobile-expand-detail-stack/);
   assert.match(mobileJsx, /getCompactStackSummary/);
   assert.doesNotMatch(mobileJsx, /mobile-work-title-/);
