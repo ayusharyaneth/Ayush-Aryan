@@ -122,7 +122,6 @@ export default function MobileExpandableProjects({ projects = [] }) {
     ? activeProject?.demoUrl
     : activeProject?.githubUrl || activeProject?.demoUrl;
   const activePrimaryLabel = activeHasLiveDemo ? 'Live' : 'Source';
-  const activeHighlight = activeProject?.caseStudy?.outcome || activeProject?.metrics;
 
   const overlay = (
     <AnimatePresence>
@@ -259,13 +258,6 @@ export default function MobileExpandableProjects({ projects = [] }) {
 
                   {activeProject.description && (
                     <p className="mobile-expand-desc">{activeProject.description}</p>
-                  )}
-
-                  {activeHighlight && (
-                    <div className="mobile-expand-highlight-block">
-                      <span className="mobile-expand-section-label">Highlights</span>
-                      <p className="mobile-expand-highlight-text">{activeHighlight}</p>
-                    </div>
                   )}
 
                   {(activeProject.githubUrl || activeHasLiveDemo) && (

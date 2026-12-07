@@ -427,31 +427,6 @@
     color: var(--text-secondary);
   }
 
-  .mobile-expand-highlight-block {
-    padding: 12px 14px;
-    border-radius: 14px;
-    background: var(--bg-muted);
-    border: 1px solid var(--border-primary);
-  }
-
-  .mobile-expand-section-label {
-    display: block;
-    font-family: var(--font-family-mono);
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--accent);
-    margin-bottom: 4px;
-  }
-
-  .mobile-expand-highlight-text {
-    margin: 0;
-    font-family: var(--font-body);
-    font-size: 0.83rem;
-    line-height: 1.5;
-    color: var(--text-primary);
-  }
-
   .mobile-expand-links-row {
     display: flex;
     flex-wrap: wrap;
