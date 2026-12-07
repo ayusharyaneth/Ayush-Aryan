@@ -13,8 +13,8 @@ import {
 import { sound } from '../../utils/soundEffects';
 import './DesktopHoverImageList.css';
 
-const PREVIEW_WIDTH = 360;
-const PREVIEW_HEIGHT = 180;
+const PREVIEW_WIDTH = 344;
+const PREVIEW_ESTIMATED_HEIGHT = 292;
 const POINTER_OFFSET_X = 28;
 const VIEWPORT_MARGIN = 16;
 const TOP_CLEARANCE = 76;
@@ -26,7 +26,7 @@ const getPreviewImageUrl = (url, width = 800, quality = 80) => {
 
 function computeClampedPreviewPos(clientX, clientY) {
   if (typeof window === 'undefined') {
-    return { x: clientX + POINTER_OFFSET_X, y: clientY - PREVIEW_HEIGHT / 2 };
+    return { x: clientX + POINTER_OFFSET_X, y: clientY - PREVIEW_ESTIMATED_HEIGHT / 2 };
   }
 
   const maxX = Math.max(VIEWPORT_MARGIN, window.innerWidth - PREVIEW_WIDTH - VIEWPORT_MARGIN);
@@ -36,16 +36,16 @@ function computeClampedPreviewPos(clientX, clientY) {
       ? preferredRight
       : Math.max(VIEWPORT_MARGIN, clientX - PREVIEW_WIDTH - POINTER_OFFSET_X);
 
-  const maxY = Math.max(TOP_CLEARANCE, window.innerHeight - PREVIEW_HEIGHT - VIEWPORT_MARGIN);
-  const y = Math.min(maxY, Math.max(TOP_CLEARANCE, clientY - PREVIEW_HEIGHT / 2));
+  const maxY = Math.max(TOP_CLEARANCE, window.innerHeight - PREVIEW_ESTIMATED_HEIGHT - VIEWPORT_MARGIN);
+  const y = Math.min(maxY, Math.max(TOP_CLEARANCE, clientY - PREVIEW_ESTIMATED_HEIGHT / 2));
 
   return { x, y };
 }
 
 /**
  * DesktopHoverImageList
- * Desktop-only (> 720px) vertical project list combining Aceternity Hover Image Links
- * (spring trailing preview + velocity tilt) with ObsidianUI smooth image reel switching.
+ * Desktop-only (> 720px) vertical project list pairing cursor-following spring previews
+ * (cover media reel + coordinated project info & open cue) without mobile overlap.
  */
 export default function DesktopHoverImageList({ projects = [], onSelectProject }) {
   const shouldReduceMotion = useReducedMotion();
@@ -55,12 +55,12 @@ export default function DesktopHoverImageList({ projects = [], onSelectProject }
 
   const rawX = useMotionValue(-9999);
   const rawY = useMotionValue(-9999);
-  const smoothX = useSpring(rawX, { stiffness: 260, damping: 24, mass: 0.55 });
-  const smoothY = useSpring(rawY, { stiffness: 260, damping: 24, mass: 0.55 });
+  const smoothX = useSpring(rawX, { stiffness: 270, damping: 25, mass: 0.52 });
+  const smoothY = useSpring(rawY, { stiffness: 270, damping: 25, mass: 0.52 });
 
   const velocityX = useVelocity(smoothX);
-  const rawRotate = useTransform(velocityX, [-1100, 0, 1100], [-9, 0, 9], { clamp: true });
-  const smoothRotate = useSpring(rawRotate, { stiffness: 220, damping: 20 });
+  const rawRotate = useTransform(velocityX, [-1200, 0, 1200], [-6.5, 0, 6.5], { clamp: true });
+  const smoothRotate = useSpring(rawRotate, { stiffness: 230, damping: 22 });
 
   useEffect(() => {
     activeIndexRef.current = activeIndex;
@@ -71,7 +71,7 @@ export default function DesktopHoverImageList({ projects = [], onSelectProject }
     setActiveIndex(-1);
   }, []);
 
-  // Dismiss lingering preview on window scroll or window blur
+  // Dismiss lingering preview cleanly on scroll or window blur
   useEffect(() => {
     if (activeIndex < 0 || typeof window === 'undefined') return;
 
@@ -122,14 +122,20 @@ export default function DesktopHoverImageList({ projects = [], onSelectProject }
 
   const safeActiveIndex = activeIndex >= 0 && activeIndex < projects.length ? activeIndex : -1;
   const activeProject = safeActiveIndex >= 0 ? projects[safeActiveIndex] : null;
-  const shouldShowPreview = Boolean(
-    activeProject && activeProject.image && !failedIds[activeProject.id]
-  );
+  const activeEyebrowNum = activeProject?.eyebrow
+    ? activeProject.eyebrow.split('/')[0].trim()
+    : safeActiveIndex >= 0
+      ? `0${safeActiveIndex + 1}`
+      : '';
+  const activeSummary = activeProject?.tagline || activeProject?.description || '';
+  const activeTechSummary = Array.isArray(activeProject?.technologies)
+    ? activeProject.technologies.slice(0, 3).join(' · ')
+    : '';
 
   const previewOverlay = (
     <div className="desktop-hover-preview-portal" aria-hidden="true">
       <AnimatePresence>
-        {shouldShowPreview && (
+        {activeProject && (
           <motion.div
             key="desktop-hover-floating-preview"
             style={{
@@ -137,9 +143,21 @@ export default function DesktopHoverImageList({ projects = [], onSelectProject }
               y: shouldReduceMotion ? rawY : smoothY,
               rotate: shouldReduceMotion ? 0 : smoothRotate
             }}
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.84 }}
-            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.86 }}
+            initial={
+              shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.9, y: 6 }
+            }
+            animate={
+              shouldReduceMotion
+                ? { opacity: 1 }
+                : { opacity: 1, scale: 1, y: 0 }
+            }
+            exit={
+              shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.92, y: 4 }
+            }
             transition={
               shouldReduceMotion
                 ? { duration: 0.01 }
@@ -147,6 +165,7 @@ export default function DesktopHoverImageList({ projects = [], onSelectProject }
             }
             className="desktop-hover-preview-card"
           >
+            {/* Primary Visual Cover Reel with subtle active depth scaling */}
             <div className="desktop-hover-preview-stage">
               <div
                 className="desktop-hover-preview-reel"
@@ -154,22 +173,83 @@ export default function DesktopHoverImageList({ projects = [], onSelectProject }
                   transform: `translate3d(0, -${Math.max(0, safeActiveIndex) * 100}%, 0)`
                 }}
               >
-                {projects.map((project) => (
-                  <div key={project.id} className="desktop-hover-preview-slide">
-                    {!failedIds[project.id] && project.image ? (
-                      <img
-                        src={getPreviewImageUrl(project.image, 800, 80)}
-                        alt={project.title}
-                        className="desktop-hover-preview-img"
-                        decoding="async"
-                        onError={() =>
-                          setFailedIds((prev) => ({ ...prev, [project.id]: true }))
-                        }
-                      />
-                    ) : null}
-                  </div>
-                ))}
+                {projects.map((project, slideIdx) => {
+                  const hasValidImage = Boolean(project.image && !failedIds[project.id]);
+                  const isSlideActive = slideIdx === safeActiveIndex;
+                  const slideNum = project.eyebrow
+                    ? project.eyebrow.split('/')[0].trim()
+                    : `0${slideIdx + 1}`;
+
+                  return (
+                    <div
+                      key={project.id}
+                      className={`desktop-hover-preview-slide ${isSlideActive ? 'is-active' : ''}`}
+                    >
+                      {hasValidImage ? (
+                        <img
+                          src={getPreviewImageUrl(project.image, 800, 80)}
+                          alt={project.title}
+                          className="desktop-hover-preview-img"
+                          decoding="async"
+                          onError={() =>
+                            setFailedIds((prev) => ({ ...prev, [project.id]: true }))
+                          }
+                        />
+                      ) : (
+                        <div className="desktop-hover-preview-fallback">
+                          <span className="desktop-hover-preview-fallback-num">{slideNum}</span>
+                          <span className="desktop-hover-preview-fallback-title">{project.title}</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
+            </div>
+
+            {/* Coordinated Project Information Composition */}
+            <div className="desktop-hover-preview-details">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeProject.id}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : { duration: 0.16, ease: [0.16, 1, 0.3, 1] }
+                  }
+                  className="desktop-hover-preview-info"
+                >
+                  <div className="desktop-hover-preview-meta">
+                    <span className="desktop-hover-preview-cat">
+                      <span className="desktop-hover-preview-num">{activeEyebrowNum}</span>
+                      <span className="desktop-hover-preview-sep">/</span>
+                      <span>{activeProject.category}</span>
+                    </span>
+                    <span className="desktop-hover-preview-open">
+                      <span>Open</span>
+                      <ArrowUpRight size={11} />
+                    </span>
+                  </div>
+
+                  <h4 className="desktop-hover-preview-title">{activeProject.title}</h4>
+
+                  {activeSummary && (
+                    <p className="desktop-hover-preview-tagline">{activeSummary}</p>
+                  )}
+
+                  {(activeTechSummary || activeProject.dateLabel) && (
+                    <div className="desktop-hover-preview-footer">
+                      <span className="desktop-hover-preview-tech">{activeTechSummary}</span>
+                      {activeProject.dateLabel && (
+                        <span className="desktop-hover-preview-date">{activeProject.dateLabel}</span>
+                      )}
+                    </div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </div>
           </motion.div>
         )}
