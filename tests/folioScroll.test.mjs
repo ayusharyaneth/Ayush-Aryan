@@ -90,11 +90,13 @@ test('applyFolioFrame applies supplied blur/perspective tilt, resets clean flat 
 
 test('App integrates Folio windowScroll with supplied config and isolates fixed/portal overlays', () => {
   const app = read('src/App.jsx');
+  const folio = read('src/components/common/Folio.jsx');
   const engine = read('src/utils/folioEngine.js');
+  const mobileExpandable = read('src/components/home/MobileExpandableProjects.jsx');
   const indexCss = read('src/styles/index.css');
   const bendingNav = read('src/components/common/BendingPageNav.jsx');
 
-  // Exact requested config integrated once at shared App layout level across all views
+  // Exact requested config integrated once at shared App layout level across desktop views
   assert.match(app, /data-folio-page=""/);
   assert.match(app, /<Folio[\s\S]*windowScroll[\s\S]*blur=\{3\}[\s\S]*perspective=\{1350\}[\s\S]*returnMs=\{640\}/);
 
@@ -106,9 +108,12 @@ test('App integrates Folio windowScroll with supplied config and isolates fixed/
   assert.ok(app.indexOf('<ScrollEdgeVignettes') < planeIdx, 'ScrollEdgeVignettes must sit outside data-folio-page');
   assert.match(bendingNav, /createPortal\(/, 'BendingPageNav must portal outside tilted container');
 
-  // Guard horizontal overflow cleanly without nested scrollbars, and skip modal wheel events
-  assert.match(indexCss, /\[data-folio-page\]\s*\{[\s\S]*overflow-x:\s*clip;/);
+  // Desktop-only Folio clipping, mobile/touch bypass, dialog wheel skip, and ScrollReveal mobile Work entrance
+  assert.match(indexCss, /@media\s*\(min-width:\s*721px\)\s*\{[\s\S]*\[data-folio-page\]\s*\{[\s\S]*overflow-x:\s*clip;/);
+  assert.match(folio, /\(max-width: 720px\)/);
+  assert.match(folio, /\(hover: none\) and \(pointer: coarse\)/);
   assert.match(engine, /\[role="dialog"\], \[data-lenis-prevent\]/);
   assert.match(engine, /\(prefers-reduced-motion: reduce\)/);
-  assert.match(engine, /\(hover: none\) and \(pointer: coarse\)/);
+  assert.match(engine, /\(max-width: 720px\)/);
+  assert.match(mobileExpandable, /<ScrollReveal[\s\S]*mobile-expand-list/);
 });

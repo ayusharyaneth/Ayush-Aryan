@@ -6,7 +6,6 @@ export const DEFAULT_PERSPECTIVE = 1000;
 export const DEFAULT_RETURN_MS = 520;
 
 const TILT_PEAK = 16;
-const TOUCH_TILT_PEAK = 8;
 const MIN_PERSPECTIVE = 1000;
 const VEL_REF = 2.4;
 const WHEEL_REF = 110;
@@ -262,8 +261,7 @@ export function createFolio(options) {
   let gateRaf = 0;
   let idleTimer = null;
 
-  const touchMql = window.matchMedia?.('(hover: none) and (pointer: coarse)');
-  const getPeak = () => (touchMql?.matches ? TOUCH_TILT_PEAK : TILT_PEAK);
+  const getPeak = () => TILT_PEAK;
 
   const paint = (tilt) => {
     const localViewTop = Math.max(0, readScrollTop(options.scroller) - options.plane.offsetTop);
@@ -282,9 +280,14 @@ export function createFolio(options) {
 
   const spring = createSpring(paint);
 
+  const mobileMql = window.matchMedia?.('(max-width: 720px)');
+  const touchMql = window.matchMedia?.('(hover: none) and (pointer: coarse)');
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
   const applyReduce = () => {
-    reduced = media.matches && !playing;
+    const mobileDisabled = Boolean(
+      isWindow(options.scroller) && (mobileMql?.matches || touchMql?.matches)
+    );
+    reduced = (media.matches || mobileDisabled) && !playing;
     if (reduced) {
       impulse = 0;
       gate = 1;
@@ -294,6 +297,8 @@ export function createFolio(options) {
   };
   applyReduce();
   media.addEventListener('change', applyReduce);
+  mobileMql?.addEventListener?.('change', applyReduce);
+  touchMql?.addEventListener?.('change', applyReduce);
 
   function getReturnMs() {
     return Math.max(0, runtime.returnMs ?? DEFAULT_RETURN_MS);
@@ -486,6 +491,8 @@ export function createFolio(options) {
       spring.destroy();
       options.plane.querySelector("[data-slot='folio-blur-veil']")?.remove();
       media.removeEventListener('change', applyReduce);
+      mobileMql?.removeEventListener?.('change', applyReduce);
+      touchMql?.removeEventListener?.('change', applyReduce);
       wheelTarget.removeEventListener('wheel', onWheel);
       options.scroller.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);

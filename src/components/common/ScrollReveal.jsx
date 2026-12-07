@@ -27,12 +27,14 @@ export function ScrollReveal({
   style = {},
   as = 'div',
   once = true,
-  amount = 0.15,
+  amount = 0.12,
   ...props
 }) {
   const prefersReducedMotion = useReducedMotion();
   const isMobile = isMobileDevice();
   const effectiveBlur = isMobile ? 0 : blur;
+  const effectiveDistance = isMobile ? Math.min(distance, 14) : distance;
+  const effectiveDuration = isMobile ? Math.min(duration, 0.5) : duration;
 
   // If user prefers reduced motion, render without movement or blur
   if (prefersReducedMotion) {
@@ -51,12 +53,12 @@ export function ScrollReveal({
       case 'fade':
         return { opacity: 0, filter };
       case 'fade-down':
-        return { opacity: 0, y: -distance, filter };
+        return { opacity: 0, y: -effectiveDistance, filter };
       case 'scale':
         return { opacity: 0, scale: 0.96, filter };
       case 'fade-up':
       default:
-        return { opacity: 0, y: distance, filter };
+        return { opacity: 0, y: effectiveDistance, filter };
     }
   };
 
@@ -78,15 +80,12 @@ export function ScrollReveal({
       whileInView={getTarget()}
       viewport={{ once, amount }}
       transition={{
-        duration,
+        duration: effectiveDuration,
         delay,
         ease: EASE_SMOOTH
       }}
       className={className}
-      style={{
-        ...style,
-        willChange: 'opacity, transform'
-      }}
+      style={style}
       {...props}
     >
       {children}
@@ -163,6 +162,8 @@ export function ScrollRevealItem({
   const prefersReducedMotion = useReducedMotion();
   const isMobile = isMobileDevice();
   const effectiveBlur = isMobile ? 0 : blur;
+  const effectiveDistance = isMobile ? Math.min(distance, 14) : distance;
+  const effectiveDuration = isMobile ? Math.min(duration, 0.48) : duration;
 
   if (prefersReducedMotion) {
     const Component = as;
@@ -176,7 +177,7 @@ export function ScrollRevealItem({
   const itemVariants = {
     hidden: {
       opacity: 0,
-      y: distance,
+      y: effectiveDistance,
       ...(effectiveBlur > 0 ? { filter: `blur(${effectiveBlur}px)` } : {})
     },
     visible: {
@@ -184,7 +185,7 @@ export function ScrollRevealItem({
       y: 0,
       ...(effectiveBlur > 0 ? { filter: 'blur(0px)' } : {}),
       transition: {
-        duration,
+        duration: effectiveDuration,
         ease: EASE_SMOOTH
       }
     }
@@ -196,10 +197,7 @@ export function ScrollRevealItem({
     <MotionComponent
       variants={itemVariants}
       className={className}
-      style={{
-        ...style,
-        willChange: 'opacity, transform'
-      }}
+      style={style}
       {...props}
     >
       {children}

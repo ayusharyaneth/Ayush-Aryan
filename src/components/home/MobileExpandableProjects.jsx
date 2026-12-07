@@ -4,6 +4,7 @@ import { ArrowUpRight, ExternalLink, X } from 'lucide-react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { GithubIcon } from '../common/Icons';
 import { sound } from '../../utils/soundEffects';
+import { ScrollReveal } from '../common/ScrollReveal';
 import './MobileExpandableProjects.css';
 
 const FOCUSABLE_SELECTOR =
@@ -328,76 +329,78 @@ export default function MobileExpandableProjects({ projects = [] }) {
           ? createPortal(overlay, document.body)
           : overlay}
 
-        <ul className="mobile-expand-list" aria-label="Projects list">
-          {projects.map((project, idx) => {
-            const eyebrowNum = project.eyebrow
-              ? project.eyebrow.split('/')[0].trim()
-              : `0${idx + 1}`;
-            const stackSummary = getCompactStackSummary(project.technologies);
-            const summaryText = project.tagline || project.description;
+        <ScrollReveal variant="fade-up" distance={14} duration={0.48}>
+          <ul className="mobile-expand-list" aria-label="Projects list">
+            {projects.map((project, idx) => {
+              const eyebrowNum = project.eyebrow
+                ? project.eyebrow.split('/')[0].trim()
+                : `0${idx + 1}`;
+              const stackSummary = getCompactStackSummary(project.technologies);
+              const summaryText = project.tagline || project.description;
 
-            return (
-              <li key={project.id} className="mobile-expand-list-item">
-                <motion.button
-                  type="button"
-                  layoutId={
-                    shouldReduceMotion
-                      ? undefined
-                      : `mobile-work-card-${project.id}-${uid}`
-                  }
-                  transition={cardTransition}
-                  onClick={(e) => handleOpen(project, e.currentTarget)}
-                  className="mobile-expand-row"
-                  aria-label={`Expand ${project.title}`}
-                >
-                  <motion.div
+              return (
+                <li key={project.id} className="mobile-expand-list-item">
+                  <motion.button
+                    type="button"
                     layoutId={
                       shouldReduceMotion
                         ? undefined
-                        : `mobile-work-image-${project.id}-${uid}`
+                        : `mobile-work-card-${project.id}-${uid}`
                     }
                     transition={cardTransition}
-                    className="mobile-expand-row-thumb"
+                    onClick={(e) => handleOpen(project, e.currentTarget)}
+                    className="mobile-expand-row"
+                    aria-label={`Expand ${project.title}`}
                   >
-                    {!failedImages[project.id] && project.image && (
-                      <img
-                        src={getCardThumbnailUrl(project.image, 280, 78)}
-                        alt={project.title}
-                        loading="lazy"
-                        decoding="async"
-                        onError={() =>
-                          setFailedImages((prev) => ({ ...prev, [project.id]: true }))
-                        }
-                      />
-                    )}
-                  </motion.div>
+                    <motion.div
+                      layoutId={
+                        shouldReduceMotion
+                          ? undefined
+                          : `mobile-work-image-${project.id}-${uid}`
+                      }
+                      transition={cardTransition}
+                      className="mobile-expand-row-thumb"
+                    >
+                      {!failedImages[project.id] && project.image && (
+                        <img
+                          src={getCardThumbnailUrl(project.image, 280, 78)}
+                          alt={project.title}
+                          loading="lazy"
+                          decoding="async"
+                          onError={() =>
+                            setFailedImages((prev) => ({ ...prev, [project.id]: true }))
+                          }
+                        />
+                      )}
+                    </motion.div>
 
-                  <div className="mobile-expand-row-copy">
-                    <div className="mobile-expand-row-meta">
-                      <span className="mobile-expand-row-num">{eyebrowNum}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{project.category}</span>
+                    <div className="mobile-expand-row-copy">
+                      <div className="mobile-expand-row-meta">
+                        <span className="mobile-expand-row-num">{eyebrowNum}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{project.category}</span>
+                      </div>
+
+                      <h3 className="mobile-expand-row-title">{project.title}</h3>
+
+                      {summaryText && (
+                        <p className="mobile-expand-row-subtitle">{summaryText}</p>
+                      )}
+
+                      {stackSummary && (
+                        <span className="mobile-expand-row-tech">{stackSummary}</span>
+                      )}
                     </div>
 
-                    <h3 className="mobile-expand-row-title">{project.title}</h3>
-
-                    {summaryText && (
-                      <p className="mobile-expand-row-subtitle">{summaryText}</p>
-                    )}
-
-                    {stackSummary && (
-                      <span className="mobile-expand-row-tech">{stackSummary}</span>
-                    )}
-                  </div>
-
-                  <span className="mobile-expand-row-arrow" aria-hidden="true">
-                    <ArrowUpRight size={15} />
-                  </span>
-                </motion.button>
-              </li>
-            );
-          })}
-        </ul>
+                    <span className="mobile-expand-row-arrow" aria-hidden="true">
+                      <ArrowUpRight size={15} />
+                    </span>
+                  </motion.button>
+                </li>
+              );
+            })}
+          </ul>
+        </ScrollReveal>
       </div>
     </LayoutGroup>
   );
