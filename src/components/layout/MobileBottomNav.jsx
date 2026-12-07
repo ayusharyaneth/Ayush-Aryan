@@ -562,12 +562,13 @@ export default function MobileBottomNav({
           )}
         </AnimatePresence>
 
-        {/* Dock Navigation Pill */}
+        {/* Dock Navigation Row: Selector Pill | Scroll-to-Top | Theme Toggle */}
         <div className="mobile-dock-row">
           <div className="mobile-nav-pill-wrapper">
             <div className="mobile-nav-pill">
               {/* Section Name & Menu Trigger */}
               <button
+                type="button"
                 onClick={handleToggleMenu}
                 onMouseEnter={() => sound.playHover()}
                 className="mobile-nav-trigger-btn"
@@ -597,55 +598,56 @@ export default function MobileBottomNav({
                   className={`mobile-nav-chevron ${isMenuOpen ? 'open' : ''}`}
                 />
               </button>
-
-              {/* Scroll Progress / Scroll To Top Circular Button */}
-              <button
-                onClick={handleScrollToTop}
-                onMouseEnter={() => sound.playHover()}
-                className="mobile-nav-progress-btn"
-                aria-label="Scroll to top"
-                title="Scroll to top"
-              >
-                <svg className="mobile-progress-svg" viewBox="0 0 32 32">
-                  <circle
-                    cx="16"
-                    cy="16"
-                    r={PROGRESS_RADIUS}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    className="mobile-progress-track"
-                  />
-                  <circle
-                    ref={progressBarRef}
-                    cx="16"
-                    cy="16"
-                    r={PROGRESS_RADIUS}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    className="mobile-progress-bar"
-                    style={{
-                      strokeDasharray: PROGRESS_CIRCUMFERENCE,
-                      strokeDashoffset: PROGRESS_CIRCUMFERENCE
-                    }}
-                  />
-                </svg>
-
-                {/* Center Indicator Icon: Dash if at top, Chevron-up if scrolled */}
-                <span className="mobile-progress-icon">
-                  {isAtTop ? (
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                    </svg>
-                  ) : (
-                    <ChevronUp size={12} strokeWidth={2.8} />
-                  )}
-                </span>
-              </button>
             </div>
           </div>
+
+          {/* Standalone Center Scroll Progress / Scroll To Top Dock Button */}
+          <button
+            type="button"
+            onClick={handleScrollToTop}
+            onMouseEnter={() => sound.playHover()}
+            className="mobile-dock-btn mobile-nav-progress-btn"
+            aria-label="Scroll to top"
+            title="Scroll to top"
+          >
+            <svg className="mobile-progress-svg" viewBox="0 0 32 32" aria-hidden="true">
+              <circle
+                cx="16"
+                cy="16"
+                r={PROGRESS_RADIUS}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                className="mobile-progress-track"
+              />
+              <circle
+                ref={progressBarRef}
+                cx="16"
+                cy="16"
+                r={PROGRESS_RADIUS}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                className="mobile-progress-bar"
+                style={{
+                  strokeDasharray: PROGRESS_CIRCUMFERENCE,
+                  strokeDashoffset: PROGRESS_CIRCUMFERENCE
+                }}
+              />
+            </svg>
+
+            {/* Center Indicator Icon: Dash if at top, Chevron-up if scrolled */}
+            <span className="mobile-progress-icon" aria-hidden="true">
+              {isAtTop ? (
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              ) : (
+                <ChevronUp size={12} strokeWidth={2.8} />
+              )}
+            </span>
+          </button>
 
           <ThemeToggleButton
             theme={theme}

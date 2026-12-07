@@ -112,49 +112,25 @@
     border-radius: 16px;
     border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
     background: var(--bg-card, rgba(16, 16, 20, 0.88));
-    padding-left: 14px;
-    padding-right: 10px;
+    padding: 0 14px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     user-select: none;
   }
 
-  /* Scroll-to-top / Progress Button */
+  /* Standalone Center Scroll-to-top / Progress Button */
   .mobile-nav-progress-btn {
     position: relative;
-    display: flex;
-    height: 26px;
-    width: 26px;
     flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    background: transparent;
-    border: none;
-    padding: 0;
     color: var(--text-primary, #ffffff);
-    border-radius: 9999px;
-    transition: opacity 0.2s ease, transform 0.15s ease;
-    outline: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .mobile-nav-progress-btn:hover {
-    opacity: 0.85;
-    transform: scale(1.08);
-  }
-
-  .mobile-nav-progress-btn:active {
-    transform: scale(0.92);
   }
 
   .mobile-progress-svg {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    width: 100%;
+    width: 24px;
+    height: 24px;
     transform: rotate(-90deg);
+    pointer-events: none;
   }
 
   .mobile-progress-track {
@@ -168,6 +144,10 @@
 
   .mobile-progress-icon {
     position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     color: var(--text-primary, #ffffff);
     pointer-events: none;
   }
@@ -188,7 +168,7 @@
 
   .mobile-nav-section-title {
     display: block;
-    max-width: 170px;
+    max-width: min(170px, calc(100vw - 176px));
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
