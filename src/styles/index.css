@@ -268,15 +268,6 @@ body {
   background-size: 40px 40px;
 }
 
-/* Folio 3D tilt container: desktop only (mobile <= 720px uses unclipped native touch scroll) */
-@media (min-width: 721px) {
-  .folio-page-plane,
-  [data-folio-page] {
-    position: relative;
-    overflow-x: clip;
-  }
-}
-
 /* Site-wide mobile clearance so the fixed floating bottom nav sits cleanly below footer & page content */
 @media (max-width: 720px) {
   .bg-schematic-grid {

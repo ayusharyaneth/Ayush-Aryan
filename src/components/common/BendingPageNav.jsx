@@ -1,5 +1,4 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
-import { createPortal } from 'react-dom';
 import { animate, motion, useMotionValue, useTransform, useReducedMotion } from 'motion/react';
 import { sound } from '../../utils/soundEffects';
 import { smoothScrollTo, cancelSmoothScroll, getHeaderOffset } from '../../utils/smoothScroll';
@@ -424,7 +423,7 @@ export default function BendingPageNav({
 
   if (!isDesktop || sections.length < 2) return null;
 
-  const navContent = (
+  return (
     <nav className="bending-page-nav" aria-label={ariaLabel}>
       <div className="bending-page-nav-inner">
         <ul className="bending-page-nav-list">
@@ -471,8 +470,4 @@ export default function BendingPageNav({
       </div>
     </nav>
   );
-
-  return typeof document !== 'undefined' && document.body
-    ? createPortal(navContent, document.body)
-    : navContent;
 }
