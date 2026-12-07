@@ -128,9 +128,7 @@ export default function MobileExpandableProjects({ projects = [] }) {
     activeProject?.demoUrl && activeProject.demoUrl !== activeProject?.githubUrl
   );
   const activeSourceUrl = activeProject?.githubUrl || activeProject?.demoUrl;
-  const activeStackLine = Array.isArray(activeProject?.technologies)
-    ? activeProject.technologies.join(' · ')
-    : '';
+  const activeStackLine = getCompactStackSummary(activeProject?.technologies);
 
   const overlay = (
     <AnimatePresence>

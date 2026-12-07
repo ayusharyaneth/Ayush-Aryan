@@ -66,6 +66,7 @@ test('MobileExpandableProjects implements mobile-only Aceternity Expandable Card
   assert.match(mobileJsx, /mobile-expand-detail-topbar/);
   assert.doesNotMatch(mobileJsx, /activeProject\.dateLabel/);
   assert.match(mobileJsx, /mobile-expand-detail-stack/);
+  assert.match(mobileJsx, /activeStackLine = getCompactStackSummary/);
   assert.match(mobileJsx, /getCompactStackSummary/);
   assert.doesNotMatch(mobileJsx, /mobile-work-title-/);
   assert.doesNotMatch(mobileJsx, /mobile-work-cta-/);
