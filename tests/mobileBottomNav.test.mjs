@@ -65,7 +65,7 @@ test('MobileBottomNav stays strictly isolated to <= 720px and leaves desktop nav
   assert.match(mobileCss, /@media \(max-width: 720px\)/);
 });
 
-test('MobileBottomNav hosts shared ThemeToggleButton right of pill while hiding top toggle on mobile only', () => {
+test('MobileBottomNav hosts shared Search and ThemeToggleButton while hiding mobile duplicates up top', () => {
   const mobileNav = read('src/components/layout/MobileBottomNav.jsx');
   const mobileCss = read('src/components/layout/MobileBottomNav.css');
   const navbar = read('src/components/layout/Navbar.jsx');
@@ -73,24 +73,34 @@ test('MobileBottomNav hosts shared ThemeToggleButton right of pill while hiding 
   const themeBtn = read('src/components/common/ThemeToggleButton.jsx');
   const app = read('src/App.jsx');
 
-  // Reuses shared ThemeToggleButton + single App theme state without duplicating state
+  // Reuses shared ThemeToggleButton + App command/theme handlers without duplicating state
   assert.match(themeBtn, /aria-label="Toggle color theme"/);
   assert.match(navbar, /<ThemeToggleButton[\s\S]*navbar-theme-toggle-btn/);
+  assert.match(navbar, /btn-icon navbar-search-btn/);
+  assert.match(mobileNav, /mobile-dock-btn mobile-search-btn/);
   assert.match(mobileNav, /<ThemeToggleButton[\s\S]*mobile-theme-toggle-btn/);
-  assert.match(app, /<MobileBottomNav[\s\S]*theme=\{theme\}[\s\S]*setTheme=\{handleThemeChange\}/);
+  assert.match(app, /<MobileBottomNav[\s\S]*onOpenCommand=\{handleOpenCommand\}[\s\S]*theme=\{theme\}[\s\S]*setTheme=\{handleThemeChange\}/);
 
-  // Mobile pill precedes right-hand toggle inside mobile-dock-row
+  // Mobile dock order: selector pill -> search -> scroll-to-top -> theme toggle
   const rowIdx = mobileNav.indexOf('className="mobile-dock-row"');
   const pillIdx = mobileNav.indexOf('className="mobile-nav-pill-wrapper"');
   const triggerIdx = mobileNav.indexOf('className="mobile-nav-trigger-btn"');
+  const searchIdx = mobileNav.indexOf('className="mobile-dock-btn mobile-search-btn"');
   const progressIdx = mobileNav.indexOf('className="mobile-dock-btn mobile-nav-progress-btn"');
   const toggleIdx = mobileNav.indexOf('mobile-theme-toggle-btn');
-  assert.ok(rowIdx !== -1 && pillIdx > rowIdx && triggerIdx > pillIdx && progressIdx > triggerIdx && toggleIdx > progressIdx);
-  assert.match(mobileNav, /<\/div>\s*<\/div>[\s\S]*mobile-dock-btn mobile-nav-progress-btn[\s\S]*<ThemeToggleButton/);
+  assert.ok(
+    rowIdx !== -1 &&
+      pillIdx > rowIdx &&
+      triggerIdx > pillIdx &&
+      searchIdx > triggerIdx &&
+      progressIdx > searchIdx &&
+      toggleIdx > progressIdx
+  );
+  assert.match(mobileNav, /<\/div>\s*<\/div>[\s\S]*mobile-dock-btn mobile-search-btn[\s\S]*mobile-dock-btn mobile-nav-progress-btn[\s\S]*<ThemeToggleButton/);
 
-  // Desktop navbar toggle stays untouched (>720px) and hidden strictly inside <=720px media query
-  assert.match(navbarCss, /@media\s*\(max-width:\s*720px\)[\s\S]*\.navbar-theme-toggle-btn[\s\S]*display:\s*none\s*!important;/);
-  assert.match(mobileCss, /\.mobile-theme-toggle-btn/);
+  // Desktop navbar controls stay intact (>720px) and hidden strictly inside <=720px media query
+  assert.match(navbarCss, /@media\s*\(max-width:\s*720px\)[\s\S]*\.navbar-search-btn,[\s\S]*\.navbar-theme-toggle-btn\s*\{[\s\S]*display:\s*none\s*!important;/);
+  assert.match(mobileCss, /\.mobile-search-btn,[\s\S]*\.mobile-theme-toggle-btn/);
 });
 
 test('Root shell reserves mobile-only bottom clearance across all pages without altering desktop spacing', () => {

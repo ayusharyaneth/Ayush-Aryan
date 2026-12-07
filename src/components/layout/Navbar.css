@@ -292,6 +292,7 @@
   }
   .navbar-brand-dot-anchor,
   .navbar-indicator,
+  .navbar-search-btn,
   .navbar-theme-toggle-btn {
     display: none !important;
   }

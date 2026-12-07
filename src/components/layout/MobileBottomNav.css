@@ -46,7 +46,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     user-select: none;
   }
 
@@ -88,6 +88,7 @@
     outline-offset: 2px;
   }
 
+  .mobile-search-btn,
   .mobile-theme-toggle-btn {
     border-color: var(--border-primary, rgba(255, 255, 255, 0.1));
     color: var(--text-primary);
@@ -168,7 +169,7 @@
 
   .mobile-nav-section-title {
     display: block;
-    max-width: min(170px, calc(100vw - 176px));
+    max-width: min(148px, calc(100vw - 216px));
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

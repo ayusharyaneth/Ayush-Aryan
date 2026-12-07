@@ -383,6 +383,12 @@ export default function App() {
     }
   }, []);
 
+  const handleOpenCommand = () => {
+    setIsShareOpen(false);
+    setIsSettingsOpen(false);
+    setIsCommandOpen(true);
+  };
+
   return (
     <div className="bg-schematic-grid" style={{ minHeight: '100vh', position: 'relative' }}>
       {/* Interactive Dot Grid Spotlight Canvas (Chanh Dai) */}
@@ -398,11 +404,7 @@ export default function App() {
         font={font}
         onShare={handleToggleShare}
         isShareOpen={isShareOpen}
-        onOpenCommand={() => {
-          setIsShareOpen(false);
-          setIsSettingsOpen(false);
-          setIsCommandOpen(true);
-        }}
+        onOpenCommand={handleOpenCommand}
         onToggleSettings={() => {
           setIsShareOpen(false);
           setIsSettingsOpen((prev) => !prev);
@@ -417,6 +419,7 @@ export default function App() {
         isCopiedActive={isCopiedActive}
         currentView={currentView}
         onNavigate={navigateTo}
+        onOpenCommand={handleOpenCommand}
         theme={theme}
         setTheme={handleThemeChange}
       />

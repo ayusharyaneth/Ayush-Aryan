@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   ChevronUp,
-  ArrowUpRight
+  ArrowUpRight,
+  Search
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { portfolioData } from '../../data/portfolioData';
@@ -163,6 +164,7 @@ export default function MobileBottomNav({
   isCopiedActive = false,
   currentView = 'home',
   onNavigate,
+  onOpenCommand,
   theme = 'dark',
   setTheme
 }) {
@@ -485,6 +487,12 @@ export default function MobileBottomNav({
     setTheme?.((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, [setTheme]);
 
+  const handleOpenSearch = useCallback(() => {
+    sound.playClick();
+    setIsOpen(false);
+    onOpenCommand?.();
+  }, [onOpenCommand]);
+
   if (!isMobile) return null;
 
   return (
@@ -562,7 +570,7 @@ export default function MobileBottomNav({
           )}
         </AnimatePresence>
 
-        {/* Dock Navigation Row: Selector Pill | Scroll-to-Top | Theme Toggle */}
+        {/* Dock Navigation Row: Selector Pill | Search | Scroll-to-Top | Theme Toggle */}
         <div className="mobile-dock-row">
           <div className="mobile-nav-pill-wrapper">
             <div className="mobile-nav-pill">
@@ -601,7 +609,19 @@ export default function MobileBottomNav({
             </div>
           </div>
 
-          {/* Standalone Center Scroll Progress / Scroll To Top Dock Button */}
+          {/* Mobile Search Dock Button (between selector and scroll-to-top) */}
+          <button
+            type="button"
+            onClick={handleOpenSearch}
+            onMouseEnter={() => sound.playHover()}
+            className="mobile-dock-btn mobile-search-btn"
+            aria-label="Search"
+            title="Search"
+          >
+            <Search size={15} />
+          </button>
+
+          {/* Standalone Scroll Progress / Scroll To Top Dock Button */}
           <button
             type="button"
             onClick={handleScrollToTop}

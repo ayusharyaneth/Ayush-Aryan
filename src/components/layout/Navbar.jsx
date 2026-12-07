@@ -543,14 +543,14 @@ export default function Navbar({
             <Share2 size={15} />
           </button>
 
-          {/* Search Trigger */}
+          {/* Search Trigger (desktop; moved to MobileBottomNav on <= 720px) */}
           <button
             onClick={() => {
               sound.playClick();
               onOpenCommand();
             }}
             onMouseEnter={() => sound.playHover()}
-            className="btn-icon"
+            className="btn-icon navbar-search-btn"
             style={{ width: '32px', height: '32px' }}
             title="Search (⌘K)"
             aria-label="Search"
