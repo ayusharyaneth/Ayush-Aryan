@@ -64,20 +64,20 @@ test('applyFolioFrame applies supplied blur/perspective tilt, resets clean flat 
       8,
       { blur: 3, perspective: 1350 },
       false,
-      720,
-      { top: 100, height: 800 }
+      720
     );
-    assert.match(el.style.transform, /perspective\(1350px\) rotateX\(8deg\)/);
+    assert.match(el.style.transform, /perspective\(1350px\) rotateX\(8\.000deg\)/);
     assert.equal(el.style.transformOrigin, '50% 720.0px');
     assert.equal(children.length, 1);
-    assert.match(children[0].style.cssText, /backdrop-filter:blur\(1\.50px\)/);
-    assert.match(children[0].style.cssText, /top:100\.0px/);
-    assert.match(children[0].style.cssText, /height:800\.0px/);
+    assert.equal(children[0].style.backdropFilter, 'blur(3px)');
+    assert.equal(children[0].style.opacity, '0.500');
+    assert.equal(children[0].style.display, 'block');
 
     // Settled flat clears transform so no stale GPU layer or fixed containing block lingers
     applyFolioFrame(el, 0, { blur: 3, perspective: 1350 }, false);
     assert.equal(el.style.transform, '');
     assert.equal(children[0].style.display, 'none');
+    assert.equal(children[0].style.opacity, '0');
 
     // Reduced motion zeroes tilt & blur regardless of input angle
     applyFolioFrame(el, 14, { blur: 3, perspective: 1350 }, true);
@@ -115,5 +115,63 @@ test('App integrates Folio windowScroll with supplied config and isolates fixed/
   assert.match(engine, /\[role="dialog"\], \[data-lenis-prevent\]/);
   assert.match(engine, /\(prefers-reduced-motion: reduce\)/);
   assert.match(engine, /\(max-width: 720px\)/);
+  assert.match(engine, /ResizeObserver/);
+  assert.match(engine, /visibilitychange/);
+  assert.match(engine, /requestAnimationFrame\(processScrollFrame\)/);
   assert.match(mobileExpandable, /<ScrollReveal[\s\S]*mobile-expand-list/);
+});
+
+test('applyFolioFrame caches static blur/masks and avoids synchronous getComputedStyle over 200 frames', () => {
+  const prevDoc = globalThis.document;
+  const prevGetComputedStyle = globalThis.getComputedStyle;
+  let computedStyleCalls = 0;
+  let backdropWrites = 0;
+  let maskWrites = 0;
+
+  try {
+    globalThis.document = {
+      createElement: () => {
+        const rawStyle = {};
+        let currentBlur = '';
+        let currentMask = '';
+        const style = new Proxy(rawStyle, {
+          set(target, prop, value) {
+            if (prop === 'backdropFilter') backdropWrites += 1;
+            if (prop === 'maskImage' || prop === 'webkitMaskImage') maskWrites += 1;
+            if (prop === 'backdropFilter') currentBlur = value;
+            if (prop === 'maskImage') currentMask = value;
+            target[prop] = value;
+            return true;
+          },
+          get(target, prop) {
+            if (prop === 'backdropFilter') return currentBlur;
+            if (prop === 'maskImage') return currentMask;
+            return target[prop];
+          }
+        });
+        return { dataset: {}, style, setAttribute() {} };
+      }
+    };
+    globalThis.getComputedStyle = () => {
+      computedStyleCalls += 1;
+      return { position: 'relative' };
+    };
+
+    const { el, children } = createMockElement();
+
+    for (let i = 0; i < 100; i += 1) {
+      applyFolioFrame(el, 2 + (i % 7), { blur: 3, perspective: 1350 }, false, 720);
+    }
+    for (let i = 0; i < 100; i += 1) {
+      applyFolioFrame(el, -2 - (i % 7), { blur: 3, perspective: 1350 }, false, 720);
+    }
+
+    assert.equal(children.length, 1);
+    assert.equal(computedStyleCalls, 0);
+    assert.equal(backdropWrites, 1, 'backdropFilter should be assigned only once across 200 frames');
+    assert.equal(maskWrites, 4, 'mask gradients should update only on the two direction changes (+ then -)');
+  } finally {
+    globalThis.document = prevDoc;
+    globalThis.getComputedStyle = prevGetComputedStyle;
+  }
 });

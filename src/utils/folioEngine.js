@@ -98,41 +98,12 @@ function readScrollTop(scroller) {
     : scroller.scrollTop;
 }
 
-function viewHeightOf(scroller) {
-  return isWindow(scroller) ? window.innerHeight : scroller.clientHeight;
-}
-
-function maxScroll(scroller) {
-  if (isWindow(scroller)) {
-    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  }
-  return Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-}
-
 function clamp01(n) {
   return Math.max(0, Math.min(1, n));
 }
 
 function clampSigned(n) {
   return Math.max(-1, Math.min(1, n));
-}
-
-function remainingScroll(scroller) {
-  return Math.max(0, maxScroll(scroller) - readScrollTop(scroller));
-}
-
-function endFade(scroller) {
-  const left = remainingScroll(scroller);
-  if (left <= END_SLACK_PX) return 0;
-  const zone = Math.max(96, viewHeightOf(scroller) * 0.4);
-  return clamp01((left - END_SLACK_PX) / zone);
-}
-
-function startFade(scroller) {
-  const top = readScrollTop(scroller);
-  if (top <= END_SLACK_PX) return 0;
-  const zone = Math.max(96, viewHeightOf(scroller) * 0.4);
-  return clamp01((top - END_SLACK_PX) / zone);
 }
 
 /** Map scroll delta to a signed -1..1 lean. Positive = scrolling down. */
@@ -147,51 +118,54 @@ function tiltAngle(impulse, peak = TILT_PEAK) {
   return deg * Math.sign(impulse || 1);
 }
 
-function hingeY(scroller, plane, tilt) {
-  const vh = viewHeightOf(scroller);
-  const localViewTop = readScrollTop(scroller) - plane.offsetTop;
-  if (Math.abs(tilt) < 0.35) return localViewTop + vh * 0.5;
-  return tilt > 0 ? localViewTop + vh : localViewTop;
-}
-
-function ensureBlurVeil(plane) {
-  let veil = plane.querySelector("[data-slot='folio-blur-veil']");
+function ensureVeil(host, fixedViewport) {
+  let veil = host.querySelector("[data-slot='folio-blur-veil']");
   if (!veil) {
-    if (getComputedStyle(plane).position === 'static') {
-      plane.style.position = 'relative';
-      plane.dataset.folioPositioned = '';
-    }
     veil = document.createElement('div');
     veil.dataset.slot = 'folio-blur-veil';
     veil.setAttribute('aria-hidden', 'true');
-    plane.appendChild(veil);
+    veil.style.pointerEvents = 'none';
+    veil.style.position = fixedViewport ? 'fixed' : 'absolute';
+    veil.style.inset = '0';
+    veil.style.zIndex = '2';
+    veil.style.contain = 'strict';
+    veil.style.display = 'none';
+    host.appendChild(veil);
   }
   return veil;
 }
 
+/**
+ * Pure frame painter with static blur kernel & GPU opacity modulation.
+ * Keeps `blur(Npx)` cached so changing tilt only updates `opacity` and `transform`,
+ * preventing expensive per-frame Gaussian blur recompilation or layout reflows.
+ */
 export function applyFolioFrame(
   plane,
   tilt,
   options = {},
   reducedMotion = false,
   originY,
-  veilBounds = null
+  veilHost = null
 ) {
   const blur = Math.max(0, options.blur ?? DEFAULT_BLUR);
   const perspective = Math.max(MIN_PERSPECTIVE, options.perspective ?? DEFAULT_PERSPECTIVE);
   const peak = options.peak ?? TILT_PEAK;
   const angle = reducedMotion ? 0 : tilt;
   const amount = Math.min(1, Math.abs(angle) / Math.max(1, peak));
-  const blurPx = reducedMotion ? 0 : amount * blur;
+  const targetHost = veilHost || plane;
 
   if (Math.abs(angle) < 0.02) {
-    plane.style.transform = '';
-    plane.style.transformOrigin = '';
-    plane.style.backfaceVisibility = '';
-    plane.style.filter = '';
-    plane.style.willChange = 'auto';
-    const existingVeil = plane.querySelector("[data-slot='folio-blur-veil']");
-    if (existingVeil) existingVeil.style.display = 'none';
+    if (plane.style.transform) {
+      plane.style.transform = '';
+      plane.style.transformOrigin = '';
+      plane.style.backfaceVisibility = '';
+    }
+    const existingVeil = targetHost.querySelector("[data-slot='folio-blur-veil']");
+    if (existingVeil && existingVeil.style.display !== 'none') {
+      existingVeil.style.display = 'none';
+      existingVeil.style.opacity = '0';
+    }
     return;
   }
 
@@ -204,39 +178,44 @@ export function applyFolioFrame(
           ? '50% 100%'
           : '50% 0%';
   plane.style.backfaceVisibility = 'hidden';
-  plane.style.transform = `perspective(${perspective}px) rotateX(${angle}deg)`;
-  plane.style.filter = 'none';
+  plane.style.transform = `perspective(${perspective}px) rotateX(${angle.toFixed(3)}deg)`;
 
-  const veil = ensureBlurVeil(plane);
-  if (blurPx < 0.08) {
-    veil.style.cssText = 'display:none';
-  } else {
-    const ramp =
-      angle >= 0
-        ? 'linear-gradient(to top, transparent 0%, transparent 40%, black 100%)'
-        : 'linear-gradient(to bottom, transparent 0%, transparent 40%, black 100%)';
-    const posStyles = veilBounds
-      ? [
-          `top:${Math.max(0, veilBounds.top).toFixed(1)}px`,
-          'left:0',
-          'right:0',
-          `height:${Math.max(0, veilBounds.height).toFixed(1)}px`
-        ]
-      : ['inset:0'];
-
-    veil.style.cssText = [
-      'pointer-events:none',
-      'position:absolute',
-      ...posStyles,
-      'z-index:2',
-      `backdrop-filter:blur(${blurPx.toFixed(2)}px)`,
-      `-webkit-backdrop-filter:blur(${blurPx.toFixed(2)}px)`,
-      `mask-image:${ramp}`,
-      `-webkit-mask-image:${ramp}`
-    ].join(';');
+  if (blur <= 0 || amount < 0.02) {
+    const existingVeil = targetHost.querySelector("[data-slot='folio-blur-veil']");
+    if (existingVeil && existingVeil.style.display !== 'none') {
+      existingVeil.style.display = 'none';
+      existingVeil.style.opacity = '0';
+    }
+    return;
   }
 
-  plane.style.willChange = Math.abs(angle) > 0.08 ? 'transform' : 'auto';
+  const fixedMode = Boolean(veilHost && veilHost !== plane);
+  const veil = ensureVeil(targetHost, fixedMode);
+
+  // Set static blur kernel only when blur radius changes (zero shader recompilation per frame)
+  const blurStr = `blur(${blur}px)`;
+  if (veil.dataset.blurKey !== blurStr) {
+    veil.dataset.blurKey = blurStr;
+    veil.style.backdropFilter = blurStr;
+    veil.style.webkitBackdropFilter = blurStr;
+  }
+
+  // Flip directional linear mask only when tilt sign crosses zero
+  const dirKey = angle >= 0 ? 'down' : 'up';
+  if (veil.dataset.dirKey !== dirKey) {
+    veil.dataset.dirKey = dirKey;
+    const ramp =
+      angle >= 0
+        ? 'linear-gradient(to top, transparent 0%, transparent 42%, black 100%)'
+        : 'linear-gradient(to bottom, transparent 0%, transparent 42%, black 100%)';
+    veil.style.maskImage = ramp;
+    veil.style.webkitMaskImage = ramp;
+  }
+
+  if (veil.style.display !== 'block') {
+    veil.style.display = 'block';
+  }
+  veil.style.opacity = amount.toFixed(3);
 }
 
 export function createFolio(options) {
@@ -245,6 +224,9 @@ export function createFolio(options) {
     perspective: options.perspective,
     returnMs: options.returnMs
   };
+
+  const windowMode = isWindow(options.scroller);
+  const veilHost = windowMode && document.body ? document.body : options.plane;
 
   let reduced = false;
   let playing = false;
@@ -259,22 +241,54 @@ export function createFolio(options) {
   let gateTarget = 1;
   let gateT0 = 0;
   let gateRaf = 0;
+  let scrollRaf = 0;
   let idleTimer = null;
 
-  const getPeak = () => TILT_PEAK;
+  // Cached viewport/document bounds updated cleanly via ResizeObserver/resize (zero scroll-frame reflow)
+  const metrics = {
+    vh: windowMode ? window.innerHeight : options.scroller.clientHeight,
+    max: windowMode
+      ? Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+      : Math.max(0, options.scroller.scrollHeight - options.scroller.clientHeight),
+    planeTop: windowMode ? options.plane.offsetTop : 0
+  };
+
+  const syncMetrics = () => {
+    metrics.vh = windowMode ? window.innerHeight : options.scroller.clientHeight;
+    metrics.max = windowMode
+      ? Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+      : Math.max(0, options.scroller.scrollHeight - options.scroller.clientHeight);
+    metrics.planeTop = windowMode ? options.plane.offsetTop : 0;
+  };
+
+  const endFadeCached = (scrollTop) => {
+    const left = Math.max(0, metrics.max - scrollTop);
+    if (left <= END_SLACK_PX) return 0;
+    const zone = Math.max(96, metrics.vh * 0.4);
+    return clamp01((left - END_SLACK_PX) / zone);
+  };
+
+  const startFadeCached = (scrollTop) => {
+    if (scrollTop <= END_SLACK_PX) return 0;
+    const zone = Math.max(96, metrics.vh * 0.4);
+    return clamp01((scrollTop - END_SLACK_PX) / zone);
+  };
+
+  const computeOriginY = (tilt, scrollTop) => {
+    const localViewTop = scrollTop - metrics.planeTop;
+    if (Math.abs(tilt) < 0.35) return localViewTop + metrics.vh * 0.5;
+    return tilt > 0 ? localViewTop + metrics.vh : localViewTop;
+  };
 
   const paint = (tilt) => {
-    const localViewTop = Math.max(0, readScrollTop(options.scroller) - options.plane.offsetTop);
-    const vh = viewHeightOf(options.scroller);
-    const veilBounds = isWindow(options.scroller) ? { top: localViewTop, height: vh } : null;
-
+    const scrollTop = readScrollTop(options.scroller);
     applyFolioFrame(
       options.plane,
       tilt,
-      { ...runtime, peak: getPeak() },
+      { ...runtime, peak: TILT_PEAK },
       reduced,
-      hingeY(options.scroller, options.plane, tilt),
-      veilBounds
+      computeOriginY(tilt, scrollTop),
+      veilHost
     );
   };
 
@@ -285,7 +299,7 @@ export function createFolio(options) {
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
   const applyReduce = () => {
     const mobileDisabled = Boolean(
-      isWindow(options.scroller) && (mobileMql?.matches || touchMql?.matches)
+      windowMode && (mobileMql?.matches || touchMql?.matches)
     );
     reduced = (media.matches || mobileDisabled) && !playing;
     if (reduced) {
@@ -355,17 +369,13 @@ export function createFolio(options) {
       spring.set(0);
       return;
     }
-    const peak = getPeak();
-    if (playing) {
-      spring.set(tiltAngle(impulse || 1, peak));
-      return;
-    }
+    const top = readScrollTop(options.scroller);
     const down = impulse >= 0;
     const fade = leavingEdge
       ? 1
       : down
-        ? endFade(options.scroller)
-        : startFade(options.scroller);
+        ? endFadeCached(top)
+        : startFadeCached(top);
     if (fade <= 0.02) {
       goGate(0);
       impulse = 0;
@@ -374,7 +384,7 @@ export function createFolio(options) {
     }
     goGate(1);
     const g = sampleGate();
-    spring.set(tiltAngle(impulse * fade * g, peak));
+    spring.set(tiltAngle(impulse * fade * g, TILT_PEAK));
   }
 
   function lean(amount, leavingEdge = false) {
@@ -401,7 +411,7 @@ export function createFolio(options) {
   }
 
   const onWheel = (event) => {
-    if (playing || reduced) return;
+    if (playing || reduced || document.hidden) return;
     if (
       event.target instanceof Element &&
       event.target.closest('[role="dialog"], [data-lenis-prevent], [data-lenis-prevent-wheel]')
@@ -412,7 +422,7 @@ export function createFolio(options) {
       event.deltaMode === 1
         ? event.deltaY * 16
         : event.deltaMode === 2
-          ? event.deltaY * viewHeightOf(options.scroller)
+          ? event.deltaY * metrics.vh
           : event.deltaY;
     if (!dy) return;
 
@@ -422,8 +432,9 @@ export function createFolio(options) {
     wheelVel = gap > WHEEL_GESTURE_GAP_MS ? speed : wheelVel * 0.6 + speed * 0.4;
     lastWheelAt = now;
 
-    const atEnd = endFade(options.scroller) <= 0.02;
-    const atStart = startFade(options.scroller) <= 0.02;
+    const top = readScrollTop(options.scroller);
+    const atEnd = endFadeCached(top) <= 0.02;
+    const atStart = startFadeCached(top) <= 0.02;
     const leavingEnd = atEnd && dy < 0;
     const leavingStart = atStart && dy > 0;
     if ((atEnd && !leavingEnd) || (atStart && !leavingStart)) {
@@ -435,19 +446,19 @@ export function createFolio(options) {
     lean(clampSigned(wheelVel / WHEEL_VEL_REF), leavingEnd || leavingStart);
   };
 
-  const onScroll = () => {
+  // Coalesce high-frequency scroll events to at most one update per animation frame
+  const processScrollFrame = () => {
+    scrollRaf = 0;
+    if (reduced || destroyed || document.hidden) return;
     const now = performance.now();
     const top = readScrollTop(options.scroller);
     const dt = Math.max(8, now - lastTime);
     const vel = (top - lastTop) / dt;
     lastTop = top;
     lastTime = now;
-    if (playing) {
-      applyLean();
-      return;
-    }
-    const atEnd = endFade(options.scroller) <= 0.02;
-    const atStart = startFade(options.scroller) <= 0.02;
+
+    const atEnd = endFadeCached(top) <= 0.02;
+    const atStart = startFadeCached(top) <= 0.02;
     if (atEnd && vel >= 0) {
       goGate(0);
       impulse = 0;
@@ -467,20 +478,47 @@ export function createFolio(options) {
     lean(clampSigned(vel / VEL_REF), (atEnd && vel < 0) || (atStart && vel > 0));
   };
 
-  const wheelTarget = isWindow(options.scroller) ? window : options.scroller;
+  const onScroll = () => {
+    if (reduced || destroyed || scrollRaf) return;
+    scrollRaf = requestAnimationFrame(processScrollFrame);
+  };
+
+  const onVisibilityChange = () => {
+    if (document.hidden) {
+      if (idleTimer) clearTimeout(idleTimer);
+      impulse = 0;
+      spring.set(0);
+    }
+  };
+
+  let resizeObserver = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(syncMetrics);
+    resizeObserver.observe(options.plane);
+  }
+
+  const wheelTarget = windowMode ? window : options.scroller;
   wheelTarget.addEventListener('wheel', onWheel, { passive: true });
   options.scroller.addEventListener('scroll', onScroll, { passive: true });
-  const onResize = () => paint(spring.get());
+  const onResize = () => {
+    syncMetrics();
+    if (Math.abs(spring.get()) >= 0.02) {
+      paint(spring.get());
+    }
+  };
   window.addEventListener('resize', onResize, { passive: true });
+  document.addEventListener('visibilitychange', onVisibilityChange);
 
-  paint(0);
+  // Skip initial forced layout/DOM writes on mount when resting flat at angle 0
 
   return {
     setOptions(next) {
       if (next.blur !== undefined) runtime.blur = next.blur;
       if (next.perspective !== undefined) runtime.perspective = next.perspective;
       if (next.returnMs !== undefined) runtime.returnMs = next.returnMs;
-      paint(spring.get());
+      if (Math.abs(spring.get()) >= 0.02) {
+        paint(spring.get());
+      }
     },
     destroy() {
       if (destroyed) return;
@@ -488,23 +526,20 @@ export function createFolio(options) {
       playing = false;
       if (idleTimer) clearTimeout(idleTimer);
       if (gateRaf) cancelAnimationFrame(gateRaf);
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
       spring.destroy();
-      options.plane.querySelector("[data-slot='folio-blur-veil']")?.remove();
+      resizeObserver?.disconnect();
+      veilHost.querySelector("[data-slot='folio-blur-veil']")?.remove();
       media.removeEventListener('change', applyReduce);
       mobileMql?.removeEventListener?.('change', applyReduce);
       touchMql?.removeEventListener?.('change', applyReduce);
       wheelTarget.removeEventListener('wheel', onWheel);
       options.scroller.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       options.plane.style.transform = '';
-      options.plane.style.filter = '';
-      options.plane.style.willChange = '';
       options.plane.style.backfaceVisibility = '';
       options.plane.style.transformOrigin = '';
-      if ('folioPositioned' in options.plane.dataset) {
-        options.plane.style.position = '';
-        delete options.plane.dataset.folioPositioned;
-      }
     }
   };
 }
