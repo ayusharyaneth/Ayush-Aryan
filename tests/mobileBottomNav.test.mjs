@@ -82,8 +82,10 @@ test('MobileBottomNav hosts shared ThemeToggleButton right of pill while hiding 
   // Mobile pill precedes right-hand toggle inside mobile-dock-row
   const rowIdx = mobileNav.indexOf('className="mobile-dock-row"');
   const pillIdx = mobileNav.indexOf('className="mobile-nav-pill-wrapper"');
+  const triggerIdx = mobileNav.indexOf('className="mobile-nav-trigger-btn"');
+  const progressIdx = mobileNav.indexOf('className="mobile-nav-progress-btn"');
   const toggleIdx = mobileNav.indexOf('mobile-theme-toggle-btn');
-  assert.ok(rowIdx !== -1 && pillIdx > rowIdx && toggleIdx > pillIdx);
+  assert.ok(rowIdx !== -1 && pillIdx > rowIdx && triggerIdx > pillIdx && progressIdx > triggerIdx && toggleIdx > progressIdx);
 
   // Desktop navbar toggle stays untouched (>720px) and hidden strictly inside <=720px media query
   assert.match(navbarCss, /@media\s*\(max-width:\s*720px\)[\s\S]*\.navbar-theme-toggle-btn[\s\S]*display:\s*none\s*!important;/);

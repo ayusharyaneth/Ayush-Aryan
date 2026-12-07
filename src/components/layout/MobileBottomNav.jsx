@@ -566,6 +566,38 @@ export default function MobileBottomNav({
         <div className="mobile-dock-row">
           <div className="mobile-nav-pill-wrapper">
             <div className="mobile-nav-pill">
+              {/* Section Name & Menu Trigger */}
+              <button
+                onClick={handleToggleMenu}
+                onMouseEnter={() => sound.playHover()}
+                className="mobile-nav-trigger-btn"
+                aria-expanded={isMenuOpen}
+                aria-controls="mobile-nav-panel"
+                aria-label={`Current section: ${activeItem.label}. Tap to open navigation menu.`}
+              >
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={activeItem.label}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 8, filter: 'blur(4px)' }}
+                    animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, filter: 'blur(4px)' }}
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 420, damping: 28, mass: 0.8 }
+                    }
+                    className="mobile-nav-section-title"
+                  >
+                    {activeItem.label}
+                  </motion.span>
+                </AnimatePresence>
+
+                <ChevronUp
+                  size={14}
+                  className={`mobile-nav-chevron ${isMenuOpen ? 'open' : ''}`}
+                />
+              </button>
+
               {/* Scroll Progress / Scroll To Top Circular Button */}
               <button
                 onClick={handleScrollToTop}
@@ -611,38 +643,6 @@ export default function MobileBottomNav({
                     <ChevronUp size={12} strokeWidth={2.8} />
                   )}
                 </span>
-              </button>
-
-              {/* Section Name & Menu Trigger */}
-              <button
-                onClick={handleToggleMenu}
-                onMouseEnter={() => sound.playHover()}
-                className="mobile-nav-trigger-btn"
-                aria-expanded={isMenuOpen}
-                aria-controls="mobile-nav-panel"
-                aria-label={`Current section: ${activeItem.label}. Tap to open navigation menu.`}
-              >
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span
-                    key={activeItem.label}
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 8, filter: 'blur(4px)' }}
-                    animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, filter: 'blur(4px)' }}
-                    transition={
-                      shouldReduceMotion
-                        ? { duration: 0 }
-                        : { type: 'spring', stiffness: 420, damping: 28, mass: 0.8 }
-                    }
-                    className="mobile-nav-section-title"
-                  >
-                    {activeItem.label}
-                  </motion.span>
-                </AnimatePresence>
-
-                <ChevronUp
-                  size={14}
-                  className={`mobile-nav-chevron ${isMenuOpen ? 'open' : ''}`}
-                />
               </button>
             </div>
           </div>
