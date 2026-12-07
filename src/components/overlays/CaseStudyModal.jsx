@@ -9,7 +9,7 @@ import './CaseStudyModal.css';
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
-const getModalImageUrl = (url, width = 960, quality = 82) => {
+const getModalImageUrl = (url, width = 800, quality = 82) => {
   if (!url || typeof url !== 'string' || !url.includes('images.unsplash.com')) return url;
   return url.replace(/w=\d+/, `w=${width}`).replace(/q=\d+/, `q=${quality}`);
 };
@@ -88,13 +88,13 @@ export default function CaseStudyModal({ project, onClose }) {
   const hasLiveDemo = Boolean(project.demoUrl && project.demoUrl !== project.githubUrl);
   const eyebrowParts = project.eyebrow ? project.eyebrow.split('/') : [];
   const eyebrowNum = eyebrowParts.length > 1 ? eyebrowParts[0].trim() : null;
-  const metaParts = [project.category, project.dateLabel].filter(Boolean);
 
   const summaryText = project.description || project.tagline;
   const taglineText =
     project.tagline && project.tagline !== summaryText ? project.tagline : '';
-  const outcomeSummary = project.caseStudy?.outcome || project.metrics;
+  const outcomeSummary = project.caseStudy?.outcome || '';
   const stackLine = Array.isArray(project.technologies) ? project.technologies.join(' · ') : '';
+  const metaTags = [project.dateLabel, project.status].filter(Boolean).join(' · ');
   const hasActions = Boolean(project.githubUrl || hasLiveDemo);
   const showImage = Boolean(project.image && failedImageId !== project.id);
 
@@ -140,7 +140,7 @@ export default function CaseStudyModal({ project, onClose }) {
             pointerEvents: isPresent ? 'auto' : 'none'
           }}
           onClick={(e) => e.stopPropagation()}
-          initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96 }}
           animate={{
             opacity: 1,
             scale: 1,
@@ -149,10 +149,10 @@ export default function CaseStudyModal({ project, onClose }) {
           exit={
             shouldReduceMotion
               ? { opacity: 0, transition: { duration: 0 } }
-              : { opacity: 0, scale: 0.94, transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }
+              : { opacity: 0, scale: 0.96, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }
           }
         >
-          {/* Quiet Architectural Header Bar */}
+          {/* Quiet Top Bar: Index · Category + Discreet Dismiss */}
           <div className="case-study-popup-header">
             <div className="case-study-eyebrow">
               {eyebrowNum && (
@@ -161,7 +161,7 @@ export default function CaseStudyModal({ project, onClose }) {
                   <span className="case-study-eyebrow-sep" aria-hidden="true">·</span>
                 </>
               )}
-              <span>{metaParts.join(' · ')}</span>
+              <span>{project.category}</span>
             </div>
 
             <button
@@ -177,78 +177,86 @@ export default function CaseStudyModal({ project, onClose }) {
             </button>
           </div>
 
-          {/* Editorial Project-Detail Body */}
+          {/* Asymmetric Split Editorial Project-Detail Body */}
           <div ref={scrollBodyRef} className="case-study-popup-body" data-lenis-prevent>
-            {/* Title, Tagline & Understated Actions */}
-            <header className="case-study-header-row">
-              <div className="case-study-title-group">
-                <h2 id="case-study-title" className="case-study-title">
-                  {project.title}
-                </h2>
-                {taglineText && <p className="case-study-tagline">{taglineText}</p>}
+            <div className="case-study-split">
+              {/* Left Rail: Crisp 2:1 Cover Visual + Stack & Actions */}
+              <aside className="case-study-rail">
+                <div className="case-study-media-frame">
+                  {showImage ? (
+                    <img
+                      src={getModalImageUrl(project.image, 800, 82)}
+                      alt={project.title}
+                      className="case-study-media-img"
+                      onError={() => setFailedImageId(project.id)}
+                    />
+                  ) : (
+                    <div className="case-study-media-fallback">
+                      {eyebrowNum && (
+                        <span className="case-study-media-fallback-num">{eyebrowNum}</span>
+                      )}
+                      <span className="case-study-media-fallback-title">{project.title}</span>
+                    </div>
+                  )}
+                </div>
+
+                {(stackLine || metaTags) && (
+                  <div className="case-study-rail-meta">
+                    {stackLine && <p className="case-study-stack">{stackLine}</p>}
+                    {metaTags && <p className="case-study-status-line">{metaTags}</p>}
+                  </div>
+                )}
+
+                {hasActions && (
+                  <div className="case-study-actions-bar">
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onMouseEnter={() => sound.playHover()}
+                        onClick={() => sound.playClick()}
+                        className="case-study-action-link"
+                      >
+                        <GithubIcon size={14} />
+                        <span>Source</span>
+                      </a>
+                    )}
+                    {hasLiveDemo && (
+                      <a
+                        href={project.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onMouseEnter={() => sound.playHover()}
+                        onClick={() => sound.playClick()}
+                        className="case-study-action-link is-primary"
+                      >
+                        <span>Visit Live</span>
+                        <ExternalLink size={13} />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </aside>
+
+              {/* Right Column: Editorial Identity, Description & Outcome */}
+              <div className="case-study-editorial">
+                <header className="case-study-title-group">
+                  <h2 id="case-study-title" className="case-study-title">
+                    {project.title}
+                  </h2>
+                  {taglineText && <p className="case-study-tagline">{taglineText}</p>}
+                </header>
+
+                {summaryText && <p className="case-study-summary">{summaryText}</p>}
+
+                {outcomeSummary && (
+                  <div className="case-study-outcome-block">
+                    <span className="case-study-outcome-label">Outcome</span>
+                    <p className="case-study-outcome">{outcomeSummary}</p>
+                  </div>
+                )}
               </div>
-
-              {hasActions && (
-                <div className="case-study-actions-bar">
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onMouseEnter={() => sound.playHover()}
-                      onClick={() => sound.playClick()}
-                      className="case-study-action-link"
-                    >
-                      <GithubIcon size={14} />
-                      <span>Source</span>
-                    </a>
-                  )}
-                  {hasLiveDemo && (
-                    <a
-                      href={project.demoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onMouseEnter={() => sound.playHover()}
-                      onClick={() => sound.playClick()}
-                      className="case-study-action-link is-primary"
-                    >
-                      <span>Live</span>
-                      <ExternalLink size={13} />
-                    </a>
-                  )}
-                </div>
-              )}
-            </header>
-
-            {/* Balanced Inset 2:1 Cover Visual */}
-            <div className="case-study-media-frame">
-              {showImage ? (
-                <img
-                  src={getModalImageUrl(project.image, 960, 82)}
-                  alt={project.title}
-                  className="case-study-media-img"
-                  onError={() => setFailedImageId(project.id)}
-                />
-              ) : (
-                <div className="case-study-media-fallback">
-                  {eyebrowNum && (
-                    <span className="case-study-media-fallback-num">{eyebrowNum}</span>
-                  )}
-                  <span className="case-study-media-fallback-title">{project.title}</span>
-                </div>
-              )}
-            </div>
-
-            {/* Readable Description + Compact Outcome & Technologies */}
-            <div className="case-study-details">
-              {summaryText && <p className="case-study-summary">{summaryText}</p>}
-
-              {(outcomeSummary || stackLine) && (
-                <div className="case-study-meta-footer">
-                  {outcomeSummary && <p className="case-study-outcome">{outcomeSummary}</p>}
-                  {stackLine && <p className="case-study-stack">{stackLine}</p>}
-                </div>
-              )}
             </div>
           </div>
         </motion.div>

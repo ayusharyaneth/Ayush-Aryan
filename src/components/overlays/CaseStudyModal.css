@@ -1,6 +1,7 @@
 /* ==========================================================================
-   DESKTOP PROJECT DETAIL MODAL
-   Minimal editorial composition synchronized with desktop collapsed Work rows.
+   DESKTOP CASE STUDY MODAL — ASYMMETRIC EDITORIAL PROJECT DETAIL
+   Cohesive two-zone composition pairing crisp 2:1 project cover & spec rail
+   with comfortable reading typography for title, description, and outcome.
    ========================================================================== */
 
 .case-study-root {
@@ -56,13 +57,13 @@
 .case-study-card {
   position: relative;
   width: 100%;
-  max-width: 660px;
+  max-width: 800px;
   max-height: calc(100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   margin: auto 0;
   border-radius: 20px;
   background: var(--bg-surface);
   border: 1px solid var(--border-line);
-  box-shadow: 0 24px 54px -16px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 24px 54px -18px rgba(0, 0, 0, 0.65);
   color: var(--text-primary);
   display: flex;
   flex-direction: column;
@@ -72,11 +73,11 @@
 
 .theme-light .case-study-card {
   background: #ffffff;
-  border-color: rgba(0, 0, 0, 0.1);
-  box-shadow: 0 22px 48px -14px rgba(0, 0, 0, 0.16);
+  border-color: rgba(0, 0, 0, 0.09);
+  box-shadow: 0 22px 48px -16px rgba(0, 0, 0, 0.16);
 }
 
-/* Quiet Top Utility Bar */
+/* Quiet Top Bar */
 .case-study-popup-header {
   display: flex;
   align-items: center;
@@ -128,7 +129,7 @@
   outline-offset: 2px;
 }
 
-/* Scrollable Detail Composition */
+/* Scrollable Container & Split Grid */
 .case-study-popup-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -136,10 +137,7 @@
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 20px 24px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  padding: 24px;
   scrollbar-width: thin;
   scrollbar-color: var(--border-line) transparent;
 }
@@ -157,43 +155,93 @@
   border-radius: var(--radius-full);
 }
 
-/* 1. Title, Tagline & Understated Actions */
-.case-study-header-row {
+.case-study-split {
+  display: grid;
+  grid-template-columns: minmax(260px, 310px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+/* Left Spec Rail: 2:1 Artwork + Stack + Meta + Actions */
+.case-study-rail {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 18px;
-}
-
-.case-study-title-group {
+  flex-direction: column;
+  gap: 14px;
   min-width: 0;
-  flex: 1;
 }
 
-.case-study-title {
+.case-study-media-frame {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-secondary);
+}
+
+.case-study-media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.case-study-media-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--bg-muted);
+  padding: 16px;
+  text-align: center;
+}
+
+.case-study-media-fallback-num {
+  font-family: var(--font-family-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.case-study-media-fallback-title {
   font-family: var(--font-heading);
-  font-size: clamp(1.42rem, 2.5vw, 1.68rem);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  font-size: 1rem;
+  font-weight: 600;
   color: var(--text-primary);
+}
+
+.case-study-rail-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.case-study-stack {
+  font-family: var(--font-family-mono);
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
   margin: 0;
 }
 
-.case-study-tagline {
-  margin: 5px 0 0;
-  font-family: var(--font-body);
-  font-size: 0.88rem;
-  line-height: 1.45;
-  color: var(--text-secondary);
+.case-study-status-line {
+  font-family: var(--font-family-mono);
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+  margin: 0;
 }
 
 .case-study-actions-bar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  flex-shrink: 0;
-  padding-top: 2px;
+  padding-top: 4px;
 }
 
 .case-study-action-link {
@@ -201,14 +249,14 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 13px;
+  height: 34px;
+  padding: 0 14px;
   border-radius: var(--radius-full);
   background: var(--bg-muted);
   border: 1px solid var(--border-primary);
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 0.78rem;
+  font-size: 0.79rem;
   font-weight: 500;
   text-decoration: none;
   transition:
@@ -241,92 +289,75 @@
   outline-offset: 2px;
 }
 
-/* 2. Balanced Inset 2:1 Cover Visual */
-.case-study-media-frame {
-  width: 100%;
-  aspect-ratio: 2 / 1;
-  max-height: 268px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--border-primary);
-  background: var(--bg-secondary);
-  flex-shrink: 0;
-}
-
-.case-study-media-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.case-study-media-fallback {
-  width: 100%;
-  height: 100%;
+/* Right Editorial Column: Title, Tagline, Description & Outcome */
+.case-study-editorial {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  background: var(--bg-muted);
-  padding: 16px;
-  text-align: center;
+  gap: 16px;
+  min-width: 0;
 }
 
-.case-study-media-fallback-num {
-  font-family: var(--font-family-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--accent);
+.case-study-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-primary);
 }
 
-.case-study-media-fallback-title {
+.case-study-title {
   font-family: var(--font-heading);
-  font-size: 1.08rem;
-  font-weight: 600;
+  font-size: clamp(1.48rem, 2.3vw, 1.72rem);
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  line-height: 1.15;
   color: var(--text-primary);
+  margin: 0;
 }
 
-/* 3. Readable Copy & Compact Metadata */
-.case-study-details {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+.case-study-tagline {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
 }
 
 .case-study-summary {
   font-family: var(--font-body);
   font-size: 0.91rem;
-  line-height: 1.66;
+  line-height: 1.68;
   color: var(--text-secondary);
   margin: 0;
 }
 
-.case-study-meta-footer {
-  padding-top: 14px;
-  border-top: 1px solid var(--border-primary);
+.case-study-outcome-block {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-primary);
+}
+
+.case-study-outcome-label {
+  font-family: var(--font-family-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 .case-study-outcome {
   font-family: var(--font-body);
-  font-size: 0.86rem;
-  line-height: 1.56;
+  font-size: 0.87rem;
+  line-height: 1.58;
   color: var(--text-primary);
   margin: 0;
 }
 
-.case-study-stack {
-  font-family: var(--font-family-mono);
-  font-size: 0.72rem;
-  line-height: 1.5;
-  color: var(--text-muted);
-  margin: 0;
-}
-
-@media (max-width: 560px) {
+/* Narrow Tablet / Mobile Fallback Stack (CommandPalette trigger safe) */
+@media (max-width: 720px) {
   .case-study-viewport {
     padding:
       max(12px, env(safe-area-inset-top, 0px))
@@ -336,7 +367,7 @@
   }
 
   .case-study-card {
-    max-width: 440px;
+    max-width: 460px;
     max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   }
 
@@ -345,13 +376,12 @@
   }
 
   .case-study-popup-body {
-    padding: 16px 18px 20px;
-    gap: 14px;
+    padding: 18px;
   }
 
-  .case-study-header-row {
-    flex-direction: column;
-    gap: 12px;
+  .case-study-split {
+    grid-template-columns: 1fr;
+    gap: 18px;
   }
 }
 
