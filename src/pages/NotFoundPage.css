@@ -1,0 +1,214 @@
+/* ==========================================================================
+   CUSTOM 404 PAGE — COMBINED SPOTLIGHT + MAGNETIC INTERACTION
+   Cohesive portfolio aesthetic matching dark/light themes, customizer fonts,
+   accent hues, hover-only pointer physics, and prefers-reduced-motion.
+   ========================================================================== */
+
+.not-found-page {
+  min-height: calc(100dvh - var(--header-height) - 24px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(32px, 6vh, 64px) 0;
+}
+
+.not-found-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Subtle Monospace Status Eyebrow */
+.not-found-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-family-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  border: 1px solid var(--border-primary);
+  margin-bottom: clamp(14px, 2.8vh, 24px);
+}
+
+.not-found-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+  flex-shrink: 0;
+}
+
+/* Interactive 404 Visual Stage */
+.not-found-code-stage {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  padding: clamp(22px, 4vw, 44px) clamp(26px, 5.5vw, 60px);
+  margin-bottom: clamp(4px, 1.5vh, 12px);
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.not-found-code-stage.is-interactive {
+  cursor: default;
+}
+
+.not-found-spotlight-halo {
+  position: absolute;
+  inset: -16px;
+  border-radius: var(--radius-xl);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.not-found-code-layer {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.4vw, 18px);
+}
+
+.not-found-code-layer.is-lit {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.not-found-digit {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: clamp(5.75rem, 21vw, 13.25rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  will-change: transform;
+}
+
+/* Layer 1 Dark Theme: Subdued base ink + crisp hairline silhouette */
+.not-found-code-stage.is-interactive .not-found-code-layer.is-base .not-found-digit {
+  color: rgba(244, 244, 245, 0.08);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
+}
+
+/* Layer 2 Dark Theme: Spotlight-revealed bright numerals with subtle accent glow */
+.not-found-digit.is-lit {
+  background: linear-gradient(165deg, #ffffff 18%, var(--accent-light) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 26px rgba(var(--accent-rgb), 0.34));
+}
+
+/* Touch Devices / Reduced Motion Static Mode: High-contrast crisp presentation */
+.not-found-code-stage.is-static .not-found-code-layer.is-base .not-found-digit {
+  background: linear-gradient(165deg, var(--text-primary) 28%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Light Theme Adjustments */
+.theme-light .not-found-code-stage.is-interactive .not-found-code-layer.is-base .not-found-digit {
+  color: rgba(24, 24, 27, 0.11);
+  -webkit-text-stroke: 1px rgba(24, 24, 27, 0.16);
+}
+
+.theme-light .not-found-digit.is-lit {
+  background: linear-gradient(165deg, #09090b 24%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 20px rgba(var(--accent-rgb), 0.24));
+}
+
+.theme-light .not-found-code-stage.is-static .not-found-code-layer.is-base .not-found-digit {
+  background: linear-gradient(165deg, #09090b 30%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Heading & Copy */
+.not-found-heading {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin: 0 0 10px;
+}
+
+.not-found-description {
+  font-family: var(--font-body);
+  font-size: clamp(0.92rem, 1.4vw, 1.02rem);
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 44ch;
+  margin: 0 0 28px;
+}
+
+/* Primary & Secondary Navigation Actions */
+.not-found-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.not-found-action-btn {
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  border-radius: var(--radius-md);
+}
+
+.not-found-action-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .not-found-page {
+    min-height: calc(100dvh - 96px);
+    padding: 28px 0 36px;
+  }
+
+  .not-found-code-stage {
+    padding: 18px 20px;
+  }
+
+  .not-found-actions {
+    width: 100%;
+    max-width: 340px;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .not-found-action-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .not-found-digit {
+    will-change: auto;
+    transform: none !important;
+  }
+
+  .not-found-spotlight-halo,
+  .not-found-code-layer.is-lit {
+    display: none;
+  }
+}

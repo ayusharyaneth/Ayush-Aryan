@@ -20,6 +20,7 @@ import SupportPage from './pages/SupportPage';
 import AboutPage from './pages/AboutPage';
 import SkillsPage from './pages/SkillsPage';
 import LegalPage from './pages/LegalPage';
+import NotFoundPage from './pages/NotFoundPage';
 import SettingsBar from './components/customizer/SettingsBar';
 import { legalDocuments } from './data/legalData';
 
@@ -31,6 +32,7 @@ const ShareModal = lazy(() => import('./components/overlays/ShareModal'));
 import { portfolioData } from './data/portfolioData';
 import { sound } from './utils/soundEffects';
 import { haptic } from './utils/haptic';
+import { resolveRoute } from './utils/routing';
 import { initSmoothScroll, initAnchorScrollListener, smoothScrollTo, resizeSmoothScroll } from './utils/smoothScroll';
 
 const ALLOWED_THEMES = ['dark', 'light'];
@@ -67,16 +69,10 @@ export default function App() {
   const themeTransitionSeqRef = useRef(0);
   const activeViewTransitionRef = useRef(null);
 
-  // View Routing: 'home' | 'about' | 'skills' | 'support' | 'privacy' | 'terms' | 'cookies'
+  // View Routing: 'home' | 'about' | 'skills' | 'support' | 'privacy' | 'terms' | 'cookies' | 'not-found'
   const [currentView, setCurrentView] = useState(() => {
     if (typeof window !== 'undefined') {
-      const path = window.location.pathname.toLowerCase();
-      const hash = window.location.hash.toLowerCase();
-      for (const route of ['support', 'about', 'skills', 'privacy', 'terms', 'cookies']) {
-        if (path === `/${route}` || hash === `#${route}` || hash === `#/${route}`) {
-          return route;
-        }
-      }
+      return resolveRoute(window.location.pathname, window.location.hash).view;
     }
     return 'home';
   });
@@ -95,6 +91,19 @@ export default function App() {
   }, [currentView]);
 
   const commitRouteTransition = useCallback((view, targetSection = '', pushHistory = true) => {
+    if (view === 'not-found') {
+      currentViewRef.current = 'not-found';
+      setCurrentView('not-found');
+      if (pushHistory) {
+        window.history.pushState(null, '', '/404');
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (window.lenis) {
+        window.lenis.scrollTo(0, { immediate: true });
+      }
+      return;
+    }
+
     if (['support', 'about', 'skills', 'privacy', 'terms', 'cookies'].includes(view)) {
       currentViewRef.current = view;
       setCurrentView(view);
@@ -157,16 +166,10 @@ export default function App() {
   // Handle browser Back/Forward buttons and hash changes
   useEffect(() => {
     const handleLocationChange = () => {
-      const path = window.location.pathname.toLowerCase();
-      const hash = window.location.hash.toLowerCase();
-      const matchedRoute = ['support', 'about', 'skills', 'privacy', 'terms', 'cookies'].find(
-        (route) => path === `/${route}` || hash === `#${route}` || hash === `#/${route}`
+      const { view: nextView, section: hashSection } = resolveRoute(
+        window.location.pathname,
+        window.location.hash
       );
-      const nextView = matchedRoute || 'home';
-      const hashSection =
-        !matchedRoute && hash && hash !== '#' && hash !== '#top'
-          ? hash.replace(/^#/, '')
-          : '';
 
       if (shouldAnimateMobileRouteSwitch(nextView)) {
         setIsCommandOpen(false);
@@ -505,6 +508,8 @@ export default function App() {
             onCopyEmail={handleCopyEmail}
             showToast={showToast}
           />
+        ) : currentView === 'not-found' ? (
+          <NotFoundPage onNavigate={navigateTo} />
         ) : (
           <>
             {/* Desktop-only Bending Line Section Navigation */}
