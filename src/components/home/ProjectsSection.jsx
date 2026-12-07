@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   LayoutGrid,
   List,
@@ -6,7 +6,10 @@ import {
 } from 'lucide-react';
 import { sound } from '../../utils/soundEffects';
 import { ScrollReveal } from '../common/ScrollReveal';
+import MobileExpandableProjects from './MobileExpandableProjects';
 import './ProjectsSection.css';
+
+const MOBILE_WORK_MEDIA_QUERY = '(max-width: 720px)';
 
 const getResponsiveImageUrl = (url, width, quality = 75) => {
   if (!url || typeof url !== 'string' || !url.includes('images.unsplash.com')) return url;
@@ -116,6 +119,24 @@ export default function ProjectsSection({ projects = [], onSelectProject }) {
   const [activeCategory, setActiveCategory] = useState('All');
   const [viewMode, setViewMode] = useState('grid');
   const [failedListIds, setFailedListIds] = useState({});
+  const [isMobile, setIsMobile] = useState(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia(MOBILE_WORK_MEDIA_QUERY).matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia(MOBILE_WORK_MEDIA_QUERY);
+    const updateMatch = () => setIsMobile(mql.matches);
+    updateMatch();
+
+    if (mql.addEventListener) {
+      mql.addEventListener('change', updateMatch);
+      return () => mql.removeEventListener('change', updateMatch);
+    }
+    mql.addListener(updateMatch);
+    return () => mql.removeListener(updateMatch);
+  }, []);
 
   const categories = ['All', ...new Set(projects.map((p) => p.category))];
 
@@ -139,8 +160,9 @@ export default function ProjectsSection({ projects = [], onSelectProject }) {
               </h2>
             </div>
 
-            {/* View Mode Toggle: Grid & List */}
-            <div className="work-view-controls">
+            {/* View Mode Toggle: Grid & List (Desktop/Tablet only) */}
+            {!isMobile && (
+              <div className="work-view-controls">
               <div className="work-view-toggle">
                 <button
                   type="button"
@@ -171,7 +193,8 @@ export default function ProjectsSection({ projects = [], onSelectProject }) {
                   <List size={15} />
                 </button>
               </div>
-            </div>
+              </div>
+            )}
           </div>
         </ScrollReveal>
 
@@ -199,8 +222,10 @@ export default function ProjectsSection({ projects = [], onSelectProject }) {
           </div>
         </ScrollReveal>
 
-        {/* Responsive Project Cards Grid / List */}
-        {viewMode === 'grid' ? (
+        {/* Mobile Vertical Expandable Cards (<= 720px); Desktop Grid/List (> 720px) unchanged */}
+        {isMobile ? (
+          <MobileExpandableProjects projects={displayProjects} />
+        ) : viewMode === 'grid' ? (
           <ScrollReveal variant="fade-up" distance={24} duration={0.65}>
             <div className={displayProjects.length <= 1 ? 'project-static-grid single' : 'project-static-grid'}>
               {displayProjects.map((project, idx) => (

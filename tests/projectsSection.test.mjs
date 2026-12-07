@@ -31,3 +31,31 @@ test('ProjectsSection refines Work cards to match ShareModal minimal visual syst
   assert.match(css, /@media\s*\(max-width:\s*600px\)/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });
+
+test('MobileExpandableProjects implements mobile-only Aceternity Expandable Cards list and preserves desktop Work', () => {
+  const projectsJsx = read('src/components/home/ProjectsSection.jsx');
+  const projectsCss = read('src/components/home/ProjectsSection.css');
+  const mobileJsx = read('src/components/home/MobileExpandableProjects.jsx');
+  const mobileCss = read('src/components/home/MobileExpandableProjects.css');
+
+  // Strict <= 720px mobile-only boundary; desktop Grid/List & styles preserved intact
+  assert.match(projectsJsx, /MOBILE_WORK_MEDIA_QUERY = '\(max-width: 720px\)'/);
+  assert.match(projectsJsx, /isMobile \? \(\s*<MobileExpandableProjects projects=\{displayProjects\} \/>/);
+  assert.match(projectsJsx, /!isMobile &&/);
+  assert.doesNotMatch(projectsCss, /mobile-expand/);
+
+  assert.match(mobileCss, /@media \(min-width: 721px\)\s*\{[\s\S]*display:\s*none\s*!important;/);
+  assert.match(mobileCss, /@media \(max-width: 720px\)/);
+
+  // Aceternity UI pattern: vertical list + AnimatePresence + shared layoutId + outside/Escape/X close + scroll lock
+  assert.match(mobileJsx, /AnimatePresence/);
+  assert.match(mobileJsx, /layoutId=/);
+  assert.match(mobileJsx, /<ul className="mobile-expand-list"/);
+  assert.match(mobileJsx, /createPortal/);
+  assert.match(mobileJsx, /backdropPressRef/);
+  assert.match(mobileJsx, /event\.key === 'Escape'/);
+  assert.match(mobileJsx, /aria-label="Close expanded project card"/);
+  assert.match(mobileJsx, /window\.lenis\?\.stop\(\)/);
+  assert.match(mobileJsx, /useReducedMotion/);
+  assert.match(mobileJsx, /popstate/);
+});
