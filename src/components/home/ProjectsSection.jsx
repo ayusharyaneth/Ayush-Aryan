@@ -7,6 +7,7 @@ import {
 import { sound } from '../../utils/soundEffects';
 import { ScrollReveal } from '../common/ScrollReveal';
 import MobileExpandableProjects from './MobileExpandableProjects';
+import DesktopHoverImageList from './DesktopHoverImageList';
 import './ProjectsSection.css';
 
 const MOBILE_WORK_MEDIA_QUERY = '(max-width: 720px)';
@@ -117,8 +118,7 @@ function ProjectCard({ project, idx, onSelectProject }) {
 
 export default function ProjectsSection({ projects = [], onSelectProject }) {
   const [activeCategory, setActiveCategory] = useState('All');
-  const [viewMode, setViewMode] = useState('grid');
-  const [failedListIds, setFailedListIds] = useState({});
+  const [viewMode, setViewMode] = useState('list');
   const [isMobile, setIsMobile] = useState(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
     return window.matchMedia(MOBILE_WORK_MEDIA_QUERY).matches;
@@ -222,7 +222,7 @@ export default function ProjectsSection({ projects = [], onSelectProject }) {
           </div>
         </ScrollReveal>
 
-        {/* Mobile Vertical Expandable Cards (<= 720px); Desktop Grid/List (> 720px) unchanged */}
+        {/* Mobile Vertical Expandable Cards (<= 720px); Desktop Hover Image Links (> 720px) */}
         {isMobile ? (
           <MobileExpandableProjects projects={displayProjects} />
         ) : viewMode === 'grid' ? (
@@ -239,65 +239,10 @@ export default function ProjectsSection({ projects = [], onSelectProject }) {
             </div>
           </ScrollReveal>
         ) : (
-          <div className="project-list">
-            {filtered.map((project, idx) => (
-              <div
-                key={project.id}
-                className="project-list-row"
-                role="button"
-                tabIndex={0}
-                aria-label={`Inspect ${project.title}`}
-                onMouseEnter={() => sound.playHover()}
-                onClick={() => {
-                  sound.playPop();
-                  onSelectProject(project);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    sound.playPop();
-                    onSelectProject(project);
-                  }
-                }}
-              >
-                <div className="project-list-left">
-                  <div className="project-list-thumb">
-                    {!failedListIds[project.id] && project.image && (
-                      <img
-                        src={getResponsiveImageUrl(project.image, 140, 75)}
-                        alt={project.title}
-                        loading="lazy"
-                        decoding="async"
-                        width="68"
-                        height="34"
-                        onError={() =>
-                          setFailedListIds((prev) => ({ ...prev, [project.id]: true }))
-                        }
-                      />
-                    )}
-                  </div>
-                  <div className="project-list-info">
-                    <div className="project-list-meta">
-                      <span className="project-card-eyebrow">
-                        <span className="project-card-num">0{idx + 1}</span>
-                        <span className="project-pill-sep">/</span>
-                        <span>{project.category}</span>
-                      </span>
-                      <span className="project-list-metric">
-                        {project.metrics ? project.metrics.split('·')[0].trim() : ''}
-                      </span>
-                    </div>
-                    <div className="project-list-title">{project.title}</div>
-                  </div>
-                </div>
-
-                <div className="project-list-right">
-                  <span className="project-list-action-label">Inspect</span>
-                  <ArrowUpRight size={16} className="project-list-arrow" />
-                </div>
-              </div>
-            ))}
-          </div>
+          <DesktopHoverImageList
+            projects={displayProjects}
+            onSelectProject={onSelectProject}
+          />
         )}
       </div>
     </section>

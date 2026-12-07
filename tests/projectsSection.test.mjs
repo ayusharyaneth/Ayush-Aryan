@@ -59,3 +59,30 @@ test('MobileExpandableProjects implements mobile-only Aceternity Expandable Card
   assert.match(mobileJsx, /useReducedMotion/);
   assert.match(mobileJsx, /popstate/);
 });
+
+test('DesktopHoverImageList defaults desktop Work to vertical list with spring cursor-following preview and zero mobile impact', () => {
+  const projectsJsx = read('src/components/home/ProjectsSection.jsx');
+  const desktopJsx = read('src/components/home/DesktopHoverImageList.jsx');
+  const desktopCss = read('src/components/home/DesktopHoverImageList.css');
+
+  // Defaults to vertical hover-image list on desktop while keeping mobile untouched
+  assert.match(projectsJsx, /const \[viewMode, setViewMode\] = useState\('list'\);/);
+  assert.match(projectsJsx, /<DesktopHoverImageList/);
+  assert.match(desktopCss, /@media \(max-width: 720px\)\s*\{[\s\S]*display:\s*none\s*!important;/);
+  assert.match(desktopCss, /@media \(min-width: 721px\)/);
+
+  // Aceternity + ObsidianUI mechanics via Motion without extra animation deps
+  assert.match(desktopJsx, /useMotionValue/);
+  assert.match(desktopJsx, /useSpring/);
+  assert.match(desktopJsx, /useVelocity/);
+  assert.match(desktopJsx, /useTransform/);
+  assert.match(desktopJsx, /AnimatePresence/);
+  assert.match(desktopJsx, /e\.pointerType && e\.pointerType !== 'mouse'/);
+  assert.match(desktopJsx, /desktop-hover-preview-reel/);
+  assert.match(desktopJsx, /onSelectProject\?\.\(project\)/);
+  assert.match(desktopJsx, /useReducedMotion/);
+
+  // Floating preview never intercepts clicks or causes horizontal scroll
+  assert.match(desktopCss, /\.desktop-hover-preview-card\s*\{[\s\S]*pointer-events:\s*none;/);
+  assert.match(desktopCss, /@media \(prefers-reduced-motion: reduce\)/);
+});
