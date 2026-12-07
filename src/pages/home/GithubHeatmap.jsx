@@ -53,7 +53,8 @@ async function fetchGithubActivityPayload(username, signal) {
   }
 
   let reposByDate = {};
-  if (reposRes && reposRes.ok) {
+  const reposFetched = Boolean(reposRes && reposRes.ok);
+  if (reposFetched) {
     try {
       const reposJson = await reposRes.json();
       reposByDate = extractRepoCreationsByDate(reposJson);
@@ -66,6 +67,7 @@ async function fetchGithubActivityPayload(username, signal) {
     contributions: contribJson.contributions,
     total: contribJson.total || null,
     reposByDate,
+    reposFetched,
     fetchedAt: Date.now()
   };
 }
@@ -95,7 +97,8 @@ export default function GithubHeatmap({
     const isFresh =
       cached?.fetchedAt &&
       Date.now() - cached.fetchedAt < CACHE_TTL_MS &&
-      cached.contributions.length >= 300;
+      cached.contributions.length >= 300 &&
+      Boolean(cached.reposFetched);
 
     if (isFresh && reloadTick === 0) {
       return undefined;

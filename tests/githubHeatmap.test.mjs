@@ -128,4 +128,9 @@ test('GithubHeatmap implements circular UI, real APIs, loading/error states, and
   assert.match(css, /\.theme-light \.github-contributions-card/);
   assert.match(css, /\.github-calendar-container[\s\S]*overflow-x:\s*auto;/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+
+  // Live Vercel CSP must allow GitHub API repo lookups and stale caches without reposFetched re-fetch
+  const vercel = read('vercel.json');
+  assert.match(vercel, /connect-src[^"]*https:\/\/github-contributions-api\.jogruber\.de[^"]*https:\/\/api\.github\.com/);
+  assert.match(jsx, /reposFetched/);
 });
