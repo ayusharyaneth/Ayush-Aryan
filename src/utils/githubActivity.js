@@ -68,16 +68,33 @@ function toIsoDateStr(utcDate) {
  * Build a 7-row weekday calendar grid (Sunday=0..Saturday=6) aligned in UTC across
  * year boundaries and leap years, plus aligned month labels and real repo-creation events.
  */
-export function buildContributionCalendar(rawContributions = [], repoCreationsByDate = {}) {
-  const validDays = Array.isArray(rawContributions)
+export function buildContributionCalendar(
+  rawContributions = [],
+  repoCreationsByDate = {},
+  { startDate = null } = {}
+) {
+  let validDays = Array.isArray(rawContributions)
     ? rawContributions.filter((d) => d && /^\d{4}-\d{2}-\d{2}$/.test(d.date))
     : [];
 
+  if (startDate) {
+    validDays = validDays.filter((d) => d.date >= startDate);
+  }
+
   if (!validDays.length) {
-    return { weeks: [], monthLabels: [], totalCommits: 0, hasRepoEvents: false };
+    return {
+      weeks: [],
+      monthLabels: [],
+      totalCommits: 0,
+      hasRepoEvents: false,
+      effectiveStartDate: null,
+      effectiveEndDate: null
+    };
   }
 
   const sorted = [...validDays].sort((a, b) => a.date.localeCompare(b.date));
+  const effectiveStartDate = sorted[0].date;
+  const effectiveEndDate = sorted[sorted.length - 1].date;
   const maxObserved = sorted.reduce((m, d) => Math.max(m, d.count || 0), 0);
 
   const firstUtc = toUtcDate(sorted[0].date);
@@ -148,11 +165,17 @@ export function buildContributionCalendar(rawContributions = [], repoCreationsBy
   });
 
   // Prevent leading or trailing 1-week collisions across year rollovers (e.g. Dec..Nov)
+  // while keeping distinct active months like Dec at the end of a Sep–Dec range.
   const filteredMonthLabels = rawMonthLabels.filter((item, idx) => {
     if (idx === 0 && rawMonthLabels[1] && rawMonthLabels[1].weekIndex - item.weekIndex < 2) {
       return false;
     }
-    if (idx === rawMonthLabels.length - 1 && weekColumns.length - item.weekIndex < 2) {
+    if (
+      idx === rawMonthLabels.length - 1 &&
+      idx > 0 &&
+      item.label === rawMonthLabels[0].label &&
+      weekColumns.length - item.weekIndex < 2
+    ) {
       return false;
     }
     return true;
@@ -162,6 +185,8 @@ export function buildContributionCalendar(rawContributions = [], repoCreationsBy
     weeks: weekColumns,
     monthLabels: filteredMonthLabels,
     totalCommits,
-    hasRepoEvents
+    hasRepoEvents,
+    effectiveStartDate,
+    effectiveEndDate
   };
 }

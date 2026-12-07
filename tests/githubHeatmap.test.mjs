@@ -90,7 +90,8 @@ test('GithubHeatmap implements circular UI, real APIs, loading/error states, and
   const jsx = read('src/components/home/GithubHeatmap.jsx');
   const css = read('src/components/home/GithubHeatmap.css');
 
-  // Uses real public APIs without hardcoded sample fallback data
+  // Uses real public APIs without hardcoded sample fallback data, starting Sep 6, 2026
+  assert.match(jsx, /ACTIVITY_START_DATE = '2026-09-06'/);
   assert.match(jsx, /username = 'ayusharyaneth'/);
   assert.match(jsx, /github-contributions-api\.jogruber\.de\/v4\//);
   assert.match(jsx, /api\.github\.com\/users\//);
@@ -98,6 +99,21 @@ test('GithubHeatmap implements circular UI, real APIs, loading/error states, and
   assert.match(jsx, /status === 'loading'/);
   assert.match(jsx, /status === 'error'/);
   assert.match(jsx, /Retry/);
+
+  // Filtering calendar by startDate ('2026-09-06') trims earlier days and keeps Sep..Dec labels
+  const fullYear = generateDateSeries('2025-12-07', 366, {
+    '2026-05-01': 99,
+    '2026-10-11': 5,
+    '2026-11-15': 3,
+    '2026-12-07': 4
+  });
+  const sepCal = buildContributionCalendar(fullYear, {}, { startDate: '2026-09-06' });
+  assert.equal(sepCal.effectiveStartDate, '2026-09-06');
+  assert.equal(sepCal.totalCommits, 12);
+  assert.deepEqual(
+    sepCal.monthLabels.map((m) => m.label),
+    ['Sep', 'Oct', 'Nov', 'Dec']
+  );
 
   // Visual match to screenshot: circular cells, counts, real repo event marker, Less/More legend
   assert.match(jsx, /<circle/);

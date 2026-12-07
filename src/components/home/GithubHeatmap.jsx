@@ -8,6 +8,7 @@ import {
 } from '../../utils/githubActivity';
 import './GithubHeatmap.css';
 
+const ACTIVITY_START_DATE = '2026-09-06';
 const CACHE_TTL_MS = 15 * 60 * 1000;
 const CELL_SIZE = 13;
 const CELL_GAP = 2;
@@ -72,6 +73,7 @@ async function fetchGithubActivityPayload(username, signal) {
 export default function GithubHeatmap({
   username = 'ayusharyaneth',
   profileUrl = 'https://github.com/ayusharyaneth/',
+  startDate = ACTIVITY_START_DATE,
   style = {}
 }) {
   const cacheKey = `github_contrib_${username}`;
@@ -120,10 +122,16 @@ export default function GithubHeatmap({
     };
   }, [username, cacheKey, reloadTick]);
 
-  const { weeks, monthLabels, totalCommits, hasRepoEvents } = useMemo(
-    () => buildContributionCalendar(activity?.contributions, activity?.reposByDate || {}),
-    [activity]
+  const { weeks, monthLabels, totalCommits, hasRepoEvents, effectiveStartDate } = useMemo(
+    () => buildContributionCalendar(activity?.contributions, activity?.reposByDate || {}, { startDate }),
+    [activity, startDate]
   );
+
+  const isPartialWindow = weeks.length > 0 && weeks.length < 52;
+  const rangeSummary =
+    isPartialWindow && effectiveStartDate
+      ? `since ${formatContributionDate(effectiveStartDate)}`
+      : 'in the last 12 months';
 
   // Automatically align horizontal scroll on narrow mobile screens to the most recent month
   useEffect(() => {
@@ -149,8 +157,13 @@ export default function GithubHeatmap({
     return () => document.removeEventListener('pointerdown', handleOutside);
   }, [hoveredCell]);
 
-  const totalWidth = Math.max(220, weeks.length * CELL_STEP - CELL_GAP);
+  const lastMonthLabel = monthLabels[monthLabels.length - 1];
+  const trailingLabelPad =
+    lastMonthLabel && weeks.length - lastMonthLabel.weekIndex <= 2 ? 18 : 0;
+  const totalWidth = Math.max(208, weeks.length * CELL_STEP - CELL_GAP + trailingLabelPad);
   const totalHeight = MONTH_ROW_HEIGHT + 7 * CELL_STEP - CELL_GAP;
+  const svgMaxWidth = `${Math.round(totalWidth * 1.45)}px`;
+  const svgMinWidth = `${Math.min(660, Math.round(totalWidth * 1.25))}px`;
 
   const showCellTooltip = useCallback((targetEl, day) => {
     if (!day || !day.inRange || !cardRef.current || !targetEl) return;
@@ -229,7 +242,7 @@ export default function GithubHeatmap({
 
             <div className="github-contributions-subtitle" aria-live="polite">
               {status === 'loading' ? (
-                <span>Loading 12-month GitHub activity…</span>
+                <span>Loading GitHub activity…</span>
               ) : status === 'error' ? (
                 <span>Unable to load GitHub activity</span>
               ) : hoveredCell ? (
@@ -245,7 +258,7 @@ export default function GithubHeatmap({
                 </span>
               ) : (
                 <span>
-                  <strong>{totalCommits.toLocaleString()} contributions</strong> in the last 12 months
+                  <strong>{totalCommits.toLocaleString()} contributions</strong> {rangeSummary}
                 </span>
               )}
             </div>
@@ -305,8 +318,12 @@ export default function GithubHeatmap({
             <svg
               className="github-calendar-svg"
               viewBox={`0 0 ${totalWidth} ${totalHeight}`}
+              style={{
+                '--gh-svg-max-width': svgMaxWidth,
+                '--gh-svg-min-width': svgMinWidth
+              }}
               role="img"
-              aria-label={`GitHub contributions for @${username}: ${totalCommits} contributions in the last 12 months`}
+              aria-label={`GitHub contributions for @${username}: ${totalCommits} contributions ${rangeSummary}`}
             >
               <g className="github-month-labels">
                 {monthLabels.map(({ label, weekIndex, monthKey }) => (

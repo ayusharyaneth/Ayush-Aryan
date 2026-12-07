@@ -260,7 +260,9 @@
 .github-calendar-svg {
   display: block;
   width: 100%;
+  max-width: min(100%, var(--gh-svg-max-width, 100%));
   height: auto;
+  margin: 0 auto;
   overflow: visible;
   font-family: var(--font-body);
 }
@@ -475,7 +477,7 @@
   }
 
   .github-calendar-svg {
-    min-width: 660px;
+    min-width: var(--gh-svg-min-width, 660px);
   }
 
   .github-heatmap-tooltip-bubble {
