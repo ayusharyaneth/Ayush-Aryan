@@ -7,6 +7,7 @@ import Footer from './layouts/Footer';
 import Toast from './components/Toast';
 import DotGridSpotlight from './components/DotGridSpotlight';
 import ScrollEdgeVignettes from './components/ScrollEdgeVignettes';
+import PageTransition from './components/PageTransition';
 import HomePage from './pages/home/HomePage';
 import SupportPage from './pages/support/SupportPage';
 import AboutPage from './pages/about/AboutPage';
@@ -70,6 +71,7 @@ export default function App() {
     return 'home';
   });
   const currentViewRef = useRef(currentView);
+  const pendingRouteScrollRef = useRef(null);
 
   // Synchronize smooth scroll engine dimensions whenever view switches
   useEffect(() => {
@@ -77,66 +79,73 @@ export default function App() {
     resizeSmoothScroll();
     const timer = setTimeout(() => {
       resizeSmoothScroll();
-    }, 150);
+    }, 180);
     return () => clearTimeout(timer);
   }, [currentView]);
 
-  const commitRouteTransition = useCallback((view, targetSection = '', pushHistory = true) => {
-    if (view === 'not-found') {
-      currentViewRef.current = 'not-found';
-      setCurrentView('not-found');
-      if (pushHistory) {
-        window.history.pushState(null, '', '/404');
-      }
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      if (window.lenis) {
-        window.lenis.scrollTo(0, { immediate: true });
-      }
-      return;
-    }
-
-    if (['support', 'about', 'skills', 'privacy', 'terms', 'cookies'].includes(view)) {
-      currentViewRef.current = view;
-      setCurrentView(view);
-      if (pushHistory) {
-        window.history.pushState(null, '', `/${view}`);
-      }
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      if (window.lenis) {
-        window.lenis.scrollTo(0, { immediate: true });
-      }
-      return;
-    }
-
-    // Navigating to 'home'
-    const cleanSection = targetSection && targetSection !== 'top' ? targetSection.replace(/^#/, '') : '';
-    const newUrl = cleanSection ? `/#${cleanSection}` : '/';
-    if (pushHistory) {
-      window.history.pushState(null, '', newUrl);
-    }
-
-    currentViewRef.current = 'home';
-    setCurrentView('home');
-
+  const applyRouteScroll = useCallback((cleanSection = '') => {
     if (cleanSection) {
-      // Synchronize dimensions and smoothly glide to destination element
       requestAnimationFrame(() => {
-        resizeSmoothScroll();
-        smoothScrollTo(cleanSection, {
-          onComplete: () => {
-            if (window.history && window.history.replaceState) {
-              window.history.replaceState(null, '', `/#${cleanSection}`);
+        requestAnimationFrame(() => {
+          resizeSmoothScroll();
+          smoothScrollTo(cleanSection, {
+            onComplete: () => {
+              if (window.history && window.history.replaceState) {
+                window.history.replaceState(null, '', `/#${cleanSection}`);
+              }
             }
-          }
+          });
         });
       });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      if (window.lenis) {
-        window.lenis.scrollTo(0, { immediate: true });
-      }
+      return;
     }
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (window.lenis) {
+      window.lenis.scrollTo(0, { immediate: true });
+    }
+    requestAnimationFrame(() => {
+      resizeSmoothScroll();
+    });
   }, []);
+
+  const handleRouteExitComplete = useCallback(() => {
+    const pending = pendingRouteScrollRef.current;
+    pendingRouteScrollRef.current = null;
+    if (!pending) return;
+    applyRouteScroll(pending.section);
+  }, [applyRouteScroll]);
+
+  const commitRouteTransition = useCallback((view, targetSection = '', pushHistory = true) => {
+    const isSubpage = ['support', 'about', 'skills', 'privacy', 'terms', 'cookies'].includes(view);
+    const resolvedView = view === 'not-found' ? 'not-found' : isSubpage ? view : 'home';
+    const cleanSection =
+      resolvedView === 'home' && targetSection && targetSection !== 'top'
+        ? targetSection.replace(/^#/, '')
+        : '';
+
+    if (pushHistory) {
+      const nextUrl =
+        resolvedView === 'not-found'
+          ? '/404'
+          : isSubpage
+            ? `/${resolvedView}`
+            : cleanSection
+              ? `/#${cleanSection}`
+              : '/';
+      window.history.pushState(null, '', nextUrl);
+    }
+
+    if (resolvedView === currentViewRef.current) {
+      pendingRouteScrollRef.current = null;
+      applyRouteScroll(cleanSection);
+      return;
+    }
+
+    pendingRouteScrollRef.current = { section: cleanSection };
+    currentViewRef.current = resolvedView;
+    setCurrentView(resolvedView);
+  }, [applyRouteScroll]);
 
   // Handle browser Back/Forward buttons and hash changes
   useEffect(() => {
@@ -420,67 +429,69 @@ export default function App() {
       {/* Header layout spacer so page flow begins naturally beneath fixed navbar on desktop */}
       <div className="navbar-spacer" style={{ height: 'var(--header-height)' }} aria-hidden="true" />
 
-      {/* Main Content Assembly */}
+      {/* Main Content Assembly with Coordinated Sequential Page Transitions */}
       <main style={{ position: 'relative', zIndex: 1 }}>
-        {currentView === 'support' ? (
-          <SupportPage
-            supportData={portfolioData.support}
-            showToast={showToast}
-            onNavigate={navigateTo}
-          />
-        ) : currentView === 'about' ? (
-          <AboutPage
-            aboutData={portfolioData.about}
-            personal={portfolioData.personal}
-            onCopyEmail={handleCopyEmail}
-            showToast={showToast}
-            onNavigate={navigateTo}
-          />
-        ) : currentView === 'skills' ? (
-          <SkillsPage
-            skillsData={portfolioData.skills}
-            onNavigate={navigateTo}
-          />
-        ) : currentView === 'privacy' ? (
-          <PrivacyPage
-            onNavigate={navigateTo}
-            onCopyEmail={handleCopyEmail}
-            showToast={showToast}
-          />
-        ) : currentView === 'terms' ? (
-          <TermsPage
-            onNavigate={navigateTo}
-            onCopyEmail={handleCopyEmail}
-            showToast={showToast}
-          />
-        ) : currentView === 'cookies' ? (
-          <CookiesPage
-            onNavigate={navigateTo}
-            onCopyEmail={handleCopyEmail}
-            showToast={showToast}
-          />
-        ) : currentView === 'not-found' ? (
-          <NotFoundPage onNavigate={navigateTo} />
-        ) : (
-          <HomePage
-            personal={portfolioData.personal}
-            projects={portfolioData.projects}
-            onCopyEmail={handleCopyEmail}
-            onNavigateSupport={() => navigateTo('support')}
-            onSelectProject={(project) => setSelectedCaseStudy(project)}
-            showToast={showToast}
-          />
-        )}
-      </main>
+        <PageTransition routeKey={currentView} onExitComplete={handleRouteExitComplete}>
+          {currentView === 'support' ? (
+            <SupportPage
+              supportData={portfolioData.support}
+              showToast={showToast}
+              onNavigate={navigateTo}
+            />
+          ) : currentView === 'about' ? (
+            <AboutPage
+              aboutData={portfolioData.about}
+              personal={portfolioData.personal}
+              onCopyEmail={handleCopyEmail}
+              showToast={showToast}
+              onNavigate={navigateTo}
+            />
+          ) : currentView === 'skills' ? (
+            <SkillsPage
+              skillsData={portfolioData.skills}
+              onNavigate={navigateTo}
+            />
+          ) : currentView === 'privacy' ? (
+            <PrivacyPage
+              onNavigate={navigateTo}
+              onCopyEmail={handleCopyEmail}
+              showToast={showToast}
+            />
+          ) : currentView === 'terms' ? (
+            <TermsPage
+              onNavigate={navigateTo}
+              onCopyEmail={handleCopyEmail}
+              showToast={showToast}
+            />
+          ) : currentView === 'cookies' ? (
+            <CookiesPage
+              onNavigate={navigateTo}
+              onCopyEmail={handleCopyEmail}
+              showToast={showToast}
+            />
+          ) : currentView === 'not-found' ? (
+            <NotFoundPage onNavigate={navigateTo} />
+          ) : (
+            <>
+              <HomePage
+                personal={portfolioData.personal}
+                projects={portfolioData.projects}
+                onCopyEmail={handleCopyEmail}
+                onNavigateSupport={() => navigateTo('support')}
+                onSelectProject={(project) => setSelectedCaseStudy(project)}
+                showToast={showToast}
+              />
 
-      {/* Footer & Signature (Only shown on Home view) */}
-      {currentView === 'home' && (
-        <Footer
-          personal={portfolioData.personal}
-          currentView={currentView}
-          onNavigate={navigateTo}
-        />
-      )}
+              {/* Footer & Signature (Only shown on Home view) */}
+              <Footer
+                personal={portfolioData.personal}
+                currentView={currentView}
+                onNavigate={navigateTo}
+              />
+            </>
+          )}
+        </PageTransition>
+      </main>
 
       {/* Floating Interface Customizer Panel */}
       {/* Floating Interface Customizer Panel */}
