@@ -494,6 +494,23 @@ export default function Navbar({
             </span>
           </a>
           <a
+            href="/resume"
+            onClick={(e) => {
+              e.preventDefault();
+              sound.playClick();
+              onNavigate?.('resume');
+            }}
+            onMouseEnter={() => sound.playHover()}
+            className={`navbar-link ${currentView === 'resume' ? 'active' : ''}`}
+          >
+            <span
+              ref={(el) => (navItemRefs.current['resume'] = el)}
+              className="navbar-link-text"
+            >
+              Resume
+            </span>
+          </a>
+          <a
             href="/support"
             onClick={(e) => {
               e.preventDefault();

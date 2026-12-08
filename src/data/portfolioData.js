@@ -147,7 +147,7 @@ export const portfolioData = {
       {
         id: "infrastructure",
         status: "practical",
-        label: "02 / Linux & Infrastructure",
+        label: "02 / Infrastructure",
         navLabel: "Infrastructure",
         badge: "Used in repos",
         items: [
@@ -161,8 +161,8 @@ export const portfolioData = {
       {
         id: "android",
         status: "practical",
-        label: "03 / Android & App Tooling",
-        navLabel: "Android",
+        label: "03 / App Tooling",
+        navLabel: "App Tooling",
         badge: "Used in repos",
         items: [
           { name: "APK Analysis Workflows", note: "VirusTotal v3 & >20 MB Bot API streaming" },
@@ -177,7 +177,6 @@ export const portfolioData = {
         navLabel: "Exploring",
         badge: "Exploring",
         items: [
-          { name: "Software Security & APK Analysis", note: "Threat summaries & static inspection" },
           { name: "Personal Finance Technology", note: "Privacy-first expense & goal tracking" },
           { name: "Crypto & Web3 Tooling", note: "On-chain ecosystems & decentralized apps" },
           { name: "UI/UX Implementation", note: "Typography, motion, and keyboard flows" }
@@ -371,6 +370,43 @@ export const portfolioData = {
       ]
     }
   ],
+
+  resume: {
+    eyebrow: "// resume",
+    headline: "Indie Builder & B.Pharm Student",
+    website: "https://ayusharyan.in",
+    websiteLabel: "ayusharyan.in",
+    roles: ["B.Pharm Student", "Indie Builder", "Crypto & Web3"],
+    summaryLead:
+      "B.Pharm student by day, indie builder by night—turning everyday friction into lightweight TypeScript, React, and Linux tools.",
+    summaryBody: [
+      "Undergraduate student in Uttarakhand, India shipping practical open-source utilities across Android/APK workflows, root-free Linux services, and Web3 tooling alongside coursework."
+    ],
+    education: [
+      {
+        qualification: "Bachelor of Pharmacy (B.Pharm)",
+        status: "Current Student",
+        location: "Uttarakhand, India",
+        focus: "Analytical coursework paired with self-directed software engineering and Linux systems practice."
+      }
+    ],
+    experience: [
+      {
+        role: "Indie Software Builder",
+        organization: "Independent · Open Source",
+        scope: "Public Repositories",
+        location: "Uttarakhand, India",
+        highlights: [
+          "Shipped lightweight TypeScript, Node.js, and React 19 utilities with minimal dependencies and keyboard-first UX.",
+          "Automated Telegram APK scanning via VirusTotal API v3, >20 MB self-hosted Bot API streaming, and optional NVIDIA NIM summaries.",
+          "Built root-free pure Bash VPS keep-alive tooling with tmux, systemd --user persistence, drift-free scheduling, and IST logging.",
+          "Exploring offline-first encrypted local storage concepts (Acuranza) alongside Web3 and crypto tooling."
+        ]
+      }
+    ],
+    certifications: []
+  },
+
   support: {
     quickSupport: [
       {

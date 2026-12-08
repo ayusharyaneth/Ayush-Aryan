@@ -11,6 +11,7 @@ import HomePage from './pages/home/HomePage';
 import SupportPage from './pages/support/SupportPage';
 import AboutPage from './pages/about/AboutPage';
 import SkillsPage from './pages/skills/SkillsPage';
+import ResumePage from './pages/resume/ResumePage';
 import PrivacyPage from './pages/legal/privacy/PrivacyPage';
 import TermsPage from './pages/legal/terms/TermsPage';
 import CookiesPage from './pages/legal/cookies/CookiesPage';
@@ -62,7 +63,7 @@ export default function App() {
   const themeTransitionSeqRef = useRef(0);
   const activeViewTransitionRef = useRef(null);
 
-  // View Routing: 'home' | 'about' | 'skills' | 'support' | 'privacy' | 'terms' | 'cookies' | 'not-found'
+  // View Routing: 'home' | 'about' | 'skills' | 'resume' | 'support' | 'privacy' | 'terms' | 'cookies' | 'not-found'
   const [currentView, setCurrentView] = useState(() => {
     if (typeof window !== 'undefined') {
       return resolveRoute(window.location.pathname, window.location.hash).view;
@@ -95,7 +96,7 @@ export default function App() {
       return;
     }
 
-    if (['support', 'about', 'skills', 'privacy', 'terms', 'cookies'].includes(view)) {
+    if (['support', 'about', 'skills', 'resume', 'privacy', 'terms', 'cookies'].includes(view)) {
       currentViewRef.current = view;
       setCurrentView(view);
       if (pushHistory) {
@@ -439,6 +440,17 @@ export default function App() {
         ) : currentView === 'skills' ? (
           <SkillsPage
             skillsData={portfolioData.skills}
+            onNavigate={navigateTo}
+          />
+        ) : currentView === 'resume' ? (
+          <ResumePage
+            resumeData={portfolioData.resume}
+            personal={portfolioData.personal}
+            skillsData={portfolioData.skills}
+            projects={portfolioData.projects}
+            socials={portfolioData.socials}
+            onCopyEmail={handleCopyEmail}
+            showToast={showToast}
             onNavigate={navigateTo}
           />
         ) : currentView === 'privacy' ? (

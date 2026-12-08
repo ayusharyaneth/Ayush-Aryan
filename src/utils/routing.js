@@ -1,4 +1,4 @@
-export const VALID_PAGE_ROUTES = ['support', 'about', 'skills', 'privacy', 'terms', 'cookies'];
+export const VALID_PAGE_ROUTES = ['support', 'about', 'skills', 'resume', 'privacy', 'terms', 'cookies'];
 
 /**
  * Normalize URL pathname by collapsing redundant slashes and stripping trailing slashes.

@@ -818,3 +818,28 @@ html[data-theme-transition='active'] *::after {
   opacity: 0.95;
 }
 
+/* Global print hygiene for clean Save-as-PDF resume exports */
+@media print {
+  .navbar-header,
+  .navbar-spacer,
+  .mobile-bottom-nav-root,
+  .mobile-nav-backdrop,
+  .bending-page-nav,
+  .dot-grid-spotlight-canvas,
+  .scroll-vignette-top,
+  .scroll-vignette-bottom,
+  .footer-section,
+  .app-toast-container {
+    display: none !important;
+  }
+
+  html,
+  body,
+  .bg-schematic-grid {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
+    min-height: auto !important;
+  }
+}
+

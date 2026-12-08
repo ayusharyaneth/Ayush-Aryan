@@ -1,0 +1,98 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { VALID_PAGE_ROUTES, resolveRoute } from '../src/utils/routing.js';
+import { portfolioData } from '../src/data/portfolioData.js';
+
+const root = process.cwd();
+const read = (relPath) => fs.readFileSync(path.join(root, relPath), 'utf8');
+
+test('Resume route is registered and resolves cleanly', () => {
+  assert.ok(VALID_PAGE_ROUTES.includes('resume'), 'Expected resume in VALID_PAGE_ROUTES');
+  assert.deepEqual(resolveRoute('/resume', ''), { view: 'resume', section: '' });
+  assert.deepEqual(resolveRoute('/Resume/', ''), { view: 'resume', section: '' });
+  assert.deepEqual(resolveRoute('/', '#resume'), { view: 'resume', section: '' });
+});
+
+test('Resume navigation link is ordered Home -> About -> Skills -> Resume -> Support everywhere', () => {
+  const navbar = read('src/layouts/Navbar.jsx');
+  const mobileNav = read('src/layouts/MobileBottomNav.jsx');
+  const cmdPalette = read('src/features/command-palette/CommandPalette.jsx');
+  const app = read('src/App.jsx');
+
+  // Desktop Navbar exact link order
+  const navOrder = ['home', 'about', 'skills', 'resume', 'support'];
+  let prevIndex = -1;
+  for (const key of navOrder) {
+    const marker = `navItemRefs.current['${key}']`;
+    const idx = navbar.indexOf(marker);
+    assert.ok(idx > prevIndex, `Expected Navbar link '${key}' in exact sequence`);
+    prevIndex = idx;
+  }
+
+  // MobileBottomNav NAV_ITEMS exact order & click handling
+  const mobileBlock = mobileNav.match(/const NAV_ITEMS = \[([\s\S]*?)\];/);
+  assert.ok(mobileBlock, 'Expected NAV_ITEMS in MobileBottomNav.jsx');
+  const ids = [...mobileBlock[1].matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(ids, ['top', 'about', 'skills', 'resume', 'support']);
+  assert.match(mobileNav, /targetId === 'resume'/);
+  assert.match(mobileNav, /if \(view === 'resume'\) return RESUME_SECTIONS;/);
+
+  // CommandPalette & App wiring
+  assert.match(cmdPalette, /id:\s*'nav-resume'/);
+  assert.match(cmdPalette, /onNavigate\?\.\('resume'\)/);
+  assert.match(app, /'resume'/);
+  assert.match(app, /<ResumePage/);
+});
+
+test('Resume data contains only verified portfolio facts and omits unverified credentials', () => {
+  const resume = portfolioData.resume;
+  assert.ok(resume, 'Expected portfolioData.resume');
+  assert.equal(resume.website, 'https://ayusharyan.in');
+  assert.equal(resume.education?.[0]?.location, 'Uttarakhand, India');
+  assert.match(resume.education?.[0]?.qualification || '', /B\.Pharm/);
+  assert.deepEqual(resume.certifications, []);
+
+  // Ensure dormant mock strings are excluded from verified resume content
+  const serialized = JSON.stringify(resume);
+  for (const forbidden of ['Linear Dynamics', 'Supabase Partner Labs', 'Stripe', 'Forbes', 'CGPA', 'WWDC']) {
+    assert.ok(!serialized.includes(forbidden), `Resume data must not include unverified string '${forbidden}'`);
+  }
+});
+
+test('ResumePage renders structured sections, BendingPageNav, and print-to-PDF support without fabricated PDF', () => {
+  const jsx = read('src/pages/resume/ResumePage.jsx');
+  const css = read('src/pages/resume/ResumePage.css');
+  const indexCss = read('src/styles/index.css');
+  const mobileNav = read('src/layouts/MobileBottomNav.jsx');
+
+  // Interactive page navigation rail matches page section anchors
+  for (const sectionId of [
+    'resume-overview',
+    'resume-summary',
+    'resume-education',
+    'resume-experience',
+    'resume-projects',
+    'resume-skills',
+    'resume-contact'
+  ]) {
+    assert.match(jsx, new RegExp(`id="${sectionId}"`), `Missing section anchor '${sectionId}' in ResumePage`);
+    assert.match(mobileNav, new RegExp(`id:\\s*'${sectionId}'`), `Missing mobile section '${sectionId}' in RESUME_SECTIONS`);
+  }
+  assert.match(jsx, /<BendingPageNav\s+sections=\{resumeSections\}/);
+
+  // Download Resume uses browser Save-as-PDF print workflow (no fabricated .pdf link)
+  assert.match(jsx, /Download Resume/);
+  assert.match(jsx, /window\.print\(\)/);
+  assert.doesNotMatch(jsx, /\.pdf['"]/i);
+
+  // Empty certifications section is guarded cleanly
+  assert.match(jsx, /certificationsList\.length > 0/);
+
+  // Print CSS hides UI chrome cleanly and styles crisp white document margins
+  assert.match(indexCss, /@media print[\s\S]*\.navbar-header[\s\S]*\.mobile-bottom-nav-root[\s\S]*display:\s*none\s*!important;/);
+  assert.match(css, /@page\s*\{/);
+  assert.match(css, /@media print\s*\{/);
+  assert.match(css, /break-inside:\s*avoid;/);
+});

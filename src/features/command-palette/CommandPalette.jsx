@@ -8,7 +8,7 @@ import {
   // Layers,
   Mail,
   // Calendar,
-  // FileText,
+  FileText,
   Moon,
   Sun,
   Volume2,
@@ -72,6 +72,17 @@ export default function CommandPalette({
       icon: Wrench,
       run: () => {
         onNavigate?.('skills');
+        setIsOpen(false);
+      }
+    },
+    {
+      category: 'Navigation',
+      id: 'nav-resume',
+      title: 'Jump to Resume',
+      subtitle: 'Online CV, education, skills, projects & Save as PDF',
+      icon: FileText,
+      run: () => {
+        onNavigate?.('resume');
         setIsOpen(false);
       }
     },
