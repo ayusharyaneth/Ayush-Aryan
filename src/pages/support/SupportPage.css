@@ -411,39 +411,134 @@
 
 /* 3. Why It Helps + Closing Links */
 .support-prose {
-  margin: 0 0 16px 0;
+  margin: 0 0 18px 0;
   font-family: var(--font-body);
   font-size: 0.94rem;
   line-height: 1.7;
   color: var(--text-secondary);
 }
 
-.support-closing-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+.support-why-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+  margin-bottom: 14px;
 }
 
-.support-nav-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 13px;
+.support-why-pillar {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 13px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-primary);
+  border: 1px dashed var(--border-dashed);
   background: var(--bg-card);
+  min-width: 0;
+}
+
+.support-why-pillar-num {
+  font-family: var(--font-family-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.support-why-pillar-title {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.support-why-pillar-detail {
+  font-family: var(--font-body);
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.support-closing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.support-closing-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-surface);
   color: var(--text-secondary);
   font-family: var(--font-body);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 500;
-  transition: all var(--duration-fast) var(--ease-smooth);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-smooth),
+    color var(--duration-fast) var(--ease-smooth),
+    background-color var(--duration-fast) var(--ease-smooth);
 }
 
-.support-nav-pill:hover {
+.support-closing-card-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.support-closing-icon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: color var(--duration-fast) var(--ease-smooth);
+}
+
+.support-closing-arrow {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition:
+    color var(--duration-fast) var(--ease-smooth),
+    transform var(--duration-fast) var(--ease-spring);
+}
+
+.support-closing-card:hover,
+.support-closing-card:focus-visible {
   border-color: var(--accent);
   color: var(--text-primary);
   background: var(--bg-card-hover);
+  outline: none;
+}
+
+.support-closing-card:hover .support-closing-icon,
+.support-closing-card:focus-visible .support-closing-icon,
+.support-closing-card:hover .support-closing-arrow,
+.support-closing-card:focus-visible .support-closing-arrow {
+  color: var(--accent);
+}
+
+.support-closing-card:hover .support-closing-arrow {
+  transform: translate(1.5px, -1.5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .support-closing-card,
+  .support-closing-icon,
+  .support-closing-arrow {
+    transition: none !important;
+  }
+
+  .support-closing-card:hover .support-closing-arrow {
+    transform: none;
+  }
 }
 
 /* Responsive */
@@ -459,7 +554,16 @@
   }
 
   .support-quick-grid,
-  .support-select-row-networks {
+  .support-select-row-networks,
+  .support-why-pillars {
     grid-template-columns: 1fr;
+  }
+
+  .support-closing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .support-closing-card.is-featured {
+    grid-column: 1 / -1;
   }
 }

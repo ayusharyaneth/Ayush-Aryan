@@ -158,6 +158,10 @@ test('CaseStudyModal and HeroSection QR modal expose dialog ARIA roles and focus
   assert.match(aboutPage, /<EmailShowcase/);
   assert.match(aboutPage, /05 \/ Connect/);
   assert.match(aboutPage, /about-connect-grid/);
+
+  const supportPage = read('src/pages/support/SupportPage.jsx');
+  assert.match(supportPage, /support-why-pillars/);
+  assert.match(supportPage, /support-closing-grid/);
 });
 
 test('Navbar maintains stable layout grouping and syncs active indicator across font changes', () => {

@@ -29,6 +29,12 @@ const SUPPORT_SECTIONS = [
   { id: 'support-why', label: 'Why It Helps' }
 ];
 
+const SUPPORT_ALLOCATIONS = [
+  { num: '01', title: 'Infrastructure', detail: 'Domains & VPS testing' },
+  { num: '02', title: 'API Credits', detail: 'Security & AI endpoints' },
+  { num: '03', title: 'Maintenance', detail: 'Time & open updates' }
+];
+
 export default function SupportPage({
   supportData = {},
   showToast,
@@ -435,6 +441,9 @@ export default function SupportPage({
               <h2 id="support-why-heading" className="support-band-heading">
                 Keeping tools open.
               </h2>
+              <p className="support-band-note">
+                Direct backing for independent open-source utilities.
+              </p>
             </div>
 
             <div className="support-band-content">
@@ -442,41 +451,57 @@ export default function SupportPage({
                 Contributions go directly toward domain and VPS testing costs, API credits, and time spent maintaining open-source utilities alongside my B.Pharm studies.
               </p>
 
-              <div className="support-closing-links">
+              <div className="support-why-pillars">
+                {SUPPORT_ALLOCATIONS.map((item) => (
+                  <div key={item.num} className="support-why-pillar">
+                    <span className="support-why-pillar-num">{item.num}</span>
+                    <span className="support-why-pillar-title">{item.title}</span>
+                    <span className="support-why-pillar-detail">{item.detail}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="support-closing-grid">
                 <a
                   href="https://github.com/ayusharyaneth"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="support-nav-pill"
+                  className="support-closing-card is-featured"
                   onClick={() => sound.playClick()}
                 >
-                  <GithubIcon size={14} />
-                  <span>Star on GitHub</span>
-                  <ArrowUpRight size={13} />
+                  <span className="support-closing-card-main">
+                    <GithubIcon size={14} className="support-closing-icon" />
+                    <span>Star on GitHub</span>
+                  </span>
+                  <ArrowUpRight size={13} className="support-closing-arrow" aria-hidden="true" />
                 </a>
 
                 <button
                   type="button"
-                  className="support-nav-pill"
+                  className="support-closing-card"
                   onClick={() => {
                     sound.playClick();
                     onNavigate?.('about');
                   }}
                 >
-                  <span>About Me</span>
-                  <ArrowRight size={13} />
+                  <span className="support-closing-card-main">
+                    <span>About Me</span>
+                  </span>
+                  <ArrowRight size={13} className="support-closing-arrow" aria-hidden="true" />
                 </button>
 
                 <button
                   type="button"
-                  className="support-nav-pill"
+                  className="support-closing-card"
                   onClick={() => {
                     sound.playClick();
                     onNavigate?.('skills');
                   }}
                 >
-                  <span>Skills &amp; Tooling</span>
-                  <ArrowRight size={13} />
+                  <span className="support-closing-card-main">
+                    <span>Skills &amp; Tooling</span>
+                  </span>
+                  <ArrowRight size={13} className="support-closing-arrow" aria-hidden="true" />
                 </button>
               </div>
             </div>
