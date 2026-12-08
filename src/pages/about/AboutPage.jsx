@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Mail } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { GithubIcon, TwitterIcon, TelegramIcon, LinkedinIcon } from '../../components/Icons';
 import { ScrollReveal } from '../../components/ScrollReveal';
 import BendingPageNav from '../../components/BendingPageNav';
+import EmailShowcase from '../../components/EmailShowcase';
 import { sound } from '../../utils/soundEffects';
 import './AboutPage.css';
 
@@ -19,9 +20,9 @@ export default function AboutPage({
   aboutData,
   personal = {},
   onCopyEmail,
+  showToast,
   onNavigate
 }) {
-  const [emailCopied, setEmailCopied] = useState(false);
   const [activeInterestIdx, setActiveInterestIdx] = useState(0);
   const frameRef = useRef(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -54,13 +55,6 @@ export default function AboutPage({
       x: e.clientX - rect.left,
       y: e.clientY - rect.top
     });
-  };
-
-  const handleEmailClick = () => {
-    sound.playSuccess();
-    onCopyEmail?.(email);
-    setEmailCopied(true);
-    setTimeout(() => setEmailCopied(false), 2000);
   };
 
   return (
@@ -247,46 +241,54 @@ export default function AboutPage({
         </section>
       </ScrollReveal>
 
-      {/* Band 4: Minimal Closing Connect Bar */}
+      {/* Band 4: Editorial Closing Connect Section */}
       <ScrollReveal variant="fade-up" distance={18} duration={0.55}>
         <section id="about-connect" className="about-connect-band" aria-labelledby="about-connect-heading">
-          <div className="about-connect-copy">
-            <span className="about-eyebrow">04 / Connect</span>
+          <div className="about-connect-intro">
+            <span className="about-eyebrow">05 / Connect</span>
             <h2 id="about-connect-heading" className="about-connect-heading">
-              Say hello or explore my work.
+              Say hello or <span className="about-connect-heading-serif">explore my work.</span>
             </h2>
             <p className="about-connect-sub">
               Always open to chatting about Android tools, Linux, personal finance, or Web3.
             </p>
           </div>
 
-          <div className="about-connect-actions">
-            <button
-              type="button"
-              className="about-connect-link primary"
-              onClick={handleEmailClick}
-            >
-              {emailCopied ? <Check size={14} /> : <Mail size={14} />}
-              <span>{emailCopied ? 'Copied email' : email}</span>
-            </button>
+          <div className="about-connect-panel">
+            <div className="about-connect-group">
+              <span className="about-connect-label">Direct Email</span>
+              <EmailShowcase
+                email={email}
+                onCopyEmail={onCopyEmail}
+                showToast={showToast}
+                className="about-email-showcase"
+              />
+            </div>
 
-            {socialLinks.map((item) => {
-              const Icon = item.icon;
-              return (
-                <a
-                  key={item.name}
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="about-connect-link"
-                  onClick={() => sound.playClick()}
-                >
-                  <Icon size={14} />
-                  <span>{item.name}</span>
-                  <ArrowUpRight size={13} />
-                </a>
-              );
-            })}
+            <div className="about-connect-group">
+              <span className="about-connect-label">Elsewhere</span>
+              <div className="about-connect-grid">
+                {socialLinks.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <a
+                      key={item.name}
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="about-connect-link"
+                      onClick={() => sound.playClick()}
+                    >
+                      <span className="about-connect-link-main">
+                        <Icon size={14} className="about-connect-icon" />
+                        <span>{item.name}</span>
+                      </span>
+                      <ArrowUpRight size={13} className="about-connect-arrow" aria-hidden="true" />
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </section>
       </ScrollReveal>

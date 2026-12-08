@@ -433,6 +433,7 @@ export default function App() {
             aboutData={portfolioData.about}
             personal={portfolioData.personal}
             onCopyEmail={handleCopyEmail}
+            showToast={showToast}
             onNavigate={navigateTo}
           />
         ) : currentView === 'skills' ? (
