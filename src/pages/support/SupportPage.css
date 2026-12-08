@@ -558,24 +558,29 @@
     grid-template-columns: 1fr;
   }
 
+  #support-why .support-band-note {
+    display: none;
+  }
+
   .support-why-pillars {
     grid-template-columns: 1fr;
     gap: 0;
-    border-top: 1px dashed var(--border-dashed);
-    border-bottom: 1px dashed var(--border-dashed);
-    margin-bottom: 18px;
+    border: 1px dashed var(--border-dashed);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    padding: 2px 14px;
+    margin-bottom: 14px;
   }
 
   .support-why-pillar {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: 22px auto minmax(0, 1fr);
     align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    padding: 10px 2px;
+    gap: 8px;
+    padding: 10px 0;
     border: none;
-    border-radius: 0;
     border-bottom: 1px dashed var(--border-dashed);
+    border-radius: 0;
     background: transparent;
   }
 
@@ -583,23 +588,20 @@
     border-bottom: none;
   }
 
-  .support-why-pillar-num {
-    flex-shrink: 0;
-  }
-
-  .support-why-pillar-title {
-    margin-right: auto;
-  }
-
   .support-why-pillar-detail {
     text-align: right;
   }
 
   .support-closing-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .support-closing-card {
+    padding: 11px 14px;
   }
 
   .support-closing-card.is-featured {
-    grid-column: 1 / -1;
+    grid-column: auto;
   }
 }
