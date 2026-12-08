@@ -6,7 +6,7 @@ import path from 'node:path';
 const root = process.cwd();
 const read = (relPath) => fs.readFileSync(path.join(root, relPath), 'utf8');
 
-test('PageTransition coordinates sequential exit-then-enter motion with reduced-motion and zero blur', () => {
+test('PageTransition coordinates sequential blur-fade motion with reduced-motion and resting layer cleanup', () => {
   const jsx = read('src/components/PageTransition.jsx');
 
   assert.match(jsx, /AnimatePresence\s+mode="wait"\s+initial=\{false\}\s+onExitComplete=\{onExitComplete\}/);
@@ -14,9 +14,9 @@ test('PageTransition coordinates sequential exit-then-enter motion with reduced-
   assert.match(jsx, /useReducedMotion/);
   assert.match(jsx, /EXIT_TRANSITION/);
   assert.match(jsx, /ENTER_TRANSITION/);
-  assert.match(jsx, /opacity:\s*0,\s*y:\s*8/);
-  assert.match(jsx, /opacity:\s*0,\s*y:\s*-6/);
-  assert.doesNotMatch(jsx, /filter:|blur\(/i);
+  assert.match(jsx, /filter:\s*'blur\(5px\)'/);
+  assert.match(jsx, /filter:\s*'blur\(4px\)'/);
+  assert.match(jsx, /transitionEnd:\s*\{\s*filter:\s*'none'\s*\}/);
 });
 
 test('App wires PageTransition inside persistent shell and defers scroll until outgoing exit completes', () => {
