@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, useId } from 'react';
 import {
   ChevronUp,
   ArrowUpRight,
@@ -9,6 +9,13 @@ import { portfolioData } from '../data/portfolioData';
 import { legalDocuments } from '../data/legalData';
 import { sound } from '../utils/soundEffects';
 import { smoothScrollTo, cancelSmoothScroll } from '../utils/smoothScroll';
+import {
+  NECK_GOOEY,
+  buildUpwardNeckGeometry,
+  clamp,
+  lerp,
+  stepSpring
+} from '../utils/liquidNeckPhysics';
 import ThemeToggleButton from '../components/ThemeToggleButton';
 import './MobileBottomNav.css';
 
@@ -17,6 +24,8 @@ const MOBILE_TOP_CLEARANCE = 64; // Account for floating mobile top bar + margin
 const BOUNDARY_HYSTERESIS_PX = 14;
 const PROGRESS_RADIUS = 11;
 const PROGRESS_CIRCUMFERENCE = 2 * Math.PI * PROGRESS_RADIUS;
+const NECK_PANEL_GAP = 12;
+const NECK_STAGE_PAD = 18;
 
 const NAV_ITEMS = [
   { id: 'top', label: 'Home' },
@@ -174,13 +183,38 @@ export default function MobileBottomNav({
     return window.matchMedia(MOBILE_MEDIA_QUERY).matches;
   });
   const [isOpen, setIsOpen] = useState(false);
+  const [isClosingVisual, setIsClosingVisual] = useState(false);
   const [activeSection, setActiveSection] = useState('top');
+
+  const rawId = useId();
+  const clipId = `mobile-neck-clip-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   const isClickScrollingRef = useRef(false);
   const scrollEndTimerRef = useRef(null);
   const clickSeqRef = useRef(0);
   const menuContainerRef = useRef(null);
   const progressBarRef = useRef(null);
+  const pillRef = useRef(null);
+  const triggerBtnRef = useRef(null);
+  const panelRef = useRef(null);
+  const neckStageRef = useRef(null);
+  const clipPathRef = useRef(null);
+  const outlineSvgRef = useRef(null);
+  const rimPathRef = useRef(null);
+  const openedViaKeyRef = useRef(false);
+  const neckStateRef = useRef({
+    open: { x: 0, v: 0 },
+    bridge: { x: 0, v: 0 },
+    recoil: { x: 0, v: 0 },
+    pushed: false,
+    snapped: false,
+    wasJoined: false,
+    reveal: 0,
+    out: 0,
+    rec: [],
+    recT: 0,
+    rewind: null
+  });
 
   const viewSections = useMemo(() => getSectionsForView(currentView), [currentView]);
   const firstSectionId = viewSections[0]?.id || 'top';
@@ -207,6 +241,14 @@ export default function MobileBottomNav({
     viewSections.find((item) => item.id === resolvedActiveSection) || viewSections[0] || NAV_ITEMS[0];
   const isAtTop = resolvedActiveSection === firstSectionId;
   const isMenuOpen = isMobile && isOpen && !isCopiedActive;
+  const isPanelMounted = isMobile && !isCopiedActive && (isMenuOpen || (isClosingVisual && !shouldReduceMotion));
+
+  const closeMenu = useCallback(() => {
+    if (!shouldReduceMotion && isMenuOpen) {
+      setIsClosingVisual(true);
+    }
+    setIsOpen(false);
+  }, [isMenuOpen, shouldReduceMotion]);
 
   // Keep mobile-only observers and DOM strictly inactive on desktop viewports
   useEffect(() => {
@@ -215,6 +257,7 @@ export default function MobileBottomNav({
     const updateMatch = () => {
       setIsMobile(mql.matches);
       if (!mql.matches) {
+        setIsClosingVisual(false);
         setIsOpen(false);
       }
     };
@@ -360,13 +403,16 @@ export default function MobileBottomNav({
 
     const handleOutsideClick = (e) => {
       if (menuContainerRef.current && !menuContainerRef.current.contains(e.target)) {
-        setIsOpen(false);
+        closeMenu();
       }
     };
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        setIsOpen(false);
+        closeMenu();
+        requestAnimationFrame(() => {
+          triggerBtnRef.current?.focus({ preventScroll: true });
+        });
       }
     };
 
@@ -379,12 +425,272 @@ export default function MobileBottomNav({
       document.removeEventListener('touchstart', handleOutsideClick);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isMenuOpen]);
+  }, [isMenuOpen, closeMenu]);
+
+  // Move focus cleanly into menu if opened via keyboard
+  useEffect(() => {
+    if (!isMenuOpen || !openedViaKeyRef.current || !panelRef.current) return;
+    openedViaKeyRef.current = false;
+    const rafId = requestAnimationFrame(() => {
+      const target =
+        panelRef.current?.querySelector('[role="menuitem"][aria-current="page"]') ||
+        panelRef.current?.querySelector('[role="menuitem"]');
+      target?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [isMenuOpen, isPanelMounted]);
+
+  // Liquid Glass "Opening on a neck" upward spring physics & rewind engine
+  useLayoutEffect(() => {
+    if (!isMobile || !isPanelMounted) return;
+
+    const pillEl = pillRef.current;
+    const panelEl = panelRef.current;
+    const stageEl = neckStageRef.current;
+    const clipEl = clipPathRef.current;
+    const outlineEl = outlineSvgRef.current;
+    const rimEl = rimPathRef.current;
+    const triggerEl = triggerBtnRef.current;
+
+    if (!pillEl || !panelEl || !stageEl || !clipEl || !outlineEl || !rimEl) return;
+
+    if (shouldReduceMotion) {
+      panelEl.style.setProperty('--glass-items', '99');
+      panelEl.style.setProperty('--glass-out', '1');
+      panelEl.style.setProperty('--glass-gap', '0');
+      panelEl.style.setProperty('--glass-fade', '0.01');
+      panelEl.style.clipPath = '';
+      if (triggerEl) triggerEl.style.transform = '';
+      return;
+    }
+
+    const totalStaggerRows = NAV_ITEMS.length + 1; // 4 items + header
+    const shownThreshold = totalStaggerRows * NECK_GOOEY.itemsGap + NECK_GOOEY.itemsFade;
+    const dims = {
+      pillW: pillEl.offsetWidth || 110,
+      pillH: pillEl.offsetHeight || 44,
+      menuW: panelEl.offsetWidth || 192,
+      menuH: panelEl.offsetHeight || 204
+    };
+
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            if (pillRef.current && panelRef.current) {
+              dims.pillW = pillRef.current.offsetWidth || dims.pillW;
+              dims.pillH = pillRef.current.offsetHeight || dims.pillH;
+              dims.menuW = panelRef.current.offsetWidth || dims.menuW;
+              dims.menuH = panelRef.current.offsetHeight || dims.menuH;
+            }
+          })
+        : null;
+    ro?.observe(pillEl);
+    ro?.observe(panelEl);
+
+    const s = neckStateRef.current;
+    const goal = isMenuOpen ? 1 : 0;
+
+    if (goal === 0 && s.rewind === null && s.rec.length > 1 && s.open.x > 0.004) {
+      let i = s.rec.length - 1;
+      const rested = (f) =>
+        f.open >= 0.995 && f.bridge <= 0.02 && f.reveal >= shownThreshold;
+      while (i > 0 && rested(s.rec[i])) i -= 1;
+      s.rewind = s.rec[Math.min(i + 1, s.rec.length - 1)].t;
+    } else if (goal === 1 && s.rewind !== null) {
+      const at = s.rewind;
+      s.rec = s.rec.filter((f) => f.t <= at);
+      s.recT = at;
+      s.rewind = null;
+      s.open.v = 0;
+      s.bridge.v = 0;
+      s.recoil.v = 0;
+      s.pushed = s.open.x > 0.02;
+    }
+
+    const paintFrame = () => {
+      const geo = buildUpwardNeckGeometry({
+        pillWidth: dims.pillW,
+        pillHeight: dims.pillH,
+        pillRadius: 16,
+        menuWidth: dims.menuW,
+        menuHeight: dims.menuH,
+        menuRadius: 18,
+        gap: NECK_PANEL_GAP,
+        pad: NECK_STAGE_PAD,
+        openX: s.open.x,
+        bridgeX: s.bridge.x,
+        recoilX: s.recoil.x
+      });
+
+      const wStr = `${geo.boxWidth}px`;
+      const hStr = `${geo.boxHeight}px`;
+      if (stageEl.style.width !== wStr) stageEl.style.width = wStr;
+      if (stageEl.style.height !== hStr) stageEl.style.height = hStr;
+      const vb = `0 0 ${geo.boxWidth} ${geo.boxHeight}`;
+      if (outlineEl.getAttribute('viewBox') !== vb) outlineEl.setAttribute('viewBox', vb);
+
+      clipEl.setAttribute('d', geo.path);
+      rimEl.setAttribute('d', geo.path);
+
+      if (triggerEl) {
+        const yPx = Math.abs(geo.trigger.offsetY) > 0.05 ? `${geo.trigger.offsetY.toFixed(2)}px` : '0px';
+        triggerEl.style.transform = yPx === '0px' ? '' : `translate3d(0, ${yPx}, 0)`;
+      }
+
+      const insetTop = Math.max(0, geo.menu.top - geo.menu.restTop);
+      const insetRight = Math.max(0, geo.menu.restLeft + dims.menuW - (geo.menu.left + geo.menu.width));
+      const insetBottom = Math.max(0, geo.menu.restTop + dims.menuH - (geo.menu.top + geo.menu.height));
+      const insetLeft = Math.max(0, geo.menu.left - geo.menu.restLeft);
+      const isSettledOpen = goal === 1 && s.open.x >= 0.996 && s.bridge.x <= 0.01 && Math.abs(s.recoil.x) <= 0.01;
+      const clipStr =
+        !isSettledOpen && (insetTop > 0.25 || insetRight > 0.25 || insetBottom > 0.25 || insetLeft > 0.25)
+          ? `inset(${insetTop.toFixed(1)}px ${insetRight.toFixed(1)}px ${insetBottom.toFixed(1)}px ${insetLeft.toFixed(1)}px round ${geo.menu.radius.toFixed(1)}px)`
+          : '';
+
+      panelEl.style.clipPath = clipStr;
+      panelEl.style.WebkitClipPath = clipStr;
+      panelEl.style.setProperty('--glass-items', Math.min(s.reveal, shownThreshold).toFixed(3));
+      panelEl.style.setProperty('--glass-out', clamp(s.out).toFixed(3));
+      panelEl.style.setProperty('--glass-gap', String(NECK_GOOEY.itemsGap));
+      panelEl.style.setProperty('--glass-fade', String(NECK_GOOEY.itemsFade));
+
+      return geo;
+    };
+
+    let rafId = null;
+    let lastNow = performance.now();
+
+    const stepFrame = (now) => {
+      const dt = Math.min(Math.max((now - lastNow) / 1000, 0.001), 0.05);
+      lastNow = now;
+      let moving = false;
+
+      if (s.rewind !== null) {
+        s.rewind -= dt * (NECK_GOOEY.closeSpeed / NECK_GOOEY.openSpeed);
+        s.out = Math.max(0, s.out - dt / NECK_GOOEY.listOutDuration);
+        if (s.rewind <= 0) {
+          s.rewind = null;
+          s.rec = [];
+          s.open = { x: 0, v: 0 };
+          s.bridge = { x: 0, v: 0 };
+          s.recoil = { x: 0, v: 0 };
+          s.pushed = false;
+          s.snapped = false;
+          s.wasJoined = false;
+          s.reveal = 0;
+          s.out = 0;
+          paintFrame();
+          if (triggerEl) triggerEl.style.transform = '';
+          setIsClosingVisual(false);
+          return;
+        }
+        let j = s.rec.length - 2;
+        while (j > 0 && s.rec[j].t > s.rewind) j -= 1;
+        const f0 = s.rec[j];
+        const f1 = s.rec[j + 1];
+        const u = clamp((s.rewind - f0.t) / Math.max(f1.t - f0.t, 1e-4));
+        s.open.x = lerp(f0.open, f1.open, u);
+        s.bridge.x = lerp(f0.bridge, f1.bridge, u);
+        s.recoil.x = lerp(f0.rc, f1.rc, u);
+        s.reveal = lerp(f0.reveal, f1.reveal, u);
+        s.open.v = s.bridge.v = s.recoil.v = 0;
+        s.snapped = f0.snapped;
+        moving = true;
+      } else {
+        const m1 = stepSpring(
+          s.open,
+          goal,
+          { omega: goal ? NECK_GOOEY.openSpeed : NECK_GOOEY.closeSpeed, zeta: goal ? NECK_GOOEY.openDamping : 0.72 },
+          dt
+        );
+        const attached = goal ? s.open.x < NECK_GOOEY.detachAt : true;
+        const m2 = stepSpring(
+          s.bridge,
+          attached ? 1 : 0,
+          { omega: attached || !goal ? NECK_GOOEY.attachOmega : s.snapped ? NECK_GOOEY.letGoOmega : NECK_GOOEY.snapSpeed, zeta: 1 },
+          dt
+        );
+
+        if (goal && !s.pushed && s.open.x > 0.02) {
+          s.pushed = true;
+          s.recoil.v += NECK_GOOEY.kick * 0.45;
+        }
+        if (!goal) {
+          s.pushed = false;
+          s.snapped = false;
+        }
+
+        const m3 = stepSpring(
+          s.recoil,
+          0,
+          { omega: NECK_GOOEY.recoilOmega, zeta: NECK_GOOEY.recoilDamping },
+          dt
+        );
+
+        if (goal) {
+          s.out = 1;
+          if (s.open.x >= NECK_GOOEY.itemsAt) {
+            s.reveal = Math.min(s.reveal + dt, 99);
+          }
+        } else {
+          s.out = Math.max(0, s.out - dt / NECK_GOOEY.listOutDuration);
+          if (s.out <= 0) s.reveal = 0;
+        }
+
+        const stillArriving = goal ? s.reveal < shownThreshold : s.out > 0;
+        moving = m1 || m2 || m3 || stillArriving;
+      }
+
+      const geo = paintFrame();
+      if (s.rewind === null && goal === 1) {
+        if (s.wasJoined && !geo.joined && !s.snapped) {
+          s.snapped = true;
+          s.recoil.v += NECK_GOOEY.kick;
+        }
+        s.wasJoined = geo.joined;
+        if (moving && s.rec.length < 1500) {
+          s.recT += dt;
+          s.rec.push({
+            t: s.recT,
+            open: s.open.x,
+            bridge: s.bridge.x,
+            rc: s.recoil.x,
+            reveal: s.reveal,
+            snapped: s.snapped
+          });
+        }
+      }
+
+      if (goal === 0 && s.rewind === null && s.open.x <= 0.002) {
+        s.open = { x: 0, v: 0 };
+        s.bridge = { x: 0, v: 0 };
+        s.recoil = { x: 0, v: 0 };
+        s.rec = [];
+        s.reveal = 0;
+        s.out = 0;
+        if (triggerEl) triggerEl.style.transform = '';
+        setIsClosingVisual(false);
+        return;
+      }
+
+      if (moving) {
+        rafId = requestAnimationFrame(stepFrame);
+      }
+    };
+
+    paintFrame();
+    rafId = requestAnimationFrame(stepFrame);
+
+    return () => {
+      ro?.disconnect();
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [isMobile, isPanelMounted, isMenuOpen, shouldReduceMotion]);
 
   // Navigation menu selection handler
   const handleSelectSection = useCallback((targetId) => {
     sound.playClick();
-    setIsOpen(false);
+    closeMenu();
 
     if (targetId === 'support' || targetId === 'about' || targetId === 'skills') {
       isClickScrollingRef.current = false;
@@ -451,12 +757,12 @@ export default function MobileBottomNav({
     if (window.history && window.history.replaceState) {
       window.history.replaceState(null, '', `#${targetId}`);
     }
-  }, [currentView, onNavigate]);
+  }, [currentView, onNavigate, closeMenu]);
 
   // Scroll to top button handler (scrolls to top of active route cleanly)
   const handleScrollToTop = useCallback(() => {
     sound.playClick();
-    setIsOpen(false);
+    closeMenu();
     isClickScrollingRef.current = true;
     const seq = ++clickSeqRef.current;
     setActiveSection(firstSectionId);
@@ -475,12 +781,39 @@ export default function MobileBottomNav({
     if (window.history && window.history.replaceState) {
       window.history.replaceState(null, '', window.location.pathname);
     }
-  }, [firstSectionId]);
+  }, [firstSectionId, closeMenu]);
 
   // Toggle expandable menu
-  const handleToggleMenu = useCallback(() => {
+  const handleToggleMenu = useCallback((e) => {
     sound.playClick();
-    setIsOpen((prev) => !prev);
+    if (isMenuOpen) {
+      closeMenu();
+      return;
+    }
+    if (e?.detail === 0) {
+      openedViaKeyRef.current = true;
+    }
+    setIsClosingVisual(false);
+    setIsOpen(true);
+  }, [isMenuOpen, closeMenu]);
+
+  const handleMenuKeyDown = useCallback((e) => {
+    const items = panelRef.current ? Array.from(panelRef.current.querySelectorAll('[role="menuitem"]')) : [];
+    if (!items.length) return;
+    const idx = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      items[(idx + 1) % items.length]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(idx - 1 + items.length) % items.length]?.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      items[0]?.focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      items[items.length - 1]?.focus();
+    }
   }, []);
 
   const handleToggleTheme = useCallback(() => {
@@ -489,9 +822,9 @@ export default function MobileBottomNav({
 
   const handleOpenSearch = useCallback(() => {
     sound.playClick();
-    setIsOpen(false);
+    closeMenu();
     onOpenCommand?.();
-  }, [onOpenCommand]);
+  }, [onOpenCommand, closeMenu]);
 
   if (!isMobile) return null;
 
@@ -507,7 +840,7 @@ export default function MobileBottomNav({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             className="mobile-nav-backdrop"
-            onClick={() => setIsOpen(false)}
+            onClick={closeMenu}
             aria-hidden="true"
           />
         )}
@@ -519,69 +852,95 @@ export default function MobileBottomNav({
         aria-label="Mobile Bottom Navigation"
         ref={menuContainerRef}
       >
-        {/* Expandable Menu Panel (Centered directly above pill) */}
-        <AnimatePresence>
-          {isMenuOpen && (
-            <motion.div
-              id="mobile-nav-panel"
-              key="mobile-nav-panel"
-              initial={{ opacity: 0, x: '-50%', y: 16, scale: 0.88, filter: 'blur(10px)' }}
-              animate={{ opacity: 1, x: '-50%', y: 0, scale: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, x: '-50%', y: 16, scale: 0.88, filter: 'blur(10px)' }}
-              transition={{ type: 'spring', stiffness: 450, damping: 26, mass: 0.9 }}
-              style={{ left: '50%', transformOrigin: 'bottom center' }}
-              className="mobile-nav-menu-panel"
-              role="menu"
-            >
-              <div className="mobile-nav-menu-header">
-                <span className="mobile-nav-menu-header-label">Navigation</span>
-                <span className="mobile-nav-menu-header-dot" />
-              </div>
-
-              {NAV_ITEMS.map((item) => {
-                const isActive = activePageId === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => handleSelectSection(item.id)}
-                    onMouseEnter={() => sound.playHover()}
-                    className={`mobile-nav-menu-item ${isActive ? 'active' : ''}`}
-                    role="menuitem"
-                    aria-current={isActive ? 'page' : undefined}
-                  >
-                    <div className="mobile-nav-menu-item-left">
-                      {isActive ? (
-                        <span className="mobile-nav-item-active-dot" />
-                      ) : (
-                        <span className="mobile-nav-item-inactive-bullet" />
-                      )}
-                      <span>{item.label}</span>
-                    </div>
-
-                    {item.hasArrow && (
-                      <span className="mobile-nav-menu-item-badge">
-                        <ArrowUpRight size={13} />
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Dock Navigation Row: Selector Pill | Search | Scroll-to-Top | Theme Toggle */}
+        {/* Dock Navigation Row: Selector Pill (with upward Liquid Neck Menu) | Search | Scroll-to-Top | Theme Toggle */}
         <div className="mobile-dock-row">
           <div className="mobile-nav-pill-wrapper">
-            <div className="mobile-nav-pill">
+            {isPanelMounted && !shouldReduceMotion && (
+              <div ref={neckStageRef} className="mobile-neck-stage" aria-hidden="true">
+                <svg className="mobile-neck-defs" width="0" height="0">
+                  <defs>
+                    <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
+                      <path ref={clipPathRef} />
+                    </clipPath>
+                  </defs>
+                </svg>
+                <div
+                  className="mobile-neck-glass-fill"
+                  style={{ clipPath: `url(#${clipId})`, WebkitClipPath: `url(#${clipId})` }}
+                />
+                <svg ref={outlineSvgRef} className="mobile-neck-outline">
+                  <path ref={rimPathRef} className="mobile-neck-rim" />
+                </svg>
+              </div>
+            )}
+
+            {isPanelMounted && (
+              <div
+                id="mobile-nav-panel"
+                ref={panelRef}
+                className={`mobile-nav-menu-panel ${shouldReduceMotion ? 'is-reduced-motion' : ''}`}
+                style={{ pointerEvents: isMenuOpen ? 'auto' : 'none' }}
+                role="menu"
+                aria-label="Pages"
+                data-lenis-prevent
+                onKeyDown={handleMenuKeyDown}
+              >
+                <div
+                  className="mobile-nav-menu-header"
+                  style={{ '--glass-i': NAV_ITEMS.length }}
+                >
+                  <span className="mobile-nav-menu-header-label">Navigation</span>
+                  <span className="mobile-nav-menu-header-dot" />
+                </div>
+
+                {NAV_ITEMS.map((item, idx) => {
+                  const isActive = activePageId === item.id;
+                  const upwardOrder = NAV_ITEMS.length - 1 - idx;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelectSection(item.id)}
+                      onMouseEnter={() => sound.playHover()}
+                      style={{ '--glass-i': upwardOrder }}
+                      className={`mobile-nav-menu-item ${isActive ? 'active' : ''}`}
+                      role="menuitem"
+                      aria-current={isActive ? 'page' : undefined}
+                    >
+                      <div className="mobile-nav-menu-item-left">
+                        {isActive ? (
+                          <span className="mobile-nav-item-active-dot" />
+                        ) : (
+                          <span className="mobile-nav-item-inactive-bullet" />
+                        )}
+                        <span>{item.label}</span>
+                      </div>
+
+                      {item.hasArrow && (
+                        <span className="mobile-nav-menu-item-badge">
+                          <ArrowUpRight size={13} />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div
+              ref={pillRef}
+              className={`mobile-nav-pill ${isPanelMounted && !shouldReduceMotion ? 'is-neck-active' : ''}`}
+            >
               {/* Section Name & Menu Trigger */}
               <button
+                ref={triggerBtnRef}
                 type="button"
                 onClick={handleToggleMenu}
                 onMouseEnter={() => sound.playHover()}
                 className="mobile-nav-trigger-btn"
                 aria-expanded={isMenuOpen}
                 aria-controls="mobile-nav-panel"
+                aria-haspopup="menu"
                 aria-label={`Current section: ${activeItem.label}. Tap to open navigation menu.`}
               >
                 <AnimatePresence mode="popLayout" initial={false}>

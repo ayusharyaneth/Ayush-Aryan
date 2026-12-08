@@ -4,6 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { legalDocuments } from '../src/data/legalData.js';
 import { portfolioData } from '../src/data/portfolioData.js';
+import {
+  NECK_GOOEY,
+  buildUpwardNeckGeometry,
+  stepSpring
+} from '../src/utils/liquidNeckPhysics.js';
 
 const root = process.cwd();
 const read = (relPath) => fs.readFileSync(path.join(root, relPath), 'utf8');
@@ -126,4 +131,82 @@ test('Mobile route navigation commits immediately without CascadePageTransition 
   assert.doesNotMatch(app, /shouldAnimateMobileRouteSwitch/);
   assert.match(app, /navigateTo[\s\S]*commitRouteTransition\(view, targetSection, true\)/);
   assert.match(app, /handleLocationChange[\s\S]*commitRouteTransition\(nextView, hashSection, false\)/);
+});
+
+test('MobileBottomNav implements upward Liquid Glass neck expansion anchored to page selector pill', () => {
+  const mobileNav = read('src/layouts/MobileBottomNav.jsx');
+  const mobileCss = read('src/layouts/MobileBottomNav.css');
+
+  // Engine & upward geometry wiring anchored directly inside mobile-nav-pill-wrapper
+  assert.match(mobileNav, /buildUpwardNeckGeometry/);
+  assert.match(mobileNav, /stepSpring/);
+  assert.match(mobileNav, /mobile-neck-stage/);
+  assert.match(mobileNav, /clipPath id=\{clipId\}/);
+  assert.match(mobileNav, /is-neck-active/);
+  assert.match(mobileNav, /aria-haspopup="menu"/);
+  assert.match(mobileNav, /--glass-i/);
+  assert.match(mobileNav, /triggerBtnRef\.current\?\.focus/);
+  assert.match(mobileNav, /handleMenuKeyDown/);
+
+  assert.match(mobileCss, /\.mobile-nav-pill-wrapper[\s\S]*overflow:\s*visible/);
+  assert.match(mobileCss, /\.mobile-nav-menu-panel[\s\S]*bottom:\s*calc\(100%\s*\+\s*12px\);[\s\S]*left:\s*0;/);
+  assert.match(mobileCss, /\.mobile-neck-glass-fill[\s\S]*backdrop-filter:\s*blur\(22px\)/);
+  assert.match(mobileCss, /\.theme-light \.mobile-neck-glass-fill/);
+  assert.match(mobileCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.mobile-nav-menu-header,\s*\.mobile-nav-menu-item/);
+
+  // Physics unit verification: spring converges cleanly & upward neck forms then snaps detached
+  const spring = { x: 0, v: 0 };
+  for (let i = 0; i < 120; i += 1) {
+    stepSpring(spring, 1, { omega: NECK_GOOEY.openSpeed, zeta: NECK_GOOEY.openDamping }, 1 / 60);
+  }
+  assert.ok(Math.abs(spring.x - 1) < 0.002, 'open spring must converge cleanly to 1');
+
+  const closedGeo = buildUpwardNeckGeometry({
+    pillWidth: 112,
+    pillHeight: 44,
+    menuWidth: 196,
+    menuHeight: 204,
+    openX: 0,
+    bridgeX: 0,
+    recoilX: 0
+  });
+  assert.equal(closedGeo.joined, false);
+
+  const overlapGeo = buildUpwardNeckGeometry({
+    pillWidth: 112,
+    pillHeight: 44,
+    menuWidth: 196,
+    menuHeight: 204,
+    openX: 0.08,
+    bridgeX: 0.96,
+    recoilX: 0.02
+  });
+  assert.equal(overlapGeo.joined, true);
+  assert.match(overlapGeo.path, /^M[\s\S]*C[\s\S]*Z$/);
+
+  const bridgedGeo = buildUpwardNeckGeometry({
+    pillWidth: 112,
+    pillHeight: 44,
+    menuWidth: 196,
+    menuHeight: 204,
+    openX: 0.36,
+    bridgeX: 0.72,
+    recoilX: 0.05
+  });
+  assert.equal(bridgedGeo.joined, true);
+  assert.ok(bridgedGeo.menu.top < bridgedGeo.trigger.top, 'menu must open strictly upward above pill');
+  assert.ok(bridgedGeo.trigger.offsetY < 0, 'trigger must sag subtly upward while tethered');
+  assert.match(bridgedGeo.path, /^M[\s\S]*C[\s\S]*Z$/);
+
+  const detachedGeo = buildUpwardNeckGeometry({
+    pillWidth: 112,
+    pillHeight: 44,
+    menuWidth: 196,
+    menuHeight: 204,
+    openX: 1,
+    bridgeX: 0,
+    recoilX: 0
+  });
+  assert.equal(detachedGeo.joined, false);
+  assert.ok(detachedGeo.menu.top < detachedGeo.trigger.top);
 });

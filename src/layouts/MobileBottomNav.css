@@ -95,16 +95,19 @@
     flex-shrink: 0;
   }
 
-  /* Center Nav Pill */
+  /* Center Nav Pill & Liquid Neck Wrapper */
   .mobile-nav-pill-wrapper {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
+    overflow: visible;
     user-select: none;
   }
 
   .mobile-nav-pill {
+    position: relative;
+    z-index: 2;
     display: flex;
     height: 44px;
     align-items: center;
@@ -118,6 +121,70 @@
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     user-select: none;
+  }
+
+  /* During active neck animation, unified Liquid Glass layer provides glass fill & rim across trigger + neck + menu */
+  .mobile-nav-pill.is-neck-active {
+    overflow: visible;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* Unified Liquid Glass Backdrop & Specular Rim Stage */
+  .mobile-neck-stage {
+    position: absolute;
+    left: -18px;
+    bottom: -18px;
+    z-index: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 18px 38px rgba(0, 0, 0, 0.42)) drop-shadow(0 3px 10px rgba(0, 0, 0, 0.16));
+  }
+
+  .theme-light .mobile-neck-stage {
+    filter: drop-shadow(0 16px 34px rgba(0, 0, 0, 0.12)) drop-shadow(0 3px 10px rgba(0, 0, 0, 0.05));
+  }
+
+  .mobile-neck-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .mobile-neck-glass-fill {
+    position: absolute;
+    inset: 0;
+    background: rgba(16, 16, 20, 0.86);
+    backdrop-filter: blur(22px) saturate(1.45);
+    -webkit-backdrop-filter: blur(22px) saturate(1.45);
+  }
+
+  .theme-light .mobile-neck-glass-fill {
+    background: rgba(255, 255, 255, 0.86);
+  }
+
+  .mobile-neck-outline {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .mobile-neck-rim {
+    fill: rgba(255, 255, 255, 0.025);
+    stroke: rgba(255, 255, 255, 0.15);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .theme-light .mobile-neck-rim {
+    fill: rgba(255, 255, 255, 0.12);
+    stroke: rgba(0, 0, 0, 0.11);
   }
 
   /* Standalone Center Scroll-to-top / Progress Button */
@@ -191,37 +258,54 @@
     color: var(--accent, #38bdf8);
   }
 
-  /* Expandable Menu Panel (Popup above pill) */
+  /* Expandable Liquid Neck Menu Panel (Anchored directly above trigger pill) */
   .mobile-nav-menu-panel {
     position: absolute;
-    bottom: calc(100% + 8px);
-    left: 50%;
-    transform: translateX(-50%);
+    bottom: calc(100% + 12px);
+    left: 0;
     display: flex;
-    min-width: 180px;
-    max-width: calc(100vw - 32px);
+    min-width: max(192px, 100%);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 110px - env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
     flex-direction: column;
     gap: 2px;
     border-radius: 18px;
-    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
-    background: var(--bg-card, rgba(16, 16, 20, 0.94));
+    border: none;
+    background: transparent;
     padding: 6px;
+    opacity: var(--glass-out, 0);
+    user-select: none;
+    z-index: 3;
+  }
+
+  .mobile-nav-menu-panel.is-reduced-motion {
+    opacity: 1;
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+    background: rgba(16, 16, 20, 0.92);
     box-shadow: 0 20px 48px -8px rgba(0, 0, 0, 0.4),
                 0 0 0 1px rgba(255, 255, 255, 0.05);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
-    user-select: none;
-    z-index: 995;
   }
 
-  /* Menu Header inside panel */
+  .theme-light .mobile-nav-menu-panel.is-reduced-motion {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(0, 0, 0, 0.1);
+    box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.14);
+  }
+
+  /* Menu Header inside panel (emerges in sequence with --glass-i) */
   .mobile-nav-menu-header {
+    --glass-in: clamp(0, calc((var(--glass-items, 0) - var(--glass-i, 0) * var(--glass-gap, 0.055)) / var(--glass-fade, 0.2)), 1);
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 6px 10px 4px;
     border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
     margin-bottom: 4px;
+    opacity: var(--glass-in);
+    transform: translate3d(0, calc((1 - var(--glass-in)) * 6px), 0);
   }
 
   .mobile-nav-menu-header-label {
@@ -242,6 +326,7 @@
 
   /* Menu Item Button */
   .mobile-nav-menu-item {
+    --glass-in: clamp(0, calc((var(--glass-items, 0) - var(--glass-i, 0) * var(--glass-gap, 0.055)) / var(--glass-fade, 0.2)), 1);
     position: relative;
     display: flex;
     align-items: center;
@@ -256,9 +341,10 @@
     font-size: 13.5px;
     font-weight: 500;
     color: var(--text-secondary, #94a3b8);
+    opacity: var(--glass-in);
+    transform: translate3d(0, calc((1 - var(--glass-in)) * 6px), 0);
     transition: background-color 0.15s ease,
-                color 0.15s ease,
-                transform 0.15s ease;
+                color 0.15s ease;
     outline: none;
     -webkit-tap-highlight-color: transparent;
   }
@@ -314,5 +400,11 @@
   .mobile-progress-bar {
     transition: none !important;
     animation: none !important;
+  }
+
+  .mobile-nav-menu-header,
+  .mobile-nav-menu-item {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
