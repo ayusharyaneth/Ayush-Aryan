@@ -156,7 +156,7 @@ export default function ProjectsSection({ projects = [], onSelectProject }) {
             <div>
               <div className="work-eyebrow">01 / SELECTED WORK</div>
               <h2 className="work-heading">
-                <span className="work-heading-serif">Built in the open.</span>
+                Built <span className="work-heading-serif">in the open.</span>
               </h2>
             </div>
 
