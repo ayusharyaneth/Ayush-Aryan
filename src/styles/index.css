@@ -280,20 +280,28 @@ h1, h2, h3, h4 {
 .work-heading-serif,
 .contact-heading-serif,
 .about-connect-heading-serif,
-.skills-evidence-heading-accent {
+.skills-evidence-heading-accent,
+.legal-headline-underline {
   position: relative;
   display: inline-block;
   font-family: var(--font-heading);
   font-style: normal;
+  padding-bottom: 0.14em;
+}
+
+.work-heading-serif,
+.contact-heading-serif,
+.about-connect-heading-serif,
+.skills-evidence-heading-accent {
   font-weight: 600;
   color: var(--accent);
-  padding-bottom: 0.14em;
 }
 
 .work-heading-serif::after,
 .contact-heading-serif::after,
 .about-connect-heading-serif::after,
-.skills-evidence-heading-accent::after {
+.skills-evidence-heading-accent::after,
+.legal-headline-underline::after {
   content: "";
   position: absolute;
   left: 0;

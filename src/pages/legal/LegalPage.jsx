@@ -101,7 +101,9 @@ export default function LegalPage({ doc, onNavigate, onCopyEmail, showToast }) {
               </span>
             </div>
 
-            <h1 className="legal-headline">{doc.title}</h1>
+            <h1 className="legal-headline">
+              <span className="legal-headline-underline">{doc.title}</span>
+            </h1>
             <p className="legal-intro">{doc.intro}</p>
 
             <div className="legal-meta-row">
