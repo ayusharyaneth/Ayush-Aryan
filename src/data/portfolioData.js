@@ -139,8 +139,8 @@ export const portfolioData = {
           { name: "Node.js", note: "Bot backends & streaming APIs" },
           { name: "JavaScript", note: "Interactive web apps & scripting" },
           { name: "TypeScript", note: "DroidScan bot & typed workflows" },
-          { name: "HTML5 & CSS3", note: "Responsive layouts & design tokens" },
-          { name: "React & Vite", note: "Component UI & personal portfolio" }
+          { name: "React & Vite", note: "Component UI & personal portfolio" },
+          { name: "HTML5 & CSS3", note: "Responsive layouts & design tokens" }
         ]
       },
       {
@@ -168,8 +168,8 @@ export const portfolioData = {
           { name: "Financial Audits", note: "Reviewing records & financial accuracy" },
           { name: "Project Planning", note: "Roadmaps, timelines & deliverables" },
           { name: "Financial Research", note: "Market research & asset analysis" },
-          { name: "Project Management", note: "Coordinating scope & execution" },
           { name: "Technical Analysis", note: "Charting & market structure" },
+          { name: "Project Management", note: "Coordinating scope & execution" },
           { name: "Data Interpretation", note: "Translating datasets into clear insights" },
           { name: "Research & Documentation", note: "Structured research & project documentation" }
         ]
