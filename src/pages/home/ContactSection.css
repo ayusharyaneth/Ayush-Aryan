@@ -127,13 +127,6 @@
   margin: 0;
 }
 
-.contact-heading-serif {
-  font-family: var(--font-heading);
-  font-style: normal;
-  font-weight: 600;
-  color: var(--accent);
-}
-
 .contact-statement-text {
   font-family: var(--font-body);
   font-size: 0.93rem;

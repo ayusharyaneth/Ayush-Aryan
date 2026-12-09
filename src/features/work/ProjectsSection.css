@@ -37,13 +37,6 @@
   line-height: 1.15;
 }
 
-.work-heading-serif {
-  font-family: var(--font-heading);
-  font-style: normal;
-  font-weight: 600;
-  color: var(--accent);
-}
-
 /* View Mode Segmented Control */
 .work-view-controls {
   display: flex;
