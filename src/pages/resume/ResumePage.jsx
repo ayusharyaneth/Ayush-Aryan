@@ -537,7 +537,7 @@ export default function ResumePage({
               {/* Independent Experience */}
               {experienceList.length > 0 && (
                 <section id="resume-experience" className="resume-main-section">
-                  <h2 className="resume-section-eyebrow">Independent Work</h2>
+                  <h2 className="resume-section-eyebrow">Work Experience</h2>
                   <div className="resume-entry-list">
                     {experienceList.map((exp, idx) => {
                       const hasHeaderText = Boolean(
@@ -582,7 +582,7 @@ export default function ResumePage({
               {/* Selected Projects */}
               {orderedProjects.length > 0 && (
                 <section id="resume-projects" className="resume-main-section">
-                  <h2 className="resume-section-eyebrow">Selected Projects</h2>
+                  <h2 className="resume-section-eyebrow">Projects</h2>
                   <div className="resume-projects-list">
                     {orderedProjects.map((project, index) => {
                       const liveDemoUrl =
