@@ -146,12 +146,15 @@ export const portfolioData = {
       {
         id: "infrastructure",
         status: "practical",
-        label: "02 / Infrastructure",
+        label: "02 / Tools & Infrastructure",
         navLabel: "Infrastructure",
         items: [
           { name: "Git & GitHub", note: "Version control & GitHub Actions" },
           { name: "Workflow Automation", note: "Drift-free scheduling & CLI scripts" },
-          { name: "AI Automation", note: "LLM integrations & automated workflows" }
+          { name: "AI Automation", note: "LLM integrations & automated workflows" },
+          { name: "Notion", note: "Structured workspaces, notes & docs" },
+          { name: "Microsoft Office", note: "Spreadsheets, reports & presentations" },
+          { name: "Adobe Photoshop", note: "Visual graphics & asset editing" }
         ]
       },
       {
@@ -162,9 +165,13 @@ export const portfolioData = {
         items: [
           { name: "Technical Analysis", note: "Charting & market structure" },
           { name: "Data Analysis", note: "Quantitative data & interpretation" },
-          { name: "Financial Research", note: "Market research & financial audits" },
+          { name: "Data Interpretation", note: "Translating datasets into clear insights" },
+          { name: "Financial Research", note: "Market research & asset analysis" },
+          { name: "Financial Audits", note: "Reviewing records & financial accuracy" },
           { name: "P&L Management", note: "Risk & performance tracking" },
-          { name: "Research & Documentation", note: "Structured research & project planning" }
+          { name: "Project Management", note: "Coordinating scope & execution" },
+          { name: "Project Planning", note: "Roadmaps, timelines & deliverables" },
+          { name: "Research & Documentation", note: "Structured research & project documentation" }
         ]
       },
       {
@@ -176,7 +183,8 @@ export const portfolioData = {
         items: [
           { name: "Personal Finance Technology", note: "Privacy-first expense & goal tracking" },
           { name: "Crypto & Web3 Tooling", note: "On-chain ecosystems & decentralized apps" },
-          { name: "UI/UX Implementation", note: "Typography, motion, and keyboard flows" }
+          { name: "UI/UX Implementation", note: "Typography, motion, and keyboard flows" },
+          { name: "Blogging", note: "Long-form writing on tech & markets" }
         ]
       }
     ],
