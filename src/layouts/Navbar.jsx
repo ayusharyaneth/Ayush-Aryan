@@ -17,6 +17,24 @@ function computeNavProgressTarget(scrollY) {
   return clamped * clamped * (3 - 2 * clamped);
 }
 
+const LEGAL_VIEWS = new Set(['privacy', 'terms', 'cookies']);
+
+const DEFAULT_NAV_ITEMS = [
+  { id: 'home', label: 'Home', href: '/' },
+  { id: 'about', label: 'About', href: '/about' },
+  { id: 'skills', label: 'Skills', href: '/skills' },
+  { id: 'curriculum-vitae', label: 'Curriculum Vitae', href: '/curriculum-vitae' },
+  { id: 'support', label: 'Support', href: '/support' }
+];
+
+const LEGAL_NAV_ITEMS = [
+  { id: 'home', label: 'Home', href: '/' },
+  { id: 'about', label: 'About', href: '/about' },
+  { id: 'privacy', label: 'Privacy', href: '/privacy' },
+  { id: 'terms', label: 'Terms', href: '/terms' },
+  { id: 'cookies', label: 'Cookies', href: '/cookies' }
+];
+
 export default function Navbar({
   theme,
   setTheme,
@@ -57,7 +75,10 @@ export default function Navbar({
     const timer = setTimeout(() => {
       setHasMounted(true);
     }, 50);
-    return () => clearTimeout(timer);
+    const isLegalView = LEGAL_VIEWS.has(currentView);
+  const navItems = isLegalView ? LEGAL_NAV_ITEMS : DEFAULT_NAV_ITEMS;
+
+  return () => clearTimeout(timer);
   }, []);
 
   // Calculate indicator coordinates dynamically using actual DOM rects
@@ -109,7 +130,10 @@ export default function Navbar({
   useLayoutEffect(() => {
     const rafId = requestAnimationFrame(updateIndicatorPosition);
     const timer = setTimeout(updateIndicatorPosition, 360);
-    return () => {
+    const isLegalView = LEGAL_VIEWS.has(currentView);
+  const navItems = isLegalView ? LEGAL_NAV_ITEMS : DEFAULT_NAV_ITEMS;
+
+  return () => {
       cancelAnimationFrame(rafId);
       clearTimeout(timer);
     };
@@ -144,7 +168,10 @@ export default function Navbar({
       updateIndicatorPosition();
     });
 
-    return () => {
+    const isLegalView = LEGAL_VIEWS.has(currentView);
+  const navItems = isLegalView ? LEGAL_NAV_ITEMS : DEFAULT_NAV_ITEMS;
+
+  return () => {
       ro.disconnect();
       window.removeEventListener('resize', handleResize);
       fontSet?.removeEventListener?.('loadingdone', updateIndicatorPosition);
@@ -308,7 +335,10 @@ export default function Navbar({
 
     const timerRef = scrollEndTimerRef;
     const progressState = navProgressRef.current;
-    return () => {
+    const isLegalView = LEGAL_VIEWS.has(currentView);
+  const navItems = isLegalView ? LEGAL_NAV_ITEMS : DEFAULT_NAV_ITEMS;
+
+  return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScrollResize);
       window.removeEventListener('wheel', handleUserScrollInterrupt);
@@ -381,6 +411,9 @@ export default function Navbar({
     }
   };
 
+  const isLegalView = LEGAL_VIEWS.has(currentView);
+  const navItems = isLegalView ? LEGAL_NAV_ITEMS : DEFAULT_NAV_ITEMS;
+
   return (
     <header ref={headerRef} className={`navbar-header ${isScrolled ? 'scrolled' : ''}`}>
       <div className="navbar-pill" ref={pillRef}>
@@ -432,87 +465,32 @@ export default function Navbar({
 
         {/* Section Navigation Links */}
         <nav ref={navRef} className="navbar-nav">
-          <a
-            href="/"
-            onClick={(e) => handleNavClick(e, 'top')}
-            onMouseEnter={() => sound.playHover()}
-            className={`navbar-link ${currentView === 'home' ? 'active' : ''}`}
-          >
-            <span
-              ref={(el) => (navItemRefs.current['home'] = el)}
-              className="navbar-link-text"
+          {navItems.map((item) => (
+            <a
+              key={item.id}
+              href={item.href}
+              onClick={(e) => {
+                if (item.id === 'home') {
+                  handleNavClick(e, 'top');
+                  return;
+                }
+                e.preventDefault();
+                sound.playClick();
+                onNavigate?.(item.id);
+              }}
+              onMouseEnter={() => sound.playHover()}
+              className={`navbar-link ${currentView === item.id ? 'active' : ''}`}
             >
-              Home
-            </span>
-          </a>
-          <a
-            href="/about"
-            onClick={(e) => {
-              e.preventDefault();
-              sound.playClick();
-              onNavigate?.('about');
-            }}
-            onMouseEnter={() => sound.playHover()}
-            className={`navbar-link ${currentView === 'about' ? 'active' : ''}`}
-          >
-            <span
-              ref={(el) => (navItemRefs.current['about'] = el)}
-              className="navbar-link-text"
-            >
-              About
-            </span>
-          </a>
-          <a
-            href="/skills"
-            onClick={(e) => {
-              e.preventDefault();
-              sound.playClick();
-              onNavigate?.('skills');
-            }}
-            onMouseEnter={() => sound.playHover()}
-            className={`navbar-link ${currentView === 'skills' ? 'active' : ''}`}
-          >
-            <span
-              ref={(el) => (navItemRefs.current['skills'] = el)}
-              className="navbar-link-text"
-            >
-              Skills
-            </span>
-          </a>
-          <a
-            href="/curriculum-vitae"
-            onClick={(e) => {
-              e.preventDefault();
-              sound.playClick();
-              onNavigate?.('curriculum-vitae');
-            }}
-            onMouseEnter={() => sound.playHover()}
-            className={`navbar-link ${currentView === 'curriculum-vitae' ? 'active' : ''}`}
-          >
-            <span
-              ref={(el) => (navItemRefs.current['curriculum-vitae'] = el)}
-              className="navbar-link-text"
-            >
-              Curriculum Vitae
-            </span>
-          </a>
-          <a
-            href="/support"
-            onClick={(e) => {
-              e.preventDefault();
-              sound.playClick();
-              onNavigate?.('support');
-            }}
-            onMouseEnter={() => sound.playHover()}
-            className={`navbar-link ${currentView === 'support' ? 'active' : ''}`}
-          >
-            <span
-              ref={(el) => (navItemRefs.current['support'] = el)}
-              className="navbar-link-text"
-            >
-              Support
-            </span>
-          </a>
+              <span
+                ref={(el) => {
+                  navItemRefs.current[item.id] = el;
+                }}
+                className="navbar-link-text"
+              >
+                {item.label}
+              </span>
+            </a>
+          ))}
         </nav>
 
         {/* Right Control Cluster: Divider anchored cleanly beside action buttons */}

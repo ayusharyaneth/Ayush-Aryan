@@ -37,16 +37,18 @@ test('Curriculum Vitae navigation link is ordered Home -> About -> Skills -> Cur
   const cmdPalette = read('src/features/command-palette/CommandPalette.jsx');
   const app = read('src/App.jsx');
 
-  // Desktop Navbar exact link order
-  const navOrder = ['home', 'about', 'skills', 'curriculum-vitae', 'support'];
-  let prevIndex = -1;
-  for (const key of navOrder) {
-    const marker = `navItemRefs.current['${key}']`;
-    const idx = navbar.indexOf(marker);
-    assert.ok(idx > prevIndex, `Expected Navbar link '${key}' in exact sequence`);
-    prevIndex = idx;
-  }
-  assert.match(navbar, /href="\/curriculum-vitae"/);
+  // Desktop Navbar exact default & legal link order
+  const defaultNavBlock = navbar.match(/const DEFAULT_NAV_ITEMS = \[([\s\S]*?)\];/);
+  assert.ok(defaultNavBlock, 'Expected DEFAULT_NAV_ITEMS in Navbar.jsx');
+  const defaultIds = [...defaultNavBlock[1].matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(defaultIds, ['home', 'about', 'skills', 'curriculum-vitae', 'support']);
+
+  const legalNavBlock = navbar.match(/const LEGAL_NAV_ITEMS = \[([\s\S]*?)\];/);
+  assert.ok(legalNavBlock, 'Expected LEGAL_NAV_ITEMS in Navbar.jsx');
+  const legalIds = [...legalNavBlock[1].matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(legalIds, ['home', 'about', 'privacy', 'terms', 'cookies']);
+
+  assert.match(navbar, /href:\s*'\/curriculum-vitae'/);
   assert.match(navbar, /Curriculum Vitae/);
 
   // MobileBottomNav NAV_ITEMS exact order & click handling

@@ -35,6 +35,16 @@ const NAV_ITEMS = [
   { id: 'support', label: 'Support' }
 ];
 
+const LEGAL_NAV_ITEMS = [
+  { id: 'top', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'privacy', label: 'Privacy' },
+  { id: 'terms', label: 'Terms' },
+  { id: 'cookies', label: 'Cookies' }
+];
+
+const LEGAL_VIEW_IDS = new Set(['privacy', 'terms', 'cookies']);
+
 const HOME_SECTIONS = [
   { id: 'top', label: 'Home' },
   { id: 'activity', label: 'Activity' },
@@ -249,6 +259,7 @@ export default function MobileBottomNav({
 
   // Menu active page strictly reflects route state rather than scroll spy section
   const activePageId = currentView === 'home' ? 'top' : currentView;
+  const menuItems = LEGAL_VIEW_IDS.has(currentView) ? LEGAL_NAV_ITEMS : NAV_ITEMS;
   const activeItem =
     viewSections.find((item) => item.id === resolvedActiveSection) || viewSections[0] || NAV_ITEMS[0];
   const isAtTop = resolvedActiveSection === firstSectionId;
@@ -708,7 +719,10 @@ export default function MobileBottomNav({
       targetId === 'support' ||
       targetId === 'about' ||
       targetId === 'skills' ||
-      targetId === 'curriculum-vitae'
+      targetId === 'curriculum-vitae' ||
+      targetId === 'privacy' ||
+      targetId === 'terms' ||
+      targetId === 'cookies'
     ) {
       isClickScrollingRef.current = false;
       if (scrollEndTimerRef.current) {
@@ -904,15 +918,15 @@ export default function MobileBottomNav({
               >
                 <div
                   className="mobile-nav-menu-header"
-                  style={{ '--glass-i': NAV_ITEMS.length }}
+                  style={{ '--glass-i': menuItems.length }}
                 >
                   <span className="mobile-nav-menu-header-label">Navigation</span>
                   <span className="mobile-nav-menu-header-dot" />
                 </div>
 
-                {NAV_ITEMS.map((item, idx) => {
+                {menuItems.map((item, idx) => {
                   const isActive = activePageId === item.id;
-                  const upwardOrder = NAV_ITEMS.length - 1 - idx;
+                  const upwardOrder = menuItems.length - 1 - idx;
                   return (
                     <button
                       key={item.id}
