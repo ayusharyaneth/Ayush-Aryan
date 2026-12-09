@@ -208,13 +208,13 @@ export default function CurriculumVitaePage({
           </div>
 
           <a
-            href="/Ayush-Aryan-Curriculum-Vitae.pdf"
-            download="Ayush-Aryan-Curriculum-Vitae.pdf"
+            href="/Ayush_Aryan_CV.pdf"
+            download="Ayush_Aryan_CV.pdf"
             className="cv-download-btn"
             onClick={() => sound.playClick()}
             onMouseEnter={() => sound.playHover()}
             aria-label="Download Curriculum Vitae PDF"
-            title="Download Ayush-Aryan-Curriculum-Vitae.pdf"
+            title="Download Ayush_Aryan_CV.pdf"
           >
             <Download size={14} aria-hidden="true" />
             <span>Download CV</span>
