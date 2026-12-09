@@ -368,7 +368,7 @@ export const portfolioData = {
     }
   ],
 
-  resume: {
+  curriculumVitae: {
     eyebrow: "// curriculum vitae",
     headline: "Financial Research & Analysis | Data Interpretation",
     website: "https://ayusharyan.in",

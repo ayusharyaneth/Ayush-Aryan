@@ -18,20 +18,20 @@ import { GithubIcon, LinkedinIcon, TelegramIcon, TwitterIcon } from '../../compo
 import { ScrollReveal } from '../../components/ScrollReveal';
 import BendingPageNav from '../../components/BendingPageNav';
 import { sound } from '../../utils/soundEffects';
-import './ResumePage.css';
+import './CurriculumVitaePage.css';
 
-const GITHUB_URL_PATTERN = /^https?:\/\/(www\.)?/;
+const PROTOCOL_WWW_PATTERN = /^https?:\/\/(www\.)?/;
 const UPDATED_LABEL = new Date().toLocaleDateString('en-US', {
   month: 'short',
   year: 'numeric'
 });
 
 function formatCompactUrl(url = '') {
-  return String(url).replace(GITHUB_URL_PATTERN, '').replace(/\/$/, '');
+  return String(url).replace(PROTOCOL_WWW_PATTERN, '').replace(/\/$/, '');
 }
 
-export default function ResumePage({
-  resumeData,
+export default function CurriculumVitaePage({
+  cvData,
   personal = {},
   skillsData = {},
   projects = [],
@@ -44,22 +44,52 @@ export default function ResumePage({
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
-  const [avatarSrc, setAvatarSrc] = useState('/avatars/resume-photo.jpg');
+  const [avatarSrc, setAvatarSrc] = useState('/avatars/cv-photo.jpg');
 
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = `${personal.name || 'Ayush Aryan'} // Curriculum Vitae`;
+    const ownerName = personal.name || 'Ayush Aryan';
+    const nextTitle = `${ownerName} // Curriculum Vitae`;
+    const nextDescription =
+      cvData?.summaryLead ||
+      'Curriculum Vitae — academic background, skills, work experience, and projects.';
+    const nextUrl = 'https://ayusharyan.in/curriculum-vitae';
+
+    document.title = nextTitle;
+
+    const metaUpdates = [
+      { selector: 'meta[name="description"]', attr: 'content', value: nextDescription },
+      { selector: 'meta[property="og:title"]', attr: 'content', value: nextTitle },
+      { selector: 'meta[property="og:description"]', attr: 'content', value: nextDescription },
+      { selector: 'meta[property="og:url"]', attr: 'content', value: nextUrl },
+      { selector: 'meta[name="twitter:title"]', attr: 'content', value: nextTitle },
+      { selector: 'meta[name="twitter:description"]', attr: 'content', value: nextDescription },
+      { selector: 'link[rel="canonical"]', attr: 'href', value: nextUrl }
+    ];
+
+    const restored = metaUpdates.map(({ selector, attr, value }) => {
+      const el = document.querySelector(selector);
+      const prev = el?.getAttribute(attr) ?? null;
+      if (el) el.setAttribute(attr, value);
+      return { el, attr, prev };
+    });
+
     return () => {
       document.title = prevTitle;
+      restored.forEach(({ el, attr, prev }) => {
+        if (el && prev !== null) {
+          el.setAttribute(attr, prev);
+        }
+      });
     };
-  }, [personal.name]);
+  }, [personal.name, cvData?.summaryLead]);
 
   const skillGroups = useMemo(() => skillsData?.groups || [], [skillsData]);
-  const educationList = useMemo(() => resumeData?.education || [], [resumeData]);
-  const experienceList = useMemo(() => resumeData?.experience || [], [resumeData]);
+  const educationList = useMemo(() => cvData?.education || [], [cvData]);
+  const experienceList = useMemo(() => cvData?.experience || [], [cvData]);
   const certificationsList = useMemo(
-    () => (resumeData?.certifications || []).filter(Boolean),
-    [resumeData]
+    () => (cvData?.certifications || []).filter(Boolean),
+    [cvData]
   );
   const orderedProjects = useMemo(() => {
     const portfolioIndex = projects.findIndex((item) => item.id === 'ayush-portfolio');
@@ -71,30 +101,30 @@ export default function ResumePage({
     ];
   }, [projects]);
 
-  const resumeSections = useMemo(() => {
-    const sections = [{ id: 'resume-overview', label: 'Overview' }];
-    if (resumeData?.summaryLead || resumeData?.summaryBody?.length) {
-      sections.push({ id: 'resume-summary', label: 'Summary' });
+  const cvSections = useMemo(() => {
+    const sections = [{ id: 'cv-overview', label: 'Overview' }];
+    if (cvData?.summaryLead || cvData?.summaryBody?.length) {
+      sections.push({ id: 'cv-summary', label: 'Summary' });
     }
     if (educationList.length > 0) {
-      sections.push({ id: 'resume-education', label: 'Education' });
+      sections.push({ id: 'cv-education', label: 'Education' });
     }
     if (experienceList.length > 0) {
-      sections.push({ id: 'resume-experience', label: 'Experience' });
+      sections.push({ id: 'cv-experience', label: 'Experience' });
     }
     if (projects.length > 0) {
-      sections.push({ id: 'resume-projects', label: 'Projects' });
+      sections.push({ id: 'cv-projects', label: 'Projects' });
     }
     if (skillGroups.length > 0) {
-      sections.push({ id: 'resume-skills', label: 'Skills' });
+      sections.push({ id: 'cv-skills', label: 'Skills' });
     }
     if (certificationsList.length > 0) {
-      sections.push({ id: 'resume-certifications', label: 'Credentials' });
+      sections.push({ id: 'cv-certifications', label: 'Credentials' });
     }
-    sections.push({ id: 'resume-contact', label: 'Contact' });
+    sections.push({ id: 'cv-contact', label: 'Contact' });
     return sections;
   }, [
-    resumeData,
+    cvData,
     educationList.length,
     experienceList.length,
     projects.length,
@@ -102,10 +132,10 @@ export default function ResumePage({
     certificationsList.length
   ]);
 
-  if (!resumeData) return null;
+  if (!cvData) return null;
 
-  const websiteUrl = resumeData.website || 'https://ayusharyan.in';
-  const websiteLabel = resumeData.websiteLabel || formatCompactUrl(websiteUrl);
+  const websiteUrl = cvData.website || 'https://ayusharyan.in';
+  const websiteLabel = cvData.websiteLabel || formatCompactUrl(websiteUrl);
   const email = personal.email || 'contact@ayusharyan.in';
 
   const handleMouseMove = (e) => {
@@ -129,7 +159,7 @@ export default function ResumePage({
     setTimeout(() => setEmailCopied(false), 1800);
   };
 
-  const handlePrintResume = () => {
+  const handlePrintCv = () => {
     sound.playClick();
     if (typeof window !== 'undefined' && typeof window.print === 'function') {
       window.print();
@@ -161,14 +191,14 @@ export default function ResumePage({
   ];
 
   return (
-    <article className="resume-page">
-      <BendingPageNav sections={resumeSections} ariaLabel="Curriculum Vitae page sections" />
+    <article className="cv-page">
+      <BendingPageNav sections={cvSections} ariaLabel="Curriculum Vitae page sections" />
 
       {/* Screen-only Top Bar: Back + Download / Save as PDF */}
-      <div className="resume-utility-bar resume-print-hide">
+      <div className="cv-utility-bar cv-print-hide">
         <button
           type="button"
-          className="resume-back-btn"
+          className="cv-back-btn"
           onClick={() => {
             sound.playClick();
             onNavigate?.('home');
@@ -178,16 +208,16 @@ export default function ResumePage({
           <span>Home</span>
         </button>
 
-        <div className="resume-utility-actions">
-          <div className="resume-title-badge">
-            <span className="resume-title-slash">//</span>
+        <div className="cv-utility-actions">
+          <div className="cv-title-badge">
+            <span className="cv-title-slash">//</span>
             <span>curriculum vitae</span>
           </div>
 
           <button
             type="button"
-            className="resume-download-btn"
-            onClick={handlePrintResume}
+            className="cv-download-btn"
+            onClick={handlePrintCv}
             onMouseEnter={() => sound.playHover()}
             aria-label="Download CV or save as PDF"
             title="Opens print dialog to save as PDF"
@@ -200,15 +230,15 @@ export default function ResumePage({
 
       {/* Editorial CV Document */}
       <ScrollReveal variant="fade-up" distance={16} duration={0.45}>
-        <div className="screen-box resume-sheet">
+        <div className="screen-box cv-sheet">
           {/* Masthead / Profile Header */}
           <header
-            id="resume-overview"
+            id="cv-overview"
             ref={frameRef}
             onMouseMove={handleMouseMove}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
-            className={`blueprint-hero-card resume-masthead ${isHovered ? 'is-hovered' : ''}`}
+            className={`blueprint-hero-card cv-masthead ${isHovered ? 'is-hovered' : ''}`}
           >
             <div className="blueprint-border-line blueprint-line-top" aria-hidden="true" />
             <div className="blueprint-border-line blueprint-line-bottom" aria-hidden="true" />
@@ -216,7 +246,7 @@ export default function ResumePage({
             <div className="blueprint-border-line blueprint-line-right" aria-hidden="true" />
 
             <div
-              className="blueprint-spotlight resume-print-hide"
+              className="blueprint-spotlight cv-print-hide"
               style={{
                 opacity: isHovered ? 1 : 0,
                 background: `radial-gradient(600px circle at ${mousePos.x}px ${mousePos.y}px, var(--hero-spotlight, rgba(255, 255, 255, 0.045)), transparent 65%)`
@@ -224,45 +254,45 @@ export default function ResumePage({
               aria-hidden="true"
             />
 
-            <div className="resume-masthead-inner">
+            <div className="cv-masthead-inner">
               {/* Masthead Meta Strip */}
-              <div className="resume-mh-meta-row">
-                <div className="resume-mh-meta-chip is-doc-meta">
-                  <Calendar size={12} className="resume-mh-chip-icon" aria-hidden="true" />
+              <div className="cv-mh-meta-row">
+                <div className="cv-mh-meta-chip is-doc-meta">
+                  <Calendar size={12} className="cv-mh-chip-icon" aria-hidden="true" />
                   <span>Updated {UPDATED_LABEL}</span>
                 </div>
 
-                <div className="resume-mh-meta-links">
+                <div className="cv-mh-meta-links">
                   <a
                     href={websiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="resume-mh-meta-chip is-link"
+                    className="cv-mh-meta-chip is-link"
                   >
-                    <Globe size={12} className="resume-mh-chip-icon" aria-hidden="true" />
+                    <Globe size={12} className="cv-mh-chip-icon" aria-hidden="true" />
                     <span>{websiteLabel}</span>
                     <ArrowUpRight
                       size={11}
-                      className="resume-mh-chip-arrow resume-print-hide"
+                      className="cv-mh-chip-arrow cv-print-hide"
                       aria-hidden="true"
                     />
                   </a>
 
                   <a
                     href={`mailto:${email}`}
-                    className="resume-mh-meta-chip is-link"
+                    className="cv-mh-meta-chip is-link"
                   >
-                    <Mail size={12} className="resume-mh-chip-icon" aria-hidden="true" />
+                    <Mail size={12} className="cv-mh-chip-icon" aria-hidden="true" />
                     <span>{email}</span>
                   </a>
                 </div>
               </div>
 
               {/* Identity Band */}
-              <div className="resume-mh-identity">
+              <div className="cv-mh-identity">
                 {avatarSrc && (
-                  <div className="resume-avatar-shell">
-                    <div className="resume-avatar-frame">
+                  <div className="cv-avatar-shell">
+                    <div className="cv-avatar-frame">
                       <img
                         src={avatarSrc}
                         alt={`${personal.name || 'Ayush Aryan'} profile portrait`}
@@ -273,39 +303,39 @@ export default function ResumePage({
                       />
                     </div>
                     <span
-                      className="resume-avatar-dot resume-print-hide"
+                      className="cv-avatar-dot cv-print-hide"
                       title={personal.statusText || 'Open to collaborations'}
                       aria-hidden="true"
                     />
                   </div>
                 )}
 
-                <div className="resume-mh-titles">
-                  <div className="resume-mh-name-row">
-                    <h1 className="resume-mh-name">
+                <div className="cv-mh-titles">
+                  <div className="cv-mh-name-row">
+                    <h1 className="cv-mh-name">
                       <span>Ayush</span>{' '}
-                      <span className="resume-mh-name-accent">Aryan</span>
+                      <span className="cv-mh-name-accent">Aryan</span>
                     </h1>
 
-                    <div className="resume-mh-availability resume-print-hide">
-                      <span className="resume-status-pulse" aria-hidden="true" />
+                    <div className="cv-mh-availability cv-print-hide">
+                      <span className="cv-status-pulse" aria-hidden="true" />
                       <span>Open to collaborations</span>
                     </div>
                   </div>
 
-                  {Array.isArray(resumeData.roles) && resumeData.roles.length > 0 ? (
-                    <ul className="resume-mh-roles" aria-label="Primary focus roles">
-                      {resumeData.roles.map((role) => (
-                        <li key={role} className="resume-role-pill">
-                          <span className="resume-role-pip" aria-hidden="true" />
+                  {Array.isArray(cvData.roles) && cvData.roles.length > 0 ? (
+                    <ul className="cv-mh-roles" aria-label="Primary focus roles">
+                      {cvData.roles.map((role) => (
+                        <li key={role} className="cv-role-pill">
+                          <span className="cv-role-pip" aria-hidden="true" />
                           <span>{role}</span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    (resumeData.headline || personal.title) && (
-                      <p className="resume-mh-headline">
-                        {resumeData.headline || personal.title}
+                    (cvData.headline || personal.title) && (
+                      <p className="cv-mh-headline">
+                        {cvData.headline || personal.title}
                       </p>
                     )
                   )}
@@ -315,66 +345,66 @@ export default function ResumePage({
           </header>
 
           {/* Structured Editorial Two-Column Body */}
-          <div className="resume-body-grid">
+          <div className="cv-body-grid">
             {/* Sidebar Rail: Profile, Skills & Contact */}
-            <aside className="resume-sidebar" aria-label="Profile details, technical skills, and contact">
-              <section id="resume-profile" className="resume-side-section">
-                <h2 className="resume-section-eyebrow">Profile</h2>
-                <div className="resume-profile-card">
-                  <div className="resume-profile-row">
-                    <div className="resume-profile-label">
+            <aside className="cv-sidebar" aria-label="Profile details, technical skills, and contact">
+              <section id="cv-profile" className="cv-side-section">
+                <h2 className="cv-section-eyebrow">Profile</h2>
+                <div className="cv-profile-card">
+                  <div className="cv-profile-row">
+                    <div className="cv-profile-label">
                       <GraduationCap size={12} aria-hidden="true" />
                       <span>Academic</span>
                     </div>
-                    <div className="resume-profile-val">
-                      {resumeData.profileAcademic ||
+                    <div className="cv-profile-val">
+                      {cvData.profileAcademic ||
                         educationList[0]?.qualification?.replace(/\s*\([^)]*\)$/, '') ||
                         'Bachelor of Pharmacy'}
                     </div>
                   </div>
 
                   {educationList[0]?.location && (
-                    <div className="resume-profile-row">
-                      <div className="resume-profile-label">
+                    <div className="cv-profile-row">
+                      <div className="cv-profile-label">
                         <Building2 size={12} aria-hidden="true" />
                         <span>Institution</span>
                       </div>
-                      <div className="resume-profile-val">
+                      <div className="cv-profile-val">
                         {educationList[0].location}
                       </div>
                     </div>
                   )}
 
-                  <div className="resume-profile-row">
-                    <div className="resume-profile-label">
+                  <div className="cv-profile-row">
+                    <div className="cv-profile-label">
                       <MapPin size={12} aria-hidden="true" />
                       <span>Location</span>
                     </div>
-                    <div className="resume-profile-val">
+                    <div className="cv-profile-val">
                       {personal.location || 'Uttarakhand, India'}
                     </div>
                   </div>
 
-                  {resumeData.workPreference && (
-                    <div className="resume-profile-row">
-                      <div className="resume-profile-label">
+                  {cvData.workPreference && (
+                    <div className="cv-profile-row">
+                      <div className="cv-profile-label">
                         <Briefcase size={12} aria-hidden="true" />
                         <span>Work Preference</span>
                       </div>
-                      <div className="resume-profile-val">
-                        {resumeData.workPreference}
+                      <div className="cv-profile-val">
+                        {cvData.workPreference}
                       </div>
                     </div>
                   )}
 
-                  {resumeData.orcid && (
-                    <div className="resume-profile-row">
-                      <div className="resume-profile-label">
+                  {cvData.orcid && (
+                    <div className="cv-profile-row">
+                      <div className="cv-profile-label">
                         <svg
                           viewBox="0 0 16 16"
                           width="12"
                           height="12"
-                          className="resume-orcid-icon"
+                          className="cv-orcid-icon"
                           aria-hidden="true"
                         >
                           <circle cx="8" cy="8" r="8" fill="#A6CE39" />
@@ -387,35 +417,35 @@ export default function ResumePage({
                       </div>
                       <a
                         id="cy-effective-orcid-url"
-                        href={resumeData.orcidUrl || `https://orcid.org/${resumeData.orcid}`}
+                        href={cvData.orcidUrl || `https://orcid.org/${cvData.orcid}`}
                         target="_blank"
                         rel="me noopener noreferrer"
-                        className="resume-orcid-link"
+                        className="cv-orcid-link"
                       >
-                        <span>{resumeData.orcid}</span>
+                        <span>{cvData.orcid}</span>
                         <ArrowUpRight size={12} aria-hidden="true" />
                       </a>
                     </div>
                   )}
 
-                  <div className="resume-profile-row resume-profile-focus-row">
-                    <div className="resume-profile-label">
+                  <div className="cv-profile-row cv-profile-focus-row">
+                    <div className="cv-profile-label">
                       <Compass size={12} aria-hidden="true" />
                       <span>Focus</span>
                     </div>
-                    <ul className="resume-focus-grid" aria-label="Primary focus areas">
+                    <ul className="cv-focus-grid" aria-label="Primary focus areas">
                       {focusAreas.map((item) => (
-                        <li key={item} className="resume-focus-cell">
-                          <span className="resume-focus-dot" aria-hidden="true" />
-                          <span className="resume-focus-name">{item}</span>
+                        <li key={item} className="cv-focus-cell">
+                          <span className="cv-focus-dot" aria-hidden="true" />
+                          <span className="cv-focus-name">{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
                   {personal.statusText && (
-                    <div className="resume-profile-status">
-                      <span className="resume-status-dot" aria-hidden="true" />
+                    <div className="cv-profile-status">
+                      <span className="cv-status-dot" aria-hidden="true" />
                       <span>{personal.statusText}</span>
                     </div>
                   )}
@@ -423,9 +453,9 @@ export default function ResumePage({
               </section>
 
               {skillGroups.length > 0 && (
-                <section id="resume-skills" className="resume-side-section resume-skills-section">
-                  <h2 className="resume-section-eyebrow">Skills</h2>
-                  <div className="resume-skills-stack">
+                <section id="cv-skills" className="cv-side-section cv-skills-section">
+                  <h2 className="cv-section-eyebrow">Skills</h2>
+                  <div className="cv-skills-stack">
                     {skillGroups.map((group, groupIndex) => {
                       const cleanTitle = group.label.replace(/^\d+\s*\/\s*/, '');
                       const isPractical = group.status === 'practical';
@@ -435,39 +465,39 @@ export default function ResumePage({
                       return (
                         <div
                           key={group.id}
-                          className={`resume-skill-group ${
+                          className={`cv-skill-group ${
                             isPractical ? 'is-practical' : 'is-exploring'
                           }`}
                         >
-                          <div className="resume-skill-group-head">
-                            <div className="resume-skill-title-wrap">
-                              <span className="resume-skill-index">{orderNum}</span>
+                          <div className="cv-skill-group-head">
+                            <div className="cv-skill-title-wrap">
+                              <span className="cv-skill-index">{orderNum}</span>
                               <h3>{cleanTitle}</h3>
                             </div>
                             {group.badge ? (
-                              <span className="resume-skill-badge is-exploring">
+                              <span className="cv-skill-badge is-exploring">
                                 {group.badge}
                               </span>
                             ) : (
-                              <span className="resume-skill-count" aria-hidden="true">
+                              <span className="cv-skill-count" aria-hidden="true">
                                 {String(items.length).padStart(2, '0')}
                               </span>
                             )}
                           </div>
-                          <ul className="resume-skill-list">
+                          <ul className="cv-skill-list">
                             {items.map((skill) => (
                               <li
                                 key={skill.name}
-                                className={`resume-skill-row ${
+                                className={`cv-skill-row ${
                                   isPractical ? 'is-practical' : 'is-exploring'
                                 }`}
                               >
-                                <div className="resume-skill-row-head">
-                                  <span className="resume-skill-pip" aria-hidden="true" />
-                                  <span className="resume-skill-name">{skill.name}</span>
+                                <div className="cv-skill-row-head">
+                                  <span className="cv-skill-pip" aria-hidden="true" />
+                                  <span className="cv-skill-name">{skill.name}</span>
                                 </div>
                                 {skill.note && (
-                                  <span className="resume-skill-note">{skill.note}</span>
+                                  <span className="cv-skill-note">{skill.note}</span>
                                 )}
                               </li>
                             ))}
@@ -481,26 +511,26 @@ export default function ResumePage({
             </aside>
 
             {/* Hairline Editorial Column Rule */}
-            <div className="resume-col-divider" role="separator" aria-hidden="true" />
+            <div className="cv-col-divider" role="separator" aria-hidden="true" />
 
             {/* Main Editorial Column: Summary, Education, Experience, Projects */}
-            <div className="resume-main">
+            <div className="cv-main">
               {/* Summary */}
-              {(resumeData.summaryLead || resumeData.summaryBody?.length > 0) && (
-                <section id="resume-summary" className="resume-main-section">
-                  <h2 className="resume-section-eyebrow">Summary</h2>
-                  <div className="resume-summary-card">
-                    <p className="resume-summary-text">
-                      {[resumeData.summaryLead, ...(resumeData.summaryBody || [])]
+              {(cvData.summaryLead || cvData.summaryBody?.length > 0) && (
+                <section id="cv-summary" className="cv-main-section">
+                  <h2 className="cv-section-eyebrow">Summary</h2>
+                  <div className="cv-summary-card">
+                    <p className="cv-summary-text">
+                      {[cvData.summaryLead, ...(cvData.summaryBody || [])]
                         .filter(Boolean)
                         .join(' ')}
                     </p>
 
-                    {Array.isArray(resumeData.summaryPillars) &&
-                      resumeData.summaryPillars.length > 0 && (
-                        <dl className="resume-summary-pillars">
-                          {resumeData.summaryPillars.map((pillar) => (
-                            <div key={pillar.label} className="resume-summary-pillar">
+                    {Array.isArray(cvData.summaryPillars) &&
+                      cvData.summaryPillars.length > 0 && (
+                        <dl className="cv-summary-pillars">
+                          {cvData.summaryPillars.map((pillar) => (
+                            <div key={pillar.label} className="cv-summary-pillar">
                               <dt>{pillar.label}</dt>
                               <dd>{pillar.value}</dd>
                             </div>
@@ -513,60 +543,60 @@ export default function ResumePage({
 
               {/* Education */}
               {educationList.length > 0 && (
-                <section id="resume-education" className="resume-main-section">
-                  <h2 className="resume-section-eyebrow">Education</h2>
-                  <div className="resume-entry-list">
+                <section id="cv-education" className="cv-main-section">
+                  <h2 className="cv-section-eyebrow">Education</h2>
+                  <div className="cv-entry-list">
                     {educationList.map((edu, idx) => (
-                      <div key={idx} className="resume-entry-item resume-edu-item">
-                        <div className="resume-entry-head">
+                      <div key={idx} className="cv-entry-item cv-edu-item">
+                        <div className="cv-entry-head">
                           <div>
-                            <h3 className="resume-entry-title">{edu.qualification}</h3>
-                            <p className="resume-entry-sub">{edu.location}</p>
+                            <h3 className="cv-entry-title">{edu.qualification}</h3>
+                            <p className="cv-entry-sub">{edu.location}</p>
                           </div>
                           {edu.status && (
-                            <span className="resume-entry-badge">{edu.status}</span>
+                            <span className="cv-entry-badge">{edu.status}</span>
                           )}
                         </div>
-                        {edu.focus && <p className="resume-entry-desc">{edu.focus}</p>}
+                        {edu.focus && <p className="cv-entry-desc">{edu.focus}</p>}
                       </div>
                     ))}
                   </div>
                 </section>
               )}
 
-              {/* Independent Experience */}
+              {/* Work Experience */}
               {experienceList.length > 0 && (
-                <section id="resume-experience" className="resume-main-section">
-                  <h2 className="resume-section-eyebrow">Work Experience</h2>
-                  <div className="resume-entry-list">
+                <section id="cv-experience" className="cv-main-section">
+                  <h2 className="cv-section-eyebrow">Work Experience</h2>
+                  <div className="cv-entry-list">
                     {experienceList.map((exp, idx) => {
                       const hasHeaderText = Boolean(
                         exp.role || exp.organization || exp.location
                       );
                       return (
-                        <div key={idx} className="resume-entry-item resume-exp-item">
+                        <div key={idx} className="cv-entry-item cv-exp-item">
                           {(hasHeaderText || exp.scope) && (
-                            <div className="resume-entry-head">
+                            <div className="cv-entry-head">
                               {hasHeaderText && (
                                 <div>
                                   {exp.role && (
-                                    <h3 className="resume-entry-title">{exp.role}</h3>
+                                    <h3 className="cv-entry-title">{exp.role}</h3>
                                   )}
                                   {(exp.organization || exp.location) && (
-                                    <p className="resume-entry-sub">
+                                    <p className="cv-entry-sub">
                                       {[exp.organization, exp.location].filter(Boolean).join(' · ')}
                                     </p>
                                   )}
                                 </div>
                               )}
                               {exp.scope && (
-                                <span className="resume-entry-badge">{exp.scope}</span>
+                                <span className="cv-entry-badge">{exp.scope}</span>
                               )}
                             </div>
                           )}
 
                           {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
-                            <ul className="resume-highlights-list">
+                            <ul className="cv-highlights-list">
                               {exp.highlights.map((item, itemIdx) => (
                                 <li key={itemIdx}>{item}</li>
                               ))}
@@ -579,11 +609,11 @@ export default function ResumePage({
                 </section>
               )}
 
-              {/* Selected Projects */}
+              {/* Projects */}
               {orderedProjects.length > 0 && (
-                <section id="resume-projects" className="resume-main-section">
-                  <h2 className="resume-section-eyebrow">Projects</h2>
-                  <div className="resume-projects-list">
+                <section id="cv-projects" className="cv-main-section">
+                  <h2 className="cv-section-eyebrow">Projects</h2>
+                  <div className="cv-projects-list">
                     {orderedProjects.map((project, index) => {
                       const liveDemoUrl =
                         project.demoUrl &&
@@ -594,25 +624,25 @@ export default function ResumePage({
                       const orderIndex = String(index + 1).padStart(2, '0');
 
                       return (
-                        <article key={project.id} className="resume-project-card">
-                          <div className="resume-project-meta">
-                            <span className="resume-project-kicker">
+                        <article key={project.id} className="cv-project-card">
+                          <div className="cv-project-meta">
+                            <span className="cv-project-kicker">
                               {orderIndex}
                               {project.category ? ` · ${project.category}` : ''}
                             </span>
                             {project.dateLabel && (
-                              <span className="resume-project-stack">{project.dateLabel}</span>
+                              <span className="cv-project-stack">{project.dateLabel}</span>
                             )}
                           </div>
 
-                          <div className="resume-project-title-row">
-                            <h3 className="resume-entry-title">{project.title}</h3>
+                          <div className="cv-project-title-row">
+                            <h3 className="cv-entry-title">{project.title}</h3>
                             {liveDemoUrl && (
                               <a
                                 href={liveDemoUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="resume-project-link"
+                                className="cv-project-link"
                               >
                                 <span>{formatCompactUrl(liveDemoUrl)}</span>
                                 <ArrowUpRight size={12} aria-hidden="true" />
@@ -621,7 +651,7 @@ export default function ResumePage({
                           </div>
 
                           {(project.tagline || project.description) && (
-                            <p className="resume-project-tagline">
+                            <p className="cv-project-tagline">
                               {project.tagline || project.description}
                             </p>
                           )}
@@ -634,16 +664,16 @@ export default function ResumePage({
 
               {/* Verified Certifications & Achievements — only rendered if present */}
               {certificationsList.length > 0 && (
-                <section id="resume-certifications" className="resume-main-section">
-                  <h2 className="resume-section-eyebrow">Certifications &amp; Achievements</h2>
-                  <div className="resume-entry-list">
+                <section id="cv-certifications" className="cv-main-section">
+                  <h2 className="cv-section-eyebrow">Certifications &amp; Achievements</h2>
+                  <div className="cv-entry-list">
                     {certificationsList.map((cert, idx) => (
-                      <div key={idx} className="resume-entry-item">
-                        <div className="resume-entry-head">
-                          <h3 className="resume-entry-title">{cert.title}</h3>
-                          {cert.date && <span className="resume-entry-badge">{cert.date}</span>}
+                      <div key={idx} className="cv-entry-item">
+                        <div className="cv-entry-head">
+                          <h3 className="cv-entry-title">{cert.title}</h3>
+                          {cert.date && <span className="cv-entry-badge">{cert.date}</span>}
                         </div>
-                        {cert.issuer && <p className="resume-entry-sub">{cert.issuer}</p>}
+                        {cert.issuer && <p className="cv-entry-sub">{cert.issuer}</p>}
                       </div>
                     ))}
                   </div>
@@ -653,18 +683,18 @@ export default function ResumePage({
           </div>
 
           {/* Full-Width Editorial Contact & Profiles Band */}
-          <footer id="resume-contact" className="resume-contact-band">
-            <div className="resume-contact-band-top">
-              <h2 className="resume-section-eyebrow">Contact &amp; Profiles</h2>
+          <footer id="cv-contact" className="cv-contact-band">
+            <div className="cv-contact-band-top">
+              <h2 className="cv-section-eyebrow">Contact &amp; Profiles</h2>
 
-              <div className="resume-contact-email-bar">
-                <a href={`mailto:${email}`} className="resume-contact-email-link">
+              <div className="cv-contact-email-bar">
+                <a href={`mailto:${email}`} className="cv-contact-email-link">
                   <Mail size={13} aria-hidden="true" />
                   <span>{email}</span>
                 </a>
                 <button
                   type="button"
-                  className="resume-copy-pill resume-print-hide"
+                  className="cv-copy-pill cv-print-hide"
                   onClick={handleCopyEmailClick}
                   aria-label={`Copy ${email}`}
                 >
@@ -674,7 +704,7 @@ export default function ResumePage({
               </div>
             </div>
 
-            <div className="resume-contact-links-list" aria-label="External profiles">
+            <div className="cv-contact-links-list" aria-label="External profiles">
               {contactProfiles.map((profile) => {
                 const IconComp = profile.Icon;
                 return (
@@ -683,16 +713,16 @@ export default function ResumePage({
                     href={profile.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="resume-contact-link-row"
+                    className="cv-contact-link-row"
                   >
-                    <span className="resume-contact-icon-box" aria-hidden="true">
+                    <span className="cv-contact-icon-box" aria-hidden="true">
                       <IconComp size={14} />
                     </span>
-                    <span className="resume-contact-meta">
-                      <span className="resume-contact-platform">{profile.label}</span>
-                      <span className="resume-contact-handle">{profile.value}</span>
+                    <span className="cv-contact-meta">
+                      <span className="cv-contact-platform">{profile.label}</span>
+                      <span className="cv-contact-handle">{profile.value}</span>
                     </span>
-                    <ArrowUpRight size={13} className="resume-contact-arrow" aria-hidden="true" />
+                    <ArrowUpRight size={13} className="cv-contact-arrow" aria-hidden="true" />
                   </a>
                 );
               })}

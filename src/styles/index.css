@@ -818,7 +818,7 @@ html[data-theme-transition='active'] *::after {
   opacity: 0.95;
 }
 
-/* Global print hygiene for clean Save-as-PDF resume exports */
+/* Global print hygiene for clean Save-as-PDF Curriculum Vitae exports */
 @media print {
   .navbar-header,
   .navbar-spacer,

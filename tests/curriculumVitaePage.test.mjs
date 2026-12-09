@@ -28,6 +28,7 @@ test('Curriculum Vitae route is registered and legacy /resume resolves to it cle
   assert.deepEqual(resolveRoute('/resume', ''), { view: 'curriculum-vitae', section: '' });
   assert.deepEqual(resolveRoute('/Resume/', ''), { view: 'curriculum-vitae', section: '' });
   assert.deepEqual(resolveRoute('/', '#resume'), { view: 'curriculum-vitae', section: '' });
+  assert.deepEqual(resolveRoute('/', '#/resume'), { view: 'curriculum-vitae', section: '' });
 });
 
 test('Curriculum Vitae navigation link is ordered Home -> About -> Skills -> Curriculum Vitae -> Support everywhere', () => {
@@ -45,6 +46,7 @@ test('Curriculum Vitae navigation link is ordered Home -> About -> Skills -> Cur
     assert.ok(idx > prevIndex, `Expected Navbar link '${key}' in exact sequence`);
     prevIndex = idx;
   }
+  assert.match(navbar, /href="\/curriculum-vitae"/);
   assert.match(navbar, /Curriculum Vitae/);
 
   // MobileBottomNav NAV_ITEMS exact order & click handling
@@ -53,54 +55,55 @@ test('Curriculum Vitae navigation link is ordered Home -> About -> Skills -> Cur
   const ids = [...mobileBlock[1].matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]);
   assert.deepEqual(ids, ['top', 'about', 'skills', 'curriculum-vitae', 'support']);
   assert.match(mobileNav, /targetId === 'curriculum-vitae'/);
-  assert.match(mobileNav, /if \(view === 'curriculum-vitae' \|\| view === 'resume'\) return RESUME_SECTIONS;/);
+  assert.match(mobileNav, /if \(view === 'curriculum-vitae'\) return CURRICULUM_VITAE_SECTIONS;/);
 
   // CommandPalette & App wiring
   assert.match(cmdPalette, /id:\s*'nav-curriculum-vitae'/);
   assert.match(cmdPalette, /onNavigate\?\.\('curriculum-vitae'\)/);
   assert.match(app, /'curriculum-vitae'/);
-  assert.match(app, /<ResumePage/);
+  assert.match(app, /<CurriculumVitaePage/);
+  assert.match(app, /window\.history\.replaceState\(null,\s*'',\s*'\/curriculum-vitae'\)/);
 });
 
-test('Resume data contains only verified portfolio facts and omits unverified credentials', () => {
-  const resume = portfolioData.resume;
-  assert.ok(resume, 'Expected portfolioData.resume');
-  assert.equal(resume.website, 'https://ayusharyan.in');
-  assert.equal(resume.education?.[0]?.location, 'JBIT College of Pharmacy, Dehradun, UK');
-  assert.match(resume.education?.[0]?.qualification || '', /B\.Pharm/);
-  assert.deepEqual(resume.certifications, []);
+test('Curriculum Vitae data contains only verified portfolio facts and omits unverified credentials', () => {
+  const cv = portfolioData.curriculumVitae;
+  assert.ok(cv, 'Expected portfolioData.curriculumVitae');
+  assert.equal(cv.website, 'https://ayusharyan.in');
+  assert.equal(cv.education?.[0]?.location, 'JBIT College of Pharmacy, Dehradun, UK');
+  assert.match(cv.education?.[0]?.qualification || '', /B\.Pharm/);
+  assert.deepEqual(cv.certifications, []);
 
-  // Ensure dormant mock strings are excluded from verified resume content
-  const serialized = JSON.stringify(resume);
+  // Ensure dormant mock strings are excluded from verified Curriculum Vitae content
+  const serialized = JSON.stringify(cv);
   for (const forbidden of ['Linear Dynamics', 'Supabase Partner Labs', 'Stripe', 'Forbes', 'CGPA', 'WWDC']) {
-    assert.ok(!serialized.includes(forbidden), `Resume data must not include unverified string '${forbidden}'`);
+    assert.ok(!serialized.includes(forbidden), `Curriculum Vitae data must not include unverified string '${forbidden}'`);
   }
 });
 
-test('ResumePage renders structured sections, BendingPageNav, and print-to-PDF support without fabricated PDF', () => {
-  const jsx = read('src/pages/resume/ResumePage.jsx');
-  const css = read('src/pages/resume/ResumePage.css');
+test('CurriculumVitaePage renders structured sections, BendingPageNav, and print-to-PDF support without fabricated PDF', () => {
+  const jsx = read('src/pages/curriculum-vitae/CurriculumVitaePage.jsx');
+  const css = read('src/pages/curriculum-vitae/CurriculumVitaePage.css');
   const indexCss = read('src/styles/index.css');
   const mobileNav = read('src/layouts/MobileBottomNav.jsx');
 
   // Interactive page navigation rail matches page section anchors
   for (const sectionId of [
-    'resume-overview',
-    'resume-summary',
-    'resume-education',
-    'resume-experience',
-    'resume-projects',
-    'resume-skills',
-    'resume-contact'
+    'cv-overview',
+    'cv-summary',
+    'cv-education',
+    'cv-experience',
+    'cv-projects',
+    'cv-skills',
+    'cv-contact'
   ]) {
-    assert.match(jsx, new RegExp(`id="${sectionId}"`), `Missing section anchor '${sectionId}' in ResumePage`);
-    assert.match(mobileNav, new RegExp(`id:\\s*'${sectionId}'`), `Missing mobile section '${sectionId}' in RESUME_SECTIONS`);
+    assert.match(jsx, new RegExp(`id="${sectionId}"`), `Missing section anchor '${sectionId}' in CurriculumVitaePage`);
+    assert.match(mobileNav, new RegExp(`id:\\s*'${sectionId}'`), `Missing mobile section '${sectionId}' in CURRICULUM_VITAE_SECTIONS`);
   }
-  assert.match(jsx, /<BendingPageNav\s+sections=\{resumeSections\}/);
+  assert.match(jsx, /<BendingPageNav\s+sections=\{cvSections\}/);
 
   // Download CV uses browser Save-as-PDF print workflow (no fabricated .pdf link)
   assert.match(jsx, /Download CV/);
-  assert.match(jsx, /\/\/[\s\S]*curriculum vitae/);
+  assert.match(jsx, /curriculum vitae/);
   assert.match(jsx, /window\.print\(\)/);
   assert.doesNotMatch(jsx, /\.pdf['"]/i);
 

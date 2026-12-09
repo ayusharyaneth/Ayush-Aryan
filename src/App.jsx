@@ -11,7 +11,7 @@ import HomePage from './pages/home/HomePage';
 import SupportPage from './pages/support/SupportPage';
 import AboutPage from './pages/about/AboutPage';
 import SkillsPage from './pages/skills/SkillsPage';
-import ResumePage from './pages/resume/ResumePage';
+import CurriculumVitaePage from './pages/curriculum-vitae/CurriculumVitaePage';
 import PrivacyPage from './pages/legal/privacy/PrivacyPage';
 import TermsPage from './pages/legal/terms/TermsPage';
 import CookiesPage from './pages/legal/cookies/CookiesPage';
@@ -460,8 +460,8 @@ export default function App() {
             onNavigate={navigateTo}
           />
         ) : currentView === 'curriculum-vitae' ? (
-          <ResumePage
-            resumeData={portfolioData.resume}
+          <CurriculumVitaePage
+            cvData={portfolioData.curriculumVitae}
             personal={portfolioData.personal}
             skillsData={portfolioData.skills}
             projects={portfolioData.projects}
