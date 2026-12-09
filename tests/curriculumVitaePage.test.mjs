@@ -82,7 +82,7 @@ test('Curriculum Vitae data contains only verified portfolio facts and omits unv
   }
 });
 
-test('CurriculumVitaePage renders structured sections, BendingPageNav, and print-to-PDF support without fabricated PDF', () => {
+test('CurriculumVitaePage renders structured sections, BendingPageNav, and real downloadable CV PDF', () => {
   const jsx = read('src/pages/curriculum-vitae/CurriculumVitaePage.jsx');
   const css = read('src/pages/curriculum-vitae/CurriculumVitaePage.css');
   const indexCss = read('src/styles/index.css');
@@ -103,11 +103,20 @@ test('CurriculumVitaePage renders structured sections, BendingPageNav, and print
   }
   assert.match(jsx, /<BendingPageNav\s+sections=\{cvSections\}/);
 
-  // Download CV uses browser Save-as-PDF print workflow (no fabricated .pdf link)
+  // Download CV points directly to the generated static A4 PDF asset
   assert.match(jsx, /Download CV/);
   assert.match(jsx, /curriculum vitae/);
-  assert.match(jsx, /window\.print\(\)/);
-  assert.doesNotMatch(jsx, /\.pdf['"]/i);
+  assert.match(jsx, /href="\/Ayush-Aryan-Curriculum-Vitae\.pdf"/);
+  assert.match(jsx, /download="Ayush-Aryan-Curriculum-Vitae\.pdf"/);
+  assert.doesNotMatch(jsx, /window\.print/);
+
+  const pdfPath = path.join(root, 'public', 'Ayush-Aryan-Curriculum-Vitae.pdf');
+  assert.ok(fs.existsSync(pdfPath), 'Expected static CV PDF in public/Ayush-Aryan-Curriculum-Vitae.pdf');
+  const pdfRaw = fs.readFileSync(pdfPath).toString('latin1');
+  assert.ok(pdfRaw.startsWith('%PDF-'), 'Expected valid PDF header');
+  assert.match(pdfRaw, /\/Type\s*\/Pages[\s\S]{0,120}\/Count\s+2\b/);
+  assert.match(pdfRaw, /mailto:contact@ayusharyan\.in/);
+  assert.match(pdfRaw, /https:\/\/orcid\.org\/0009-0005-0633-4487/);
 
   // Empty certifications section is guarded cleanly
   assert.match(jsx, /certificationsList\.length > 0/);

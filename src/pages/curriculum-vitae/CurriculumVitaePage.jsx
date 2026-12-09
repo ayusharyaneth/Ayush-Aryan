@@ -159,13 +159,6 @@ export default function CurriculumVitaePage({
     setTimeout(() => setEmailCopied(false), 1800);
   };
 
-  const handlePrintCv = () => {
-    sound.playClick();
-    if (typeof window !== 'undefined' && typeof window.print === 'function') {
-      window.print();
-    }
-  };
-
   const focusAreas = ['Pharmacy', 'Web3', 'Forex', 'React'];
 
   const SOCIAL_ICON_MAP = {
@@ -214,17 +207,18 @@ export default function CurriculumVitaePage({
             <span>curriculum vitae</span>
           </div>
 
-          <button
-            type="button"
+          <a
+            href="/Ayush-Aryan-Curriculum-Vitae.pdf"
+            download="Ayush-Aryan-Curriculum-Vitae.pdf"
             className="cv-download-btn"
-            onClick={handlePrintCv}
+            onClick={() => sound.playClick()}
             onMouseEnter={() => sound.playHover()}
-            aria-label="Download CV or save as PDF"
-            title="Opens print dialog to save as PDF"
+            aria-label="Download Curriculum Vitae PDF"
+            title="Download Ayush-Aryan-Curriculum-Vitae.pdf"
           >
             <Download size={14} aria-hidden="true" />
             <span>Download CV</span>
-          </button>
+          </a>
         </div>
       </div>
 
