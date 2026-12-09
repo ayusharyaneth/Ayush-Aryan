@@ -158,7 +158,7 @@ export default function SkillsPage({ skillsData, onNavigate }) {
         <section id="skills-evidence" className="skills-evidence-section" aria-labelledby="skills-evidence-heading">
           <div className="skills-evidence-top">
             <h2 id="skills-evidence-heading" className="skills-evidence-heading">
-              See these in practice.
+              See these <span className="skills-evidence-heading-accent">in practice.</span>
             </h2>
 
             <button

@@ -278,7 +278,9 @@ h1, h2, h3, h4 {
 }
 
 .work-heading-serif,
-.contact-heading-serif {
+.contact-heading-serif,
+.about-connect-heading-serif,
+.skills-evidence-heading-accent {
   position: relative;
   display: inline-block;
   font-family: var(--font-heading);
@@ -289,7 +291,9 @@ h1, h2, h3, h4 {
 }
 
 .work-heading-serif::after,
-.contact-heading-serif::after {
+.contact-heading-serif::after,
+.about-connect-heading-serif::after,
+.skills-evidence-heading-accent::after {
   content: "";
   position: absolute;
   left: 0;

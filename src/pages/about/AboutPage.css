@@ -425,13 +425,6 @@
   margin: 0;
 }
 
-.about-connect-heading-serif {
-  font-family: var(--font-heading);
-  font-style: normal;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
 .about-connect-sub {
   font-family: var(--font-body);
   font-size: 0.91rem;
