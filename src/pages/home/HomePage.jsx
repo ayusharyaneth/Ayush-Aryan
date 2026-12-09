@@ -41,14 +41,6 @@ export default function HomePage({
         onSelectProject={onSelectProject}
       />
 
-      {/* Experience Timeline (hidden)
-      <ExperienceSection experience={portfolioData.experience} />
-      */}
-
-      {/* The Collection: Security Research, Milestones & Writing (hidden)
-      <TheCollection collection={portfolioData.theCollection} />
-      */}
-
       {/* Contact CTA (Editorial Headline & Graphic Stickers) */}
       <ContactSection
         personal={personal}

@@ -13,13 +13,13 @@
   --radius-xl: 24px;
   --radius-full: 9999px;
 
-  /* Fluid Typography */
-  --font-family-sans: "Inter", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-family-serif: "Instrument Serif", Georgia, Cambria, "Times New Roman", serif;
-  --font-family-mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, Monaco, monospace;
+  /* Fluid Typography (Default: Style 1 — Geist + Geist Mono) */
+  --font-family-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family-serif: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family-mono: "Geist Mono", "SF Mono", Menlo, Consolas, Monaco, monospace;
   --font-family-hand: "Caveat", cursive, sans-serif;
 
-  /* Default Active Font Family (Overridden by .font-sans, .font-serif, .font-mono) */
+  /* Default Active Font Family (Overridden by .font-geist, .font-space, .font-sora, .font-bricolage) */
   --font-body: var(--font-family-sans);
   --font-heading: var(--font-family-sans);
 
@@ -191,18 +191,30 @@
   --accent-glow: rgba(24, 24, 27, 0.2);
 }
 
-/* FONT VARIANTS */
-.font-sans {
+/* FONT VARIANTS (Style 1 Default + Styles 2, 4, 5) */
+.font-geist {
+  --font-family-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family-mono: "Geist Mono", "SF Mono", Menlo, Consolas, Monaco, monospace;
   --font-body: var(--font-family-sans);
   --font-heading: var(--font-family-sans);
 }
-.font-serif {
+.font-space {
+  --font-family-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, Monaco, monospace;
   --font-body: var(--font-family-sans);
-  --font-heading: var(--font-family-serif);
+  --font-heading: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
-.font-mono {
-  --font-body: var(--font-family-mono);
-  --font-heading: var(--font-family-mono);
+.font-sora {
+  --font-family-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, Monaco, monospace;
+  --font-body: var(--font-family-sans);
+  --font-heading: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.font-bricolage {
+  --font-family-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family-mono: "Geist Mono", "SF Mono", Menlo, Consolas, Monaco, monospace;
+  --font-body: var(--font-family-sans);
+  --font-heading: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 /* ==========================================================================
@@ -260,6 +272,11 @@ body {
   transition: background-color var(--duration-normal) var(--ease-smooth), color var(--duration-normal) var(--ease-smooth);
 }
 
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  font-style: normal;
+}
+
 /* Background Technical Grid */
 .bg-schematic-grid {
   background-image: 
@@ -273,13 +290,6 @@ body {
   .bg-schematic-grid {
     padding-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
   }
-}
-
-/* Performance: Skip rendering and paint work for hidden off-screen sections */
-#experience,
-#collection {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 500px;
 }
 
 /* Hardware accelerated composition for animated cards */
@@ -391,62 +401,6 @@ button {
 .tech-tag:hover {
   border-color: var(--border-glow);
   color: var(--text-primary);
-}
-
-/* Experience & Collection Accordion Expander Button */
-.experience-expander-btn,
-.collection-expander-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-secondary);
-  background: var(--bg-muted);
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  flex-shrink: 0;
-  outline: none;
-}
-
-.experience-expander-btn:hover,
-.collection-expander-btn:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: rgba(56, 189, 248, 0.08);
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.16);
-  transform: translateY(-1px);
-}
-
-.experience-expander-btn:active,
-.collection-expander-btn:active {
-  transform: scale(0.94);
-}
-
-.experience-expander-btn[aria-expanded="true"],
-.collection-expander-btn[aria-expanded="true"] {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: rgba(56, 189, 248, 0.12);
-}
-
-.screen-box:hover .experience-expander-btn,
-.screen-box:hover .collection-expander-btn {
-  border-color: var(--border-glow);
-  color: var(--text-secondary);
-}
-
-.screen-box:hover .experience-expander-btn:hover,
-.screen-box:hover .collection-expander-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.collection-item-card:hover {
-  border-color: var(--border-glow) !important;
-  transform: translateY(-1px);
 }
 
 /* Keyboard Shortcut Key Chip */

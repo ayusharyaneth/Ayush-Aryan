@@ -38,9 +38,10 @@
 }
 
 .work-heading-serif {
-  font-family: var(--font-family-serif);
-  font-style: italic;
-  font-weight: 400;
+  font-family: var(--font-heading);
+  font-style: normal;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 /* View Mode Segmented Control */

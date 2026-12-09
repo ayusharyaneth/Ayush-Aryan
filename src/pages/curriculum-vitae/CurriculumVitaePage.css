@@ -281,11 +281,11 @@
 }
 
 .cv-mh-headline {
-  font-family: var(--font-family-serif);
-  font-style: italic;
-  font-size: 1.05rem;
-  font-weight: 400;
-  letter-spacing: 0.005em;
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 0.94rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
   color: var(--text-secondary);
   margin: 5px 0 0;
 }

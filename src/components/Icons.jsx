@@ -91,8 +91,6 @@ export function BuyMeACoffeeIcon({ size = 15, className = '', style = {}, ...pro
   );
 }
 
-export { ChevronsUpDownIcon } from './ChevronsUpDownIcon';
-
 export function PayPalIcon({ size = 16, className = '', style = {}, ...props }) {
   return (
     <svg

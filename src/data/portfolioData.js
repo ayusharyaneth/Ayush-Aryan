@@ -16,9 +16,9 @@ export const portfolioData = {
     utcOffset: 5.5, // IST (UTC+5:30)
     email: "contact@ayusharyan.in",
     statusText: "Open to interesting projects & Web3 collaborations",
-    qrCode: "/qr-dark.png",
-    qrCodeDark: "/qr-dark.png",
-    qrCodeLight: "/qr-light.png",
+    qrCode: "/qr/qr-dark.png",
+    qrCodeDark: "/qr/qr-dark.png",
+    qrCodeLight: "/qr/qr-light.png",
     chanhCard: {
       role1: {
         title: "Working on",
@@ -220,10 +220,32 @@ export const portfolioData = {
 
   projects: [
     {
+      id: "ayush-portfolio",
+      category: "Web & UI",
+      status: "Active",
+      eyebrow: "01 / Personal Website",
+      dateLabel: "React 19 · Vite 8",
+      title: "Ayush Portfolio",
+      tagline: "Interactive Personal Portfolio & Identity Hub",
+      description:
+        "Personal portfolio built with React 19, Vite 8, Motion, and Lenis. Features an interactive identity card with live IST clock, command palette, GitHub contribution heatmap, and Web Audio micro-interactions.",
+      metrics: "React 19 · Motion · Lenis Smooth Scroll",
+      image: "/projects/portfolio.svg",
+      featured: true,
+      demoUrl: "https://ayusharyan.in",
+      githubUrl: "https://github.com/ayusharyaneth/Ayush",
+      technologies: ["React 19", "Vite 8", "Motion", "Lenis", "Lucide React", "Oxlint"],
+      caseStudy: {
+        problem: "Most developer portfolios feel static and generic, failing to reflect personal craft or real projects in one place.",
+        solution: "Built a modular React + Vite site with keyboard-first command palette navigation, smooth Lenis scrolling, tactile Web Audio cues, and a data-driven architecture.",
+        outcome: "Deployed as a fast, responsive home on the web at ayusharyan.in showcasing real open-source work."
+      }
+    },
+    {
       id: "droidscan",
       category: "Security & Bots",
       status: "Active",
-      eyebrow: "01 / Telegram Security Bot",
+      eyebrow: "02 / Telegram Security Bot",
       dateLabel: "TypeScript · Bot",
       title: "DroidScan",
       tagline: "Telegram-Based Android APK Security Scanner",
@@ -245,7 +267,7 @@ export const portfolioData = {
       id: "keepalive",
       category: "Linux & CLI",
       status: "Active",
-      eyebrow: "02 / Linux Utility",
+      eyebrow: "03 / Linux Utility",
       dateLabel: "Bash · Linux",
       title: "KeepAlive",
       tagline: "Lightweight, Root-Free VPS Keep-Alive Heartbeat",
@@ -262,109 +284,6 @@ export const portfolioData = {
         solution: "Engineered a zero-dependency pure Bash script running bounded CPU/disk bursts and optional network/vmstat beats with drift-free scheduling and IST logging.",
         outcome: "Runs reliably in user space via tmux or systemd --user with minimal resource overhead."
       }
-    },
-    {
-      id: "ayush-portfolio",
-      category: "Web & UI",
-      status: "Active",
-      eyebrow: "03 / Personal Website",
-      dateLabel: "React 19 · Vite 8",
-      title: "Ayush Portfolio",
-      tagline: "Interactive Personal Portfolio & Identity Hub",
-      description:
-        "Personal portfolio built with React 19, Vite 8, Motion, and Lenis. Features an interactive identity card with live IST clock, command palette, GitHub contribution heatmap, and Web Audio micro-interactions.",
-      metrics: "React 19 · Motion · Lenis Smooth Scroll",
-      image: "/projects/portfolio.svg",
-      featured: true,
-      demoUrl: "https://ayusharyan.in",
-      githubUrl: "https://github.com/ayusharyaneth/Ayush",
-      technologies: ["React 19", "Vite 8", "Motion", "Lenis", "Lucide React", "Oxlint"],
-      caseStudy: {
-        problem: "Most developer portfolios feel static and generic, failing to reflect personal craft or real projects in one place.",
-        solution: "Built a modular React + Vite site with keyboard-first command palette navigation, smooth Lenis scrolling, tactile Web Audio cues, and a data-driven architecture.",
-        outcome: "Deployed as a fast, responsive home on the web at ayusharyan.in showcasing real open-source work."
-      }
-    }
-  ],
-
-  experience: [
-    {
-      company: "Linear Dynamics",
-      role: "Lead Product & Design Engineer",
-      period: "2024 — Present",
-      location: "San Francisco, CA (Hybrid)",
-      summary:
-        "Leading the frontend architecture and design systems team. Built real-time collaborative canvas editors, reduced bundle size by 42%, and spearheaded the design language overhaul.",
-      achievements: [
-        "Shipped the v3 timeline view, driving a 28% increase in daily active user collaboration sessions.",
-        "Created an internal design token system adopted across 8 multi-platform apps.",
-        "Mentored 6 junior and mid-level engineers in component architecture and CSS performance."
-      ],
-      skills: ["React 19", "TypeScript", "WebGL", "Design Systems", "WebSockets"]
-    },
-    {
-      company: "Supabase Partner Labs",
-      role: "Senior Full-Stack Engineer",
-      period: "2022 — 2024",
-      location: "Remote, Global",
-      summary:
-        "Built developer tooling and interactive query visualization explorers. Implemented real-time replication dashboards and high-speed Postgres log inspection consoles.",
-      achievements: [
-        "Architected an open-source schema migrator with rollback capabilities used by 14,000 developers.",
-        "Optimized client-side query execution and caching, cutting latency from 180ms to 24ms.",
-        "Authored 12 technical guides with over 150k unique developer reads."
-      ],
-      skills: ["Next.js", "PostgreSQL", "Go", "Docker", "TailwindCSS"]
-    },
-    {
-      company: "Stripe",
-      role: "Software Engineer — Developer Experience",
-      period: "2020 — 2022",
-      location: "Seattle, WA",
-      summary:
-        "Engineered developer documentation interactive sandboxes, webhook event debuggers, and SDK generator pipelines for modern web frameworks.",
-      achievements: [
-        "Rebuilt the interactive API playground with instant payload mock preview and client code generation in 7 languages.",
-        "Maintained 99.999% availability for public documentation test endpoints.",
-        "Received internal Spot Award for design engineering craft."
-      ],
-      skills: ["TypeScript", "React", "Ruby", "GraphQL", "AWS"]
-    }
-  ],
-
-  theCollection: [
-    {
-      category: "Security Research",
-      count: "06 Responsibly Disclosed",
-      items: [
-        { title: "Google", desc: "Cross-site scripting in internal developer portal", bounty: "Hall of Fame" },
-        { title: "Apple", desc: "Webkit Safari origin isolation flaw", bounty: "Recognized" },
-        { title: "Meta", desc: "Group permission leak in developer sandbox API", bounty: "Hall of Fame" },
-        { title: "Cloudflare", desc: "Worker edge cache bypass vulnerability", bounty: "Disclosed" },
-        { title: "Amazon", desc: "Clickjacking mitigation bypass on public documentation", bounty: "Resolved" },
-        { title: "HackerRank", desc: "Stored script injection in code sandbox runner", bounty: "Bounty Awarded" }
-      ]
-    },
-    {
-      category: "Milestones & Honors",
-      count: "05 Recognitions",
-      items: [
-        { title: "Apple WWDC Scholar", desc: "Selected for innovative iOS CoreAudio spatial prototype", year: "2022" },
-        { title: "Forbes 30 Under 30", desc: "Featured in Technology & Enterprise Software category", year: "2024" },
-        { title: "Product Hunt Golden Kitty", desc: "Nominee in Developer Tooling & Productivity", year: "2023" },
-        { title: "HackMIT Grand Prize", desc: "First place overall for distributed collaborative whiteboard", year: "2021" },
-        { title: "IEEE Senior Member", desc: "Recognized for contributions to real-time web protocols", year: "2025" }
-      ]
-    },
-    {
-      category: "Writing & Press",
-      count: "04 Published Articles",
-      items: [
-        { title: "The 16ms Frame Budget in Modern Web Apps", desc: "A deep dive into GPU composition, reflows, and micro-animations" },
-        { title: "Why Design Engineers Are the Future of Software", desc: "The convergence of typography, shaders, and systems programming" },
-        { title: "Building Audio-Reactive Interfaces with Web Audio", desc: "Synthesizing musical feedback without external assets" },
-        { title: "Featured on The Pragmatic Engineer", desc: "Case study on building high-density desktop dashboards" }
-      ]
     }
   ],
 

@@ -24,9 +24,10 @@ export default function SettingsBar({
   ];
 
   const fonts = [
-    { id: 'sans', label: 'Sans', preview: 'Inter' },
-    { id: 'serif', label: 'Serif', preview: 'Instrument' },
-    { id: 'mono', label: 'Mono', preview: 'Plex Mono' }
+    { id: 'geist', label: 'Geist', preview: 'Geist · Mono', sampleFont: '"Geist", sans-serif' },
+    { id: 'space', label: 'Space Grotesk', preview: 'Space · DM Sans', sampleFont: '"Space Grotesk", sans-serif' },
+    { id: 'sora', label: 'Sora', preview: 'Sora · Manrope', sampleFont: '"Sora", sans-serif' },
+    { id: 'bricolage', label: 'Bricolage', preview: 'Bricolage · Jakarta', sampleFont: '"Bricolage Grotesque", sans-serif' }
   ];
 
   const palettes = [
@@ -126,7 +127,7 @@ export default function SettingsBar({
       {/* Font Family */}
       <div className="settings-group">
         <div className="settings-group-label">Typographic Rhythm</div>
-        <div className="settings-grid-3">
+        <div className="settings-grid-2">
           {fonts.map((f) => {
             const active = font === f.id;
             return (
@@ -138,7 +139,7 @@ export default function SettingsBar({
                 onMouseEnter={() => sound.playHover()}
                 className={`settings-option-btn settings-font-btn ${active ? 'is-active' : ''}`}
               >
-                <span>{f.label}</span>
+                <span style={{ fontFamily: f.sampleFont }}>{f.label}</span>
                 <span className="settings-font-preview">{f.preview}</span>
               </button>
             );

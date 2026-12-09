@@ -114,10 +114,11 @@
 }
 
 .support-band-heading {
-  font-family: var(--font-family-serif);
-  font-style: italic;
-  font-size: 1.32rem;
-  font-weight: 400;
+  font-family: var(--font-heading);
+  font-style: normal;
+  font-size: 1.26rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.28;
   color: var(--text-primary);
   margin: 0;

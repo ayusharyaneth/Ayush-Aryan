@@ -1,14 +1,14 @@
 (function () {
   try {
     const allowedThemes = ['dark', 'light'];
-    const allowedFonts = ['sans', 'serif', 'mono'];
+    const allowedFonts = ['geist', 'space', 'sora', 'bricolage'];
     const allowedPalettes = ['azure', 'violet', 'amber', 'rose', 'monochrome'];
 
     const rawTheme = localStorage.getItem('portfolio-theme');
     const savedTheme = allowedThemes.includes(rawTheme) ? rawTheme : 'dark';
 
     const rawFont = localStorage.getItem('portfolio-font');
-    const savedFont = allowedFonts.includes(rawFont) ? rawFont : 'sans';
+    const savedFont = allowedFonts.includes(rawFont) ? rawFont : 'geist';
 
     let rawPalette = localStorage.getItem('portfolio-palette');
     if (rawPalette === 'emerald') rawPalette = 'azure';

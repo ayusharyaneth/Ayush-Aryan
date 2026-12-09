@@ -112,3 +112,16 @@ test('DesktopHoverImageList defaults desktop Work to vertical list with spring c
   assert.match(desktopCss, /\.theme-light \.desktop-hover-preview-card/);
   assert.match(desktopCss, /@media \(prefers-reduced-motion: reduce\)/);
 });
+
+test('Selected Work projects list Ayush Portfolio first above DroidScan for desktop and mobile views', async () => {
+  const { portfolioData } = await import('../src/data/portfolioData.js');
+  const ids = portfolioData.projects.map((p) => p.id);
+  const portfolioIndex = ids.indexOf('ayush-portfolio');
+  const droidscanIndex = ids.indexOf('droidscan');
+
+  assert.notEqual(portfolioIndex, -1);
+  assert.notEqual(droidscanIndex, -1);
+  assert.ok(portfolioIndex < droidscanIndex);
+  assert.equal(portfolioData.projects[0].eyebrow, '01 / Personal Website');
+  assert.equal(portfolioData.projects[1].eyebrow, '02 / Telegram Security Bot');
+});

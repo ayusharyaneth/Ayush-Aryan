@@ -20,7 +20,7 @@ function computeNavProgressTarget(scrollY) {
 export default function Navbar({
   theme,
   setTheme,
-  font = 'sans',
+  font = 'geist',
   onShare,
   isShareOpen = false,
   onOpenCommand,

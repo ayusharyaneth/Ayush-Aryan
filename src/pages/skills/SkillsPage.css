@@ -213,10 +213,11 @@
 }
 
 .skills-evidence-heading {
-  font-family: var(--font-family-serif);
-  font-style: italic;
-  font-size: 1.25rem;
-  font-weight: 400;
+  font-family: var(--font-heading);
+  font-style: normal;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.018em;
   color: var(--text-primary);
   margin: 0;
 }

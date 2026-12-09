@@ -46,7 +46,7 @@ export const legalDocuments = {
         ],
         bullets: [
           'Vercel — static site hosting and edge delivery.',
-          'Google Fonts — loads typography assets (Inter, Instrument Serif, IBM Plex Mono, and Caveat).',
+          'Google Fonts — loads typography assets (Geist, Geist Mono, Space Grotesk, DM Sans, JetBrains Mono, Sora, Manrope, Bricolage Grotesque, Plus Jakarta Sans, and Caveat).',
           'GitHub Contributions API (github-contributions-api.jogruber.de) — fetches public GitHub contribution counts for the activity heatmap.',
           'Outbound links — links to GitHub, X, Telegram, LinkedIn, PayPal, and Buy Me a Coffee are governed by those platforms’ own privacy policies once you leave this site.'
         ]
@@ -188,7 +188,7 @@ export const legalDocuments = {
           },
           {
             key: 'portfolio-font',
-            purpose: 'Remembers your selected typography style (sans, serif, or mono).',
+            purpose: 'Remembers your selected typography preset (geist, space, sora, or bricolage).',
             duration: 'Persists until cleared'
           },
           {

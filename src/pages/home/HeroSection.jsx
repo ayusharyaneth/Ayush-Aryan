@@ -250,7 +250,7 @@ export default function HeroSection({ personal, onCopyEmail, onNavigateSupport }
                   />
                   {/* QR Code Images (Dark & Light Mode) */}
                   <img
-                    src={personal?.qrCodeDark || personal?.qrCode || "/qr-dark.png"}
+                    src={personal?.qrCodeDark || personal?.qrCode || "/qr/qr-dark.png"}
                     width="78"
                     height="78"
                     loading="lazy"
@@ -267,7 +267,7 @@ export default function HeroSection({ personal, onCopyEmail, onNavigateSupport }
                     }}
                   />
                   <img
-                    src={personal?.qrCodeLight || "/qr-light.png"}
+                    src={personal?.qrCodeLight || "/qr/qr-light.png"}
                     width="78"
                     height="78"
                     loading="lazy"
@@ -322,9 +322,11 @@ export default function HeroSection({ personal, onCopyEmail, onNavigateSupport }
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <h1
                     style={{
-                      fontSize: '1.45rem',
+                      fontFamily: 'var(--font-heading)',
+                      fontSize: '1.55rem',
                       fontWeight: 700,
-                      letterSpacing: '-0.02em',
+                      letterSpacing: '-0.025em',
+                      lineHeight: 1.15,
                       color: 'var(--text-primary)'
                     }}
                   >
@@ -512,12 +514,12 @@ export default function HeroSection({ personal, onCopyEmail, onNavigateSupport }
             </div>
             <div className="qr-modal-image-wrapper">
               <img
-                src={personal?.qrCodeDark || personal?.qrCode || "/qr-dark.png"}
+                src={personal?.qrCodeDark || personal?.qrCode || "/qr/qr-dark.png"}
                 alt="QR Code (Dark)"
                 className="qr-modal-img qr-modal-img-dark"
               />
               <img
-                src={personal?.qrCodeLight || "/qr-light.png"}
+                src={personal?.qrCodeLight || "/qr/qr-light.png"}
                 alt="QR Code (Light)"
                 className="qr-modal-img qr-modal-img-light"
               />

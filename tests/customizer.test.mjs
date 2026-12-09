@@ -71,9 +71,14 @@ test('App.jsx and public/theme-init.js share identical theme, font, and palette 
 
   for (const source of [app, themeInit]) {
     assert.match(source, /\['dark',\s*'light'\]/);
-    assert.match(source, /\['sans',\s*'serif',\s*'mono'\]/);
+    assert.match(source, /\['geist',\s*'space',\s*'sora',\s*'bricolage'\]/);
     assert.match(source, /\['azure',\s*'violet',\s*'amber',\s*'rose',\s*'monochrome'\]/);
     assert.match(source, /'emerald'/);
+  }
+
+  const indexCss = read('src/styles/index.css');
+  for (const variant of ['geist', 'space', 'sora', 'bricolage']) {
+    assert.match(indexCss, new RegExp(`\\.font-${variant}\\s*\\{`));
   }
 });
 
@@ -171,7 +176,7 @@ test('Navbar maintains stable layout grouping and syncs active indicator across 
   const indexCss = read('src/styles/index.css');
 
   assert.match(app, /<Navbar[\s\S]*font=\{font\}/);
-  assert.match(navbar, /font = 'sans'/);
+  assert.match(navbar, /font = 'geist'/);
   assert.match(navbar, /ro\.observe\(navRef\.current\)/);
   assert.match(navbar, /loadingdone/);
   assert.match(navbar, /className="navbar-controls"/);

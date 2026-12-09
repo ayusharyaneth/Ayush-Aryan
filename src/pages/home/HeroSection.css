@@ -1,29 +1,12 @@
 /* ==========================================================================
-   CHANH DAI SIGNATURE HERO SECTION + ARCHITECTURAL BLUEPRINT BORDER
-   Reference: https://www.manishx.in/ & user blueprint crosshair border design
+   HERO SECTION + CARD ELEVATION (shared blueprint CAD rules live in styles/blueprint.css)
    ========================================================================== */
-
-:root {
-  --hero-bp-border: #444444;
-  --hero-bp-border-hover: #888888;
-  --hero-bp-corner-hover: #ffffff;
-  --hero-spotlight: rgba(255, 255, 255, 0.045);
-  --hero-card-glow: rgba(255, 255, 255, 0.07);
-}
-
-.theme-light {
-  --hero-bp-border: rgba(0, 0, 0, 0.16);
-  --hero-bp-border-hover: rgba(0, 0, 0, 0.48);
-  --hero-bp-corner-hover: #18181b;
-  --hero-spotlight: rgba(0, 0, 0, 0.035);
-  --hero-card-glow: rgba(0, 0, 0, 0.04);
-}
 
 .hero-card {
   position: relative;
 }
 
-/* Blueprint Hero Card Container: Sharp CAD boundary with overshooting dashed lines */
+/* Blueprint Hero Card Container: Sharp CAD boundary with hover halo */
 .hero-card.blueprint-hero-card {
   border: none !important;
   border-radius: 0 !important;
@@ -45,71 +28,10 @@
   box-shadow: 0 0 32px -4px var(--hero-card-glow), 0 14px 32px -10px rgba(0, 0, 0, 0.08);
 }
 
-/* ==========================================================================
-   ARCHITECTURAL OVERSHOOTING DASHED LINES (Crosshair CAD Corners)
-   ========================================================================== */
-
-.blueprint-border-line {
-  position: absolute;
-  pointer-events: none;
-  z-index: 4;
-  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Top Horizontal Line: overshoots left & right by 12px */
-.blueprint-line-top {
-  top: 0;
-  left: -12px;
-  right: -12px;
-  height: 0;
-  border-top: 1.5px dashed var(--hero-bp-border);
-}
-
-/* Bottom Horizontal Line: overshoots left & right by 12px */
-.blueprint-line-bottom {
-  bottom: 0;
-  left: -12px;
-  right: -12px;
-  height: 0;
-  border-bottom: 1.5px dashed var(--hero-bp-border);
-}
-
-/* Left Vertical Line: overshoots top & bottom by 12px */
-.blueprint-line-left {
-  left: 0;
-  top: -12px;
-  bottom: -12px;
-  width: 0;
-  border-left: 1.5px dashed var(--hero-bp-border);
-}
-
-/* Right Vertical Line: overshoots top & bottom by 12px */
-.blueprint-line-right {
-  right: 0;
-  top: -12px;
-  bottom: -12px;
-  width: 0;
-  border-right: 1.5px dashed var(--hero-bp-border);
-}
-
-/* Smooth Highlight on Hover: all 4 lines illuminate to #888888 (manishx.in reference) */
+/* Smooth Highlight on Hover: all 4 lines illuminate */
 .hero-card.blueprint-hero-card:hover .blueprint-border-line,
 .hero-card.blueprint-hero-card.is-hovered .blueprint-border-line {
   border-color: var(--hero-bp-border-hover);
-}
-
-
-/* ==========================================================================
-   INTERACTIVE CURSOR SPOTLIGHT RADIAL GLOW
-   ========================================================================== */
-
-.blueprint-spotlight {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  transition: opacity 0.35s ease;
-  border-radius: 0;
 }
 
 /* Handwritten "Follow Me" placed OUTSIDE the card dashed border, pointing into first box only */
@@ -456,20 +378,6 @@
   .hero-card {
     padding: 24px 16px !important;
   }
-
-  .blueprint-line-top,
-  .blueprint-line-bottom {
-    left: -8px;
-    right: -8px;
-  }
-
-  .blueprint-line-left,
-  .blueprint-line-right {
-    top: -8px;
-    bottom: -8px;
-  }
-
-
 
   .chanh-top-strip {
     flex-direction: row;

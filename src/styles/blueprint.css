@@ -1,0 +1,85 @@
+/* ==========================================================================
+   SHARED ARCHITECTURAL BLUEPRINT FRAME & SPOTLIGHT SURFACE
+   Used across HeroSection, AboutPage, SkillsPage, SupportPage, LegalPage,
+   ContactSection, and CurriculumVitaePage
+   ========================================================================== */
+
+:root {
+  --hero-bp-border: #444444;
+  --hero-bp-border-hover: #888888;
+  --hero-bp-corner-hover: #ffffff;
+  --hero-spotlight: rgba(255, 255, 255, 0.045);
+  --hero-card-glow: rgba(255, 255, 255, 0.07);
+}
+
+.theme-light {
+  --hero-bp-border: rgba(0, 0, 0, 0.16);
+  --hero-bp-border-hover: rgba(0, 0, 0, 0.48);
+  --hero-bp-corner-hover: #18181b;
+  --hero-spotlight: rgba(0, 0, 0, 0.035);
+  --hero-card-glow: rgba(0, 0, 0, 0.04);
+}
+
+/* Architectural Overshooting Dashed Lines (Crosshair CAD Corners) */
+.blueprint-border-line {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.blueprint-line-top {
+  top: 0;
+  left: -12px;
+  right: -12px;
+  height: 0;
+  border-top: 1.5px dashed var(--hero-bp-border);
+}
+
+.blueprint-line-bottom {
+  bottom: 0;
+  left: -12px;
+  right: -12px;
+  height: 0;
+  border-bottom: 1.5px dashed var(--hero-bp-border);
+}
+
+.blueprint-line-left {
+  left: 0;
+  top: -12px;
+  bottom: -12px;
+  width: 0;
+  border-left: 1.5px dashed var(--hero-bp-border);
+}
+
+.blueprint-line-right {
+  right: 0;
+  top: -12px;
+  bottom: -12px;
+  width: 0;
+  border-right: 1.5px dashed var(--hero-bp-border);
+}
+
+/* Interactive Cursor Spotlight Radial Glow */
+.blueprint-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.35s ease;
+  border-radius: 0;
+}
+
+@media (max-width: 640px) {
+  .blueprint-line-top,
+  .blueprint-line-bottom {
+    left: -8px;
+    right: -8px;
+  }
+
+  .blueprint-line-left,
+  .blueprint-line-right {
+    top: -8px;
+    bottom: -8px;
+  }
+}

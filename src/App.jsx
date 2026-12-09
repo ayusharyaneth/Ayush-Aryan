@@ -30,7 +30,7 @@ import { resolveRoute } from './utils/routing';
 import { initSmoothScroll, initAnchorScrollListener, smoothScrollTo, resizeSmoothScroll } from './utils/smoothScroll';
 
 const ALLOWED_THEMES = ['dark', 'light'];
-const ALLOWED_FONTS = ['sans', 'serif', 'mono'];
+const ALLOWED_FONTS = ['geist', 'space', 'sora', 'bricolage'];
 const ALLOWED_PALETTES = ['azure', 'violet', 'amber', 'rose', 'monochrome'];
 
 export default function App() {
@@ -41,7 +41,7 @@ export default function App() {
   });
   const [font, setFont] = useState(() => {
     const saved = localStorage.getItem('portfolio-font');
-    return ALLOWED_FONTS.includes(saved) ? saved : 'sans';
+    return ALLOWED_FONTS.includes(saved) ? saved : 'geist';
   });
   const [palette, setPalette] = useState(() => {
     let saved = localStorage.getItem('portfolio-palette');
