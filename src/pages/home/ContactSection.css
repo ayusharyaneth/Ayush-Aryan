@@ -130,8 +130,8 @@
 .contact-heading-serif {
   font-family: var(--font-heading);
   font-style: normal;
-  font-weight: 500;
-  color: var(--text-secondary);
+  font-weight: 600;
+  color: var(--accent);
 }
 
 .contact-statement-text {
