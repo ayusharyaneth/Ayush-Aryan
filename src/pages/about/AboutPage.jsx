@@ -38,7 +38,7 @@ export default function AboutPage({
 
   if (!aboutData) return null;
 
-  const email = personal?.chanhCard?.email || personal?.email || 'eth@ayusharyan.in';
+  const email = personal?.chanhCard?.email || personal?.email || 'contact@ayusharyan.in';
   const socials = personal?.chanhCard?.socials || {};
 
   const socialLinks = [

@@ -8,21 +8,36 @@ import { portfolioData } from '../src/data/portfolioData.js';
 const root = process.cwd();
 const read = (relPath) => fs.readFileSync(path.join(root, relPath), 'utf8');
 
-test('Resume route is registered and resolves cleanly', () => {
-  assert.ok(VALID_PAGE_ROUTES.includes('resume'), 'Expected resume in VALID_PAGE_ROUTES');
-  assert.deepEqual(resolveRoute('/resume', ''), { view: 'resume', section: '' });
-  assert.deepEqual(resolveRoute('/Resume/', ''), { view: 'resume', section: '' });
-  assert.deepEqual(resolveRoute('/', '#resume'), { view: 'resume', section: '' });
+test('Curriculum Vitae route is registered and legacy /resume resolves to it cleanly', () => {
+  assert.ok(
+    VALID_PAGE_ROUTES.includes('curriculum-vitae'),
+    'Expected curriculum-vitae in VALID_PAGE_ROUTES'
+  );
+  assert.deepEqual(resolveRoute('/curriculum-vitae', ''), {
+    view: 'curriculum-vitae',
+    section: ''
+  });
+  assert.deepEqual(resolveRoute('/Curriculum-Vitae/', ''), {
+    view: 'curriculum-vitae',
+    section: ''
+  });
+  assert.deepEqual(resolveRoute('/', '#curriculum-vitae'), {
+    view: 'curriculum-vitae',
+    section: ''
+  });
+  assert.deepEqual(resolveRoute('/resume', ''), { view: 'curriculum-vitae', section: '' });
+  assert.deepEqual(resolveRoute('/Resume/', ''), { view: 'curriculum-vitae', section: '' });
+  assert.deepEqual(resolveRoute('/', '#resume'), { view: 'curriculum-vitae', section: '' });
 });
 
-test('Resume navigation link is ordered Home -> About -> Skills -> Resume -> Support everywhere', () => {
+test('Curriculum Vitae navigation link is ordered Home -> About -> Skills -> Curriculum Vitae -> Support everywhere', () => {
   const navbar = read('src/layouts/Navbar.jsx');
   const mobileNav = read('src/layouts/MobileBottomNav.jsx');
   const cmdPalette = read('src/features/command-palette/CommandPalette.jsx');
   const app = read('src/App.jsx');
 
   // Desktop Navbar exact link order
-  const navOrder = ['home', 'about', 'skills', 'resume', 'support'];
+  const navOrder = ['home', 'about', 'skills', 'curriculum-vitae', 'support'];
   let prevIndex = -1;
   for (const key of navOrder) {
     const marker = `navItemRefs.current['${key}']`;
@@ -30,19 +45,20 @@ test('Resume navigation link is ordered Home -> About -> Skills -> Resume -> Sup
     assert.ok(idx > prevIndex, `Expected Navbar link '${key}' in exact sequence`);
     prevIndex = idx;
   }
+  assert.match(navbar, /Curriculum Vitae/);
 
   // MobileBottomNav NAV_ITEMS exact order & click handling
   const mobileBlock = mobileNav.match(/const NAV_ITEMS = \[([\s\S]*?)\];/);
   assert.ok(mobileBlock, 'Expected NAV_ITEMS in MobileBottomNav.jsx');
   const ids = [...mobileBlock[1].matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ['top', 'about', 'skills', 'resume', 'support']);
-  assert.match(mobileNav, /targetId === 'resume'/);
-  assert.match(mobileNav, /if \(view === 'resume'\) return RESUME_SECTIONS;/);
+  assert.deepEqual(ids, ['top', 'about', 'skills', 'curriculum-vitae', 'support']);
+  assert.match(mobileNav, /targetId === 'curriculum-vitae'/);
+  assert.match(mobileNav, /if \(view === 'curriculum-vitae' \|\| view === 'resume'\) return RESUME_SECTIONS;/);
 
   // CommandPalette & App wiring
-  assert.match(cmdPalette, /id:\s*'nav-resume'/);
-  assert.match(cmdPalette, /onNavigate\?\.\('resume'\)/);
-  assert.match(app, /'resume'/);
+  assert.match(cmdPalette, /id:\s*'nav-curriculum-vitae'/);
+  assert.match(cmdPalette, /onNavigate\?\.\('curriculum-vitae'\)/);
+  assert.match(app, /'curriculum-vitae'/);
   assert.match(app, /<ResumePage/);
 });
 
@@ -50,7 +66,7 @@ test('Resume data contains only verified portfolio facts and omits unverified cr
   const resume = portfolioData.resume;
   assert.ok(resume, 'Expected portfolioData.resume');
   assert.equal(resume.website, 'https://ayusharyan.in');
-  assert.equal(resume.education?.[0]?.location, 'Uttarakhand, India');
+  assert.equal(resume.education?.[0]?.location, 'JBIT College of Pharmacy, Dehradun, UK');
   assert.match(resume.education?.[0]?.qualification || '', /B\.Pharm/);
   assert.deepEqual(resume.certifications, []);
 
@@ -82,8 +98,9 @@ test('ResumePage renders structured sections, BendingPageNav, and print-to-PDF s
   }
   assert.match(jsx, /<BendingPageNav\s+sections=\{resumeSections\}/);
 
-  // Download Resume uses browser Save-as-PDF print workflow (no fabricated .pdf link)
-  assert.match(jsx, /Download Resume/);
+  // Download CV uses browser Save-as-PDF print workflow (no fabricated .pdf link)
+  assert.match(jsx, /Download CV/);
+  assert.match(jsx, /\/\/[\s\S]*curriculum vitae/);
   assert.match(jsx, /window\.print\(\)/);
   assert.doesNotMatch(jsx, /\.pdf['"]/i);
 

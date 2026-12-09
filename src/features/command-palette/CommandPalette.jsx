@@ -77,12 +77,12 @@ export default function CommandPalette({
     },
     {
       category: 'Navigation',
-      id: 'nav-resume',
-      title: 'Jump to Resume',
-      subtitle: 'Online CV, education, skills, projects & Save as PDF',
+      id: 'nav-curriculum-vitae',
+      title: 'Jump to Curriculum Vitae',
+      subtitle: 'Academic profile, education, skills, projects & Download CV',
       icon: FileText,
       run: () => {
-        onNavigate?.('resume');
+        onNavigate?.('curriculum-vitae');
         setIsOpen(false);
       }
     },
@@ -194,7 +194,7 @@ export default function CommandPalette({
       category: 'Quick Actions',
       id: 'action-copy',
       title: 'Copy Email Address',
-      subtitle: 'eth@ayusharyan.in',
+      subtitle: 'contact@ayusharyan.in',
       shortcut: 'C',
       icon: Mail,
       run: () => {

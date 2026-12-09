@@ -133,9 +133,11 @@ export default function SkillsPage({ skillsData, onNavigate }) {
             <div key={group.id} id={`skills-${group.id}`} className="skills-group">
               <div className="skills-group-header">
                 <span className="skills-group-label">{group.label}</span>
-                <span className={`skills-status-tag ${group.status === 'practical' ? 'practical' : ''}`}>
-                  {group.badge}
-                </span>
+                {group.badge && (
+                  <span className={`skills-status-tag ${group.status === 'practical' ? 'practical' : ''}`}>
+                    {group.badge}
+                  </span>
+                )}
               </div>
 
               <div className="skills-group-list">

@@ -494,20 +494,20 @@ export default function Navbar({
             </span>
           </a>
           <a
-            href="/resume"
+            href="/curriculum-vitae"
             onClick={(e) => {
               e.preventDefault();
               sound.playClick();
-              onNavigate?.('resume');
+              onNavigate?.('curriculum-vitae');
             }}
             onMouseEnter={() => sound.playHover()}
-            className={`navbar-link ${currentView === 'resume' ? 'active' : ''}`}
+            className={`navbar-link ${currentView === 'curriculum-vitae' ? 'active' : ''}`}
           >
             <span
-              ref={(el) => (navItemRefs.current['resume'] = el)}
+              ref={(el) => (navItemRefs.current['curriculum-vitae'] = el)}
               className="navbar-link-text"
             >
-              Resume
+              Curriculum Vitae
             </span>
           </a>
           <a

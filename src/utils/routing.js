@@ -1,4 +1,4 @@
-export const VALID_PAGE_ROUTES = ['support', 'about', 'skills', 'resume', 'privacy', 'terms', 'cookies'];
+export const VALID_PAGE_ROUTES = ['support', 'about', 'skills', 'curriculum-vitae', 'privacy', 'terms', 'cookies'];
 
 /**
  * Normalize URL pathname by collapsing redundant slashes and stripping trailing slashes.
@@ -22,10 +22,17 @@ export function resolveRoute(pathname = '/', hash = '') {
 
   if (cleanPath !== '/' && cleanPath !== '/index.html') {
     const slug = cleanPath.startsWith('/') ? cleanPath.slice(1) : cleanPath;
+    if (slug === 'resume') {
+      return { view: 'curriculum-vitae', section: '' };
+    }
     if (VALID_PAGE_ROUTES.includes(slug)) {
       return { view: slug, section: '' };
     }
     return { view: 'not-found', section: '' };
+  }
+
+  if (cleanHash === '#resume' || cleanHash === '#/resume') {
+    return { view: 'curriculum-vitae', section: '' };
   }
 
   for (const route of VALID_PAGE_ROUTES) {

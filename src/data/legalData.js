@@ -8,7 +8,7 @@ export const legalDocuments = {
     intro:
       'How this static personal portfolio handles technical requests, browser storage, and third-party services—explained plainly without legal jargon.',
     lastUpdated: 'December 2026',
-    contactEmail: 'eth@ayusharyan.in',
+    contactEmail: 'contact@ayusharyan.in',
     sections: [
       {
         num: '01',
@@ -25,7 +25,7 @@ export const legalDocuments = {
         navLabel: 'Data Usage',
         paragraphs: [
           'Any technical request data processed by the hosting infrastructure is used solely to deliver website assets, protect against abuse, and maintain availability.',
-          'If you choose to email eth@ayusharyan.in or message via external social platforms, your message is handled solely to read and reply to your inquiry.'
+          'If you choose to email contact@ayusharyan.in or message via external social platforms, your message is handled solely to read and reply to your inquiry.'
         ]
       },
       {
@@ -73,7 +73,7 @@ export const legalDocuments = {
         heading: 'Contact',
         navLabel: 'Contact',
         paragraphs: [
-          'For any privacy-related questions regarding this website, please email eth@ayusharyan.in.'
+          'For any privacy-related questions regarding this website, please email contact@ayusharyan.in.'
         ]
       }
     ]
@@ -88,7 +88,7 @@ export const legalDocuments = {
     intro:
       'General terms governing access to and use of this personal portfolio website and its linked open-source project showcases.',
     lastUpdated: 'December 2026',
-    contactEmail: 'eth@ayusharyan.in',
+    contactEmail: 'contact@ayusharyan.in',
     sections: [
       {
         num: '01',
@@ -147,7 +147,7 @@ export const legalDocuments = {
         heading: 'Contact',
         navLabel: 'Contact',
         paragraphs: [
-          'Questions about these Terms & Conditions can be sent to eth@ayusharyan.in.'
+          'Questions about these Terms & Conditions can be sent to contact@ayusharyan.in.'
         ]
       }
     ]
@@ -162,7 +162,7 @@ export const legalDocuments = {
     intro:
       'A transparent overview of cookies and browser storage technologies used by this website—and how you can manage them.',
     lastUpdated: 'December 2026',
-    contactEmail: 'eth@ayusharyan.in',
+    contactEmail: 'contact@ayusharyan.in',
     sections: [
       {
         num: '01',
@@ -230,7 +230,7 @@ export const legalDocuments = {
         heading: 'Contact',
         navLabel: 'Contact',
         paragraphs: [
-          'If you have questions about how browser storage is used on this site, reach out at eth@ayusharyan.in.'
+          'If you have questions about how browser storage is used on this site, reach out at contact@ayusharyan.in.'
         ]
       }
     ]

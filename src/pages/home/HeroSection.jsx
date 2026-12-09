@@ -133,7 +133,7 @@ export default function HeroSection({ personal, onCopyEmail, onNavigateSupport }
       url: 'https://github.com/ayusharyaneth/keepalive'
     },
     location: 'Uttarakhand, India',
-    email: 'eth@ayusharyan.in',
+    email: 'contact@ayusharyan.in',
     socials: {
       twitter: 'https://x.com/ayusharyaneth',
       github: 'https://github.com/ayusharyaneth/',

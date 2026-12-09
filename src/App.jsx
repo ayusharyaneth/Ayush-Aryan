@@ -63,7 +63,7 @@ export default function App() {
   const themeTransitionSeqRef = useRef(0);
   const activeViewTransitionRef = useRef(null);
 
-  // View Routing: 'home' | 'about' | 'skills' | 'resume' | 'support' | 'privacy' | 'terms' | 'cookies' | 'not-found'
+  // View Routing: 'home' | 'about' | 'skills' | 'curriculum-vitae' | 'support' | 'privacy' | 'terms' | 'cookies' | 'not-found'
   const [currentView, setCurrentView] = useState(() => {
     if (typeof window !== 'undefined') {
       return resolveRoute(window.location.pathname, window.location.hash).view;
@@ -82,8 +82,20 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [currentView]);
 
+  // Redirect legacy /resume paths/hashes cleanly to /curriculum-vitae
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const cleanPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    const cleanHash = window.location.hash.trim().toLowerCase();
+    if (cleanPath === '/resume' || cleanHash === '#resume' || cleanHash === '#/resume') {
+      window.history.replaceState(null, '', '/curriculum-vitae');
+    }
+  }, []);
+
   const commitRouteTransition = useCallback((view, targetSection = '', pushHistory = true) => {
-    if (view === 'not-found') {
+    const canonicalView = view === 'resume' ? 'curriculum-vitae' : view;
+
+    if (canonicalView === 'not-found') {
       currentViewRef.current = 'not-found';
       setCurrentView('not-found');
       if (pushHistory) {
@@ -96,11 +108,11 @@ export default function App() {
       return;
     }
 
-    if (['support', 'about', 'skills', 'resume', 'privacy', 'terms', 'cookies'].includes(view)) {
-      currentViewRef.current = view;
-      setCurrentView(view);
+    if (['support', 'about', 'skills', 'curriculum-vitae', 'privacy', 'terms', 'cookies'].includes(canonicalView)) {
+      currentViewRef.current = canonicalView;
+      setCurrentView(canonicalView);
       if (pushHistory) {
-        window.history.pushState(null, '', `/${view}`);
+        window.history.pushState(null, '', `/${canonicalView}`);
       }
       window.scrollTo({ top: 0, behavior: 'instant' });
       if (window.lenis) {
@@ -146,6 +158,11 @@ export default function App() {
         window.location.pathname,
         window.location.hash
       );
+      const cleanPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+      const cleanHash = window.location.hash.trim().toLowerCase();
+      if (cleanPath === '/resume' || cleanHash === '#resume' || cleanHash === '#/resume') {
+        window.history.replaceState(null, '', '/curriculum-vitae');
+      }
       setIsCommandOpen(false);
       setIsShareOpen(false);
       setIsSettingsOpen(false);
@@ -442,7 +459,7 @@ export default function App() {
             skillsData={portfolioData.skills}
             onNavigate={navigateTo}
           />
-        ) : currentView === 'resume' ? (
+        ) : currentView === 'curriculum-vitae' ? (
           <ResumePage
             resumeData={portfolioData.resume}
             personal={portfolioData.personal}

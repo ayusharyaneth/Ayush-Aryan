@@ -31,7 +31,7 @@ const NAV_ITEMS = [
   { id: 'top', label: 'Home' },
   { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
-  { id: 'resume', label: 'Resume' },
+  { id: 'curriculum-vitae', label: 'Curriculum Vitae' },
   { id: 'support', label: 'Support' }
 ];
 
@@ -59,12 +59,12 @@ const SUPPORT_SECTIONS = [
 ];
 
 const RESUME_SECTIONS = [
-  { id: 'resume-overview', label: 'Resume' },
+  { id: 'resume-overview', label: 'Curriculum Vitae' },
   { id: 'resume-summary', label: 'Summary' },
   { id: 'resume-education', label: 'Education' },
+  { id: 'resume-skills', label: 'Skills' },
   { id: 'resume-experience', label: 'Experience' },
   { id: 'resume-projects', label: 'Projects' },
-  { id: 'resume-skills', label: 'Skills' },
   { id: 'resume-contact', label: 'Contact' }
 ];
 
@@ -77,7 +77,7 @@ const LEGAL_OVERVIEW_LABELS = {
 function getSectionsForView(view) {
   if (view === 'about') return ABOUT_SECTIONS;
   if (view === 'support') return SUPPORT_SECTIONS;
-  if (view === 'resume') return RESUME_SECTIONS;
+  if (view === 'curriculum-vitae' || view === 'resume') return RESUME_SECTIONS;
   if (view === 'skills') {
     const groups = portfolioData?.skills?.groups || [];
     return [
@@ -708,6 +708,7 @@ export default function MobileBottomNav({
       targetId === 'support' ||
       targetId === 'about' ||
       targetId === 'skills' ||
+      targetId === 'curriculum-vitae' ||
       targetId === 'resume'
     ) {
       isClickScrollingRef.current = false;

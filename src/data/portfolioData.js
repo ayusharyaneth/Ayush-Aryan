@@ -14,7 +14,7 @@ export const portfolioData = {
     location: "Uttarakhand, India",
     timeZone: "Asia/Kolkata",
     utcOffset: 5.5, // IST (UTC+5:30)
-    email: "eth@ayusharyan.in",
+    email: "contact@ayusharyan.in",
     statusText: "Open to interesting projects & Web3 collaborations",
     qrCode: "/qr-dark.png",
     qrCodeDark: "/qr-dark.png",
@@ -26,7 +26,7 @@ export const portfolioData = {
         url: "https://github.com/ayusharyaneth/keepalive"
       },
       location: "Uttarakhand, India",
-      email: "eth@ayusharyan.in",
+      email: "contact@ayusharyan.in",
       socials: {
         twitter: "https://x.com/ayusharyaneth",
         github: "https://github.com/ayusharyaneth/",
@@ -57,7 +57,7 @@ export const portfolioData = {
       "I'm a B.Pharm student exploring software development and practical digital tools. Outside of pharmacy coursework, I enjoy experimenting with new technologies and turning everyday problems into useful projects.",
     meta: [
       { label: "Name", value: "Ayush Aryan" },
-      { label: "Academic", value: "B.Pharm Student" },
+      { label: "Academic", value: "B.Pharm" },
       { label: "Location", value: "Uttarakhand, India" }
     ],
     story: {
@@ -135,7 +135,6 @@ export const portfolioData = {
         status: "practical",
         label: "01 / Development & Web",
         navLabel: "Development",
-        badge: "Used in repos",
         items: [
           { name: "TypeScript", note: "DroidScan bot & typed workflows" },
           { name: "JavaScript", note: "Interactive web apps & scripting" },
@@ -149,25 +148,23 @@ export const portfolioData = {
         status: "practical",
         label: "02 / Infrastructure",
         navLabel: "Infrastructure",
-        badge: "Used in repos",
         items: [
-          { name: "Bash / Shell", note: "KeepAlive root-free heartbeat" },
-          { name: "Linux & VPS Admin", note: "Process management & resource limits" },
-          { name: "tmux & systemd (--user)", note: "Persistent user-space services" },
           { name: "Git & GitHub", note: "Version control & GitHub Actions" },
-          { name: "Workflow Automation", note: "Drift-free scheduling & CLI scripts" }
+          { name: "Workflow Automation", note: "Drift-free scheduling & CLI scripts" },
+          { name: "AI Automation", note: "LLM integrations & automated workflows" }
         ]
       },
       {
-        id: "android",
+        id: "analytics",
         status: "practical",
-        label: "03 / App Tooling",
-        navLabel: "App Tooling",
-        badge: "Used in repos",
+        label: "03 / Markets & Analytics",
+        navLabel: "Analytics",
         items: [
-          { name: "APK Analysis Workflows", note: "VirusTotal v3 & >20 MB Bot API streaming" },
-          { name: "Telegram Bot Tooling", note: "grammY & self-hosted Bot API" },
-          { name: "Offline-First Concepts", note: "Local encrypted storage (Acuranza)" }
+          { name: "Technical Analysis", note: "Charting & market structure" },
+          { name: "Data Analysis", note: "Quantitative data & interpretation" },
+          { name: "Financial Research", note: "Market research & financial audits" },
+          { name: "P&L Management", note: "Risk & performance tracking" },
+          { name: "Research & Documentation", note: "Structured research & project planning" }
         ]
       },
       {
@@ -372,35 +369,54 @@ export const portfolioData = {
   ],
 
   resume: {
-    eyebrow: "// resume",
-    headline: "Indie Builder & B.Pharm Student",
+    eyebrow: "// curriculum vitae",
+    headline: "Financial Research & Analysis | Data Interpretation",
     website: "https://ayusharyan.in",
     websiteLabel: "ayusharyan.in",
-    roles: ["B.Pharm Student", "Indie Builder", "Crypto & Web3"],
+    orcid: "0009-0005-0633-4487",
+    orcidUrl: "https://orcid.org/0009-0005-0633-4487",
+    workPreference: "Part-Time",
+    roles: [
+      "B.Pharm",
+      "Web3",
+      "Financial Research & Analysis",
+      "Data Interpretation"
+    ],
     summaryLead:
-      "B.Pharm student by day, indie builder by night—turning everyday friction into lightweight TypeScript, React, and Linux tools.",
+      "B.Pharm student with experience in financial research and data analysis, developing skills in pharmaceutical research, quality analysis, and data interpretation.",
     summaryBody: [
-      "Undergraduate student in Uttarakhand, India shipping practical open-source utilities across Android/APK workflows, root-free Linux services, and Web3 tooling alongside coursework."
+      "Combining an analytical approach to problem-solving and continuous learning across pharmacy, market research, and practical software development."
+    ],
+    summaryPillars: [
+      { label: "Domain", value: "Pharmaceutical & Quality Analysis" },
+      { label: "Markets", value: "Financial Research & Data Interpretation" }
     ],
     education: [
       {
         qualification: "Bachelor of Pharmacy (B.Pharm)",
-        status: "Current Student",
-        location: "Uttarakhand, India",
-        focus: "Analytical coursework paired with self-directed software engineering and Linux systems practice."
+        status: "Ongoing",
+        location: "JBIT College of Pharmacy, Dehradun, UK",
+        focus: "Core training in pharmaceutical sciences, laboratory evaluation, and structured analytical thinking."
+      },
+      {
+        qualification: "Intermediate (Class XII)",
+        status: "2021 – 2023",
+        location: "Bengali Tola Inter College, Varanasi, UP",
+        focus: "Senior secondary education building analytical foundations ahead of undergraduate pharmacy studies."
+      },
+      {
+        qualification: "High School (Class X)",
+        status: "2020 – 2021",
+        location: "UHS, Siwan, Bihar",
+        focus: "Built core academic discipline and foundational problem-solving skills during secondary schooling."
       }
     ],
     experience: [
       {
-        role: "Indie Software Builder",
-        organization: "Independent · Open Source",
-        scope: "Public Repositories",
-        location: "Uttarakhand, India",
         highlights: [
           "Shipped lightweight TypeScript, Node.js, and React 19 utilities with minimal dependencies and keyboard-first UX.",
           "Automated Telegram APK scanning via VirusTotal API v3, >20 MB self-hosted Bot API streaming, and optional NVIDIA NIM summaries.",
-          "Built root-free pure Bash VPS keep-alive tooling with tmux, systemd --user persistence, drift-free scheduling, and IST logging.",
-          "Exploring offline-first encrypted local storage concepts (Acuranza) alongside Web3 and crypto tooling."
+          "Built root-free pure Bash VPS keep-alive tooling with tmux, systemd --user persistence, drift-free scheduling, and IST logging."
         ]
       }
     ],

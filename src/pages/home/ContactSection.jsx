@@ -36,7 +36,7 @@ export default function ContactSection({
   };
 
   const contactEmail =
-    personal?.chanhCard?.email || personal?.email || 'eth@ayusharyan.in';
+    personal?.chanhCard?.email || personal?.email || 'contact@ayusharyan.in';
 
   const socialLinks = [
     { name: 'X', icon: TwitterIcon, url: personal?.chanhCard?.socials?.twitter || 'https://x.com/ayusharyaneth' },
