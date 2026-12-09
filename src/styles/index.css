@@ -281,7 +281,8 @@ h1, h2, h3, h4 {
 .contact-heading-serif,
 .about-connect-heading-serif,
 .skills-evidence-heading-accent,
-.legal-headline-underline {
+.legal-headline-underline,
+.heading-accent-underline {
   position: relative;
   display: inline-block;
   font-family: var(--font-heading);
@@ -301,7 +302,8 @@ h1, h2, h3, h4 {
 .contact-heading-serif::after,
 .about-connect-heading-serif::after,
 .skills-evidence-heading-accent::after,
-.legal-headline-underline::after {
+.legal-headline-underline::after,
+.heading-accent-underline::after {
   content: "";
   position: absolute;
   left: 0;

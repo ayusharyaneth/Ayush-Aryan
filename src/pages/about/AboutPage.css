@@ -177,7 +177,7 @@
 .about-band-title {
   font-family: var(--font-heading);
   font-style: normal;
-  font-size: 1.28rem;
+  font-size: clamp(1.04rem, 2.2vw, 1.28rem);
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-primary);

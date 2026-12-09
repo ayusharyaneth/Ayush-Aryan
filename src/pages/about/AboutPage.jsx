@@ -143,7 +143,7 @@ export default function AboutPage({
           <div className="about-band-header">
             <span className="about-eyebrow">{aboutData.interests.label}</span>
             <h2 id="about-interests-heading" className="about-band-title">
-              {aboutData.interests.title}
+              <span className="heading-accent-underline">{aboutData.interests.title}</span>
             </h2>
           </div>
 
@@ -206,7 +206,7 @@ export default function AboutPage({
           <div className="about-band-header">
             <span className="about-eyebrow">{aboutData.approach.label}</span>
             <h2 id="about-approach-heading" className="about-band-title">
-              {aboutData.approach.title}
+              <span className="heading-accent-underline">{aboutData.approach.title}</span>
             </h2>
           </div>
 

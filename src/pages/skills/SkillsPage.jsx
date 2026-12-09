@@ -39,6 +39,8 @@ export default function SkillsPage({ skillsData, onNavigate }) {
 
   if (!skillsData) return null;
 
+  const explorationMatch = skillsData.headline?.match(/^(.*?)(\bexploration\b)(.*)$/i);
+
   const handleMouseMove = (e) => {
     if (!frameRef.current) return;
     const rect = frameRef.current.getBoundingClientRect();
@@ -102,7 +104,17 @@ export default function SkillsPage({ skillsData, onNavigate }) {
               </span>
             </div>
 
-            <h1 className="skills-headline">{skillsData.headline}</h1>
+            <h1 className="skills-headline">
+              {explorationMatch ? (
+                <>
+                  {explorationMatch[1]}
+                  <span className="heading-accent-underline">{explorationMatch[2]}</span>
+                  {explorationMatch[3]}
+                </>
+              ) : (
+                skillsData.headline
+              )}
+            </h1>
             <p className="skills-intro">{skillsData.intro}</p>
 
             <div className="skills-filter-row" role="tablist" aria-label="Filter skills by experience type">
