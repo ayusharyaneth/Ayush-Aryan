@@ -75,10 +75,7 @@ export default function Navbar({
     const timer = setTimeout(() => {
       setHasMounted(true);
     }, 50);
-    const isLegalView = LEGAL_VIEWS.has(currentView);
-  const navItems = isLegalView ? LEGAL_NAV_ITEMS : DEFAULT_NAV_ITEMS;
-
-  return () => clearTimeout(timer);
+    return () => clearTimeout(timer);
   }, []);
 
   // Calculate indicator coordinates dynamically using actual DOM rects
@@ -130,10 +127,7 @@ export default function Navbar({
   useLayoutEffect(() => {
     const rafId = requestAnimationFrame(updateIndicatorPosition);
     const timer = setTimeout(updateIndicatorPosition, 360);
-    const isLegalView = LEGAL_VIEWS.has(currentView);
-  const navItems = isLegalView ? LEGAL_NAV_ITEMS : DEFAULT_NAV_ITEMS;
-
-  return () => {
+    return () => {
       cancelAnimationFrame(rafId);
       clearTimeout(timer);
     };
@@ -168,10 +162,7 @@ export default function Navbar({
       updateIndicatorPosition();
     });
 
-    const isLegalView = LEGAL_VIEWS.has(currentView);
-  const navItems = isLegalView ? LEGAL_NAV_ITEMS : DEFAULT_NAV_ITEMS;
-
-  return () => {
+    return () => {
       ro.disconnect();
       window.removeEventListener('resize', handleResize);
       fontSet?.removeEventListener?.('loadingdone', updateIndicatorPosition);
@@ -335,10 +326,8 @@ export default function Navbar({
 
     const timerRef = scrollEndTimerRef;
     const progressState = navProgressRef.current;
-    const isLegalView = LEGAL_VIEWS.has(currentView);
-  const navItems = isLegalView ? LEGAL_NAV_ITEMS : DEFAULT_NAV_ITEMS;
 
-  return () => {
+    return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScrollResize);
       window.removeEventListener('wheel', handleUserScrollInterrupt);
