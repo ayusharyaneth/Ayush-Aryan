@@ -184,6 +184,8 @@ test('Navbar maintains stable layout grouping and syncs active indicator across 
   assert.match(navbar, /computeNavProgressTarget/);
   assert.match(navbar, /--nav-p/);
   assert.match(navbar, /scrollY > 14 : scrollY > 28/);
+  assert.doesNotMatch(navbar, /logoDotAnchorRef|navbar-brand-dot-anchor/);
+  assert.doesNotMatch(navbarCss, /navbar-brand-dot-anchor/);
 
   assert.match(navbarCss, /\.navbar-header::before[\s\S]*opacity:\s*calc\(1 - var\(--nav-p\)\)/);
   assert.match(navbarCss, /\.navbar-pill\s*\{[\s\S]*display:\s*grid;[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto\s+minmax\(0,\s*1fr\);[\s\S]*transform:\s*translate3d\(0,\s*calc\(4px \+ 8px \* var\(--nav-p\)\),\s*0\)/);

@@ -37,7 +37,6 @@ export default function Navbar({
   const headerRef = useRef(null);
   const pillRef = useRef(null);
   const navRef = useRef(null);
-  const logoDotAnchorRef = useRef(null);
   const navItemRefs = useRef({});
   const isClickScrollingRef = useRef(false);
   const scrollEndTimerRef = useRef(null);
@@ -77,31 +76,24 @@ export default function Navbar({
     if (activeKey && navItemRefs.current[activeKey]) {
       targetElement = navItemRefs.current[activeKey];
       isUnderline = true;
-    } else if (logoDotAnchorRef.current) {
-      targetElement = logoDotAnchorRef.current;
-      isUnderline = false;
     }
 
-    if (!targetElement) return;
+    if (!targetElement) {
+      setIndicatorTarget((prev) => ({
+        ...prev,
+        opacity: 0,
+        isUnderline: false
+      }));
+      return;
+    }
 
     const targetRect = targetElement.getBoundingClientRect();
     if (targetRect.width === 0 && targetRect.height === 0) return;
 
-    let x, y, width, height;
-
-    if (isUnderline) {
-      // Underline directly beneath the active navigation item's text
-      width = Math.round(targetRect.width);
-      height = 2;
-      x = Math.round(targetRect.left - pillRect.left);
-      y = Math.round(targetRect.bottom - pillRect.top + 3);
-    } else {
-      // Small glowing blue dot beside "Ayush Aryan" logo
-      width = 7;
-      height = 7;
-      x = Math.round(targetRect.left - pillRect.left);
-      y = Math.round(targetRect.top - pillRect.top + (targetRect.height - 7) / 2);
-    }
+    const width = Math.round(targetRect.width);
+    const height = 2;
+    const x = Math.round(targetRect.left - pillRect.left);
+    const y = Math.round(targetRect.bottom - pillRect.top + 3);
 
     setIndicatorTarget({
       x,
@@ -436,12 +428,6 @@ export default function Navbar({
         >
           <span>Ayush</span>
           <span style={{ color: 'var(--accent)' }}>Aryan</span>
-          {/* Spatial Anchor for the morphing indicator dot */}
-          <span
-            ref={logoDotAnchorRef}
-            className="navbar-brand-dot-anchor"
-            aria-hidden="true"
-          />
         </a>
 
         {/* Section Navigation Links */}

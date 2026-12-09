@@ -145,19 +145,7 @@
   opacity: 0.9;
 }
 
-/* Spatial anchor slot inside logo beside 'Aryan' */
-.navbar-brand-dot-anchor {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-left: 2px;
-  vertical-align: middle;
-  visibility: hidden; /* Geometry anchor only; .navbar-indicator renders the actual visible morphing dot */
-  pointer-events: none;
-  flex-shrink: 0;
-}
-
-/* Single Shared Animated Indicator (Dot-to-Underline morph driven by Motion) */
+/* Single Shared Animated Indicator (Active Link Underline driven by Motion) */
 .navbar-indicator {
   position: absolute;
   top: 0;
@@ -292,7 +280,6 @@
   .navbar-divider {
     display: none !important;
   }
-  .navbar-brand-dot-anchor,
   .navbar-indicator,
   .navbar-search-btn,
   .navbar-theme-toggle-btn {
