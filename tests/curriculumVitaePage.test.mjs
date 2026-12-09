@@ -126,4 +126,16 @@ test('CurriculumVitaePage renders structured sections, BendingPageNav, and real 
   assert.match(css, /@page\s*\{/);
   assert.match(css, /@media print\s*\{/);
   assert.match(css, /break-inside:\s*avoid;/);
+  assert.doesNotMatch(jsx, /skill\.note/);
+
+  // Skills exclude Blogging and remain ordered by increasing name length per group
+  for (const group of portfolioData.skills.groups) {
+    assert.ok(!group.items.some((item) => item.name === 'Blogging'), 'Unexpected Blogging skill entry');
+    for (let i = 1; i < group.items.length; i += 1) {
+      assert.ok(
+        group.items[i].name.length >= group.items[i - 1].name.length,
+        `Expected skills in ${group.id} to be ordered by increasing length`
+      );
+    }
+  }
 });

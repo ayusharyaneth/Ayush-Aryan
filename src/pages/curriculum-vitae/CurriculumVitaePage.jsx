@@ -490,9 +490,6 @@ export default function CurriculumVitaePage({
                                   <span className="cv-skill-pip" aria-hidden="true" />
                                   <span className="cv-skill-name">{skill.name}</span>
                                 </div>
-                                {skill.note && (
-                                  <span className="cv-skill-note">{skill.note}</span>
-                                )}
                               </li>
                             ))}
                           </ul>

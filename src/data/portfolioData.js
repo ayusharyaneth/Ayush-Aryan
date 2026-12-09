@@ -136,11 +136,11 @@ export const portfolioData = {
         label: "01 / Development & Web",
         navLabel: "Development",
         items: [
-          { name: "TypeScript", note: "DroidScan bot & typed workflows" },
-          { name: "JavaScript", note: "Interactive web apps & scripting" },
-          { name: "React & Vite", note: "Component UI & personal portfolio" },
           { name: "Node.js", note: "Bot backends & streaming APIs" },
-          { name: "HTML5 & CSS3", note: "Responsive layouts & design tokens" }
+          { name: "JavaScript", note: "Interactive web apps & scripting" },
+          { name: "TypeScript", note: "DroidScan bot & typed workflows" },
+          { name: "HTML5 & CSS3", note: "Responsive layouts & design tokens" },
+          { name: "React & Vite", note: "Component UI & personal portfolio" }
         ]
       },
       {
@@ -149,12 +149,12 @@ export const portfolioData = {
         label: "02 / Tools & Infrastructure",
         navLabel: "Infrastructure",
         items: [
-          { name: "Git & GitHub", note: "Version control & GitHub Actions" },
-          { name: "Workflow Automation", note: "Drift-free scheduling & CLI scripts" },
-          { name: "AI Automation", note: "LLM integrations & automated workflows" },
           { name: "Notion", note: "Structured workspaces, notes & docs" },
+          { name: "Git & GitHub", note: "Version control & GitHub Actions" },
+          { name: "AI Automation", note: "LLM integrations & automated workflows" },
+          { name: "Adobe Photoshop", note: "Visual graphics & asset editing" },
           { name: "Microsoft Office", note: "Spreadsheets, reports & presentations" },
-          { name: "Adobe Photoshop", note: "Visual graphics & asset editing" }
+          { name: "Workflow Automation", note: "Drift-free scheduling & CLI scripts" }
         ]
       },
       {
@@ -163,14 +163,14 @@ export const portfolioData = {
         label: "03 / Markets & Analytics",
         navLabel: "Analytics",
         items: [
-          { name: "Technical Analysis", note: "Charting & market structure" },
           { name: "Data Analysis", note: "Quantitative data & interpretation" },
-          { name: "Data Interpretation", note: "Translating datasets into clear insights" },
-          { name: "Financial Research", note: "Market research & asset analysis" },
-          { name: "Financial Audits", note: "Reviewing records & financial accuracy" },
           { name: "P&L Management", note: "Risk & performance tracking" },
-          { name: "Project Management", note: "Coordinating scope & execution" },
+          { name: "Financial Audits", note: "Reviewing records & financial accuracy" },
           { name: "Project Planning", note: "Roadmaps, timelines & deliverables" },
+          { name: "Financial Research", note: "Market research & asset analysis" },
+          { name: "Project Management", note: "Coordinating scope & execution" },
+          { name: "Technical Analysis", note: "Charting & market structure" },
+          { name: "Data Interpretation", note: "Translating datasets into clear insights" },
           { name: "Research & Documentation", note: "Structured research & project documentation" }
         ]
       },
@@ -181,10 +181,9 @@ export const portfolioData = {
         navLabel: "Exploring",
         badge: "Exploring",
         items: [
-          { name: "Personal Finance Technology", note: "Privacy-first expense & goal tracking" },
-          { name: "Crypto & Web3 Tooling", note: "On-chain ecosystems & decentralized apps" },
           { name: "UI/UX Implementation", note: "Typography, motion, and keyboard flows" },
-          { name: "Blogging", note: "Long-form writing on tech & markets" }
+          { name: "Crypto & Web3 Tooling", note: "On-chain ecosystems & decentralized apps" },
+          { name: "Personal Finance Technology", note: "Privacy-first expense & goal tracking" }
         ]
       }
     ],
