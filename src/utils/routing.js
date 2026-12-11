@@ -1,5 +1,39 @@
 export const VALID_PAGE_ROUTES = ['support', 'about', 'skills', 'curriculum-vitae', 'privacy', 'terms', 'cookies'];
 
+export const CV_STANDALONE_HOSTS = ['ayusharyan.cv', 'www.ayusharyan.cv'];
+export const PORTFOLIO_HOSTS = ['ayusharyan.in', 'www.ayusharyan.in'];
+export const CV_EXTERNAL_URL = 'https://ayusharyan.cv';
+export const PORTFOLIO_EXTERNAL_URL = 'https://ayusharyan.in';
+
+/**
+ * Determine whether the active host/query represents standalone ayusharyan.cv mode.
+ */
+export function isStandaloneCvHost(hostname = '', search = '') {
+  const cleanHost = String(hostname || '').trim().toLowerCase().replace(/:\d+$/, '');
+  if (CV_STANDALONE_HOSTS.includes(cleanHost)) {
+    return true;
+  }
+  if (typeof search === 'string' && search) {
+    try {
+      const params = new URLSearchParams(search);
+      if (params.get('cv') === '1') {
+        return true;
+      }
+    } catch {
+      // Ignore malformed query strings
+    }
+  }
+  return false;
+}
+
+/**
+ * Redirect /curriculum-vitae only on live ayusharyan.in hosts so local dev stays testable.
+ */
+export function shouldRedirectCvToExternalHost(hostname = '') {
+  const cleanHost = String(hostname || '').trim().toLowerCase().replace(/:\d+$/, '');
+  return PORTFOLIO_HOSTS.includes(cleanHost);
+}
+
 /**
  * Normalize URL pathname by collapsing redundant slashes and stripping trailing slashes.
  */
@@ -16,7 +50,11 @@ export function normalizePathname(pathname = '/') {
  * Resolve browser pathname + hash into a validated application view state.
  * Unknown paths cleanly resolve to 'not-found' without altering existing valid routes.
  */
-export function resolveRoute(pathname = '/', hash = '') {
+export function resolveRoute(pathname = '/', hash = '', options = {}) {
+  if (options?.isCvHost) {
+    return { view: 'curriculum-vitae', section: '' };
+  }
+
   const cleanPath = normalizePathname(pathname);
   const cleanHash = typeof hash === 'string' ? hash.trim().toLowerCase() : '';
 

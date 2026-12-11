@@ -37,6 +37,52 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/curriculum-vitae",
+      "has": [
+        {
+          "type": "host",
+          "value": "ayusharyan.in"
+        }
+      ],
+      "destination": "https://ayusharyan.cv",
+      "permanent": true
+    },
+    {
+      "source": "/resume",
+      "has": [
+        {
+          "type": "host",
+          "value": "ayusharyan.in"
+        }
+      ],
+      "destination": "https://ayusharyan.cv",
+      "permanent": true
+    },
+    {
+      "source": "/curriculum-vitae",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.ayusharyan.in"
+        }
+      ],
+      "destination": "https://ayusharyan.cv",
+      "permanent": true
+    },
+    {
+      "source": "/resume",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.ayusharyan.in"
+        }
+      ],
+      "destination": "https://ayusharyan.cv",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

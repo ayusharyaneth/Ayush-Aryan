@@ -26,7 +26,12 @@ const ShareModal = lazy(() => import('./features/share/ShareModal'));
 import { portfolioData } from './data/portfolioData';
 import { sound } from './utils/soundEffects';
 import { haptic } from './utils/haptic';
-import { resolveRoute } from './utils/routing';
+import {
+  resolveRoute,
+  isStandaloneCvHost,
+  shouldRedirectCvToExternalHost,
+  CV_EXTERNAL_URL
+} from './utils/routing';
 import { initSmoothScroll, initAnchorScrollListener, smoothScrollTo, resizeSmoothScroll } from './utils/smoothScroll';
 
 const ALLOWED_THEMES = ['dark', 'light'];
@@ -63,10 +68,14 @@ export default function App() {
   const themeTransitionSeqRef = useRef(0);
   const activeViewTransitionRef = useRef(null);
 
+  const isCvHost =
+    typeof window !== 'undefined' &&
+    isStandaloneCvHost(window.location.hostname, window.location.search);
+
   // View Routing: 'home' | 'about' | 'skills' | 'curriculum-vitae' | 'support' | 'privacy' | 'terms' | 'cookies' | 'not-found'
   const [currentView, setCurrentView] = useState(() => {
     if (typeof window !== 'undefined') {
-      return resolveRoute(window.location.pathname, window.location.hash).view;
+      return resolveRoute(window.location.pathname, window.location.hash, { isCvHost }).view;
     }
     return 'home';
   });
@@ -82,18 +91,61 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [currentView]);
 
-  // Redirect legacy /resume paths/hashes cleanly to /curriculum-vitae
+  // Handle standalone ayusharyan.cv root pathing and live ayusharyan.in -> ayusharyan.cv redirects
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    if (isCvHost) {
+      if (window.location.pathname !== '/') {
+        window.history.replaceState(null, '', window.location.search ? `/${window.location.search}` : '/');
+      }
+      return;
+    }
+
     const cleanPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
     const cleanHash = window.location.hash.trim().toLowerCase();
+    const isCvPathOrHash =
+      cleanPath === '/curriculum-vitae' ||
+      cleanPath === '/resume' ||
+      cleanHash === '#curriculum-vitae' ||
+      cleanHash === '#/curriculum-vitae' ||
+      cleanHash === '#resume' ||
+      cleanHash === '#/resume';
+
+    if (shouldRedirectCvToExternalHost(window.location.hostname) && isCvPathOrHash) {
+      window.location.replace(CV_EXTERNAL_URL);
+      return;
+    }
+
     if (cleanPath === '/resume' || cleanHash === '#resume' || cleanHash === '#/resume') {
       window.history.replaceState(null, '', '/curriculum-vitae');
     }
-  }, []);
+  }, [isCvHost]);
 
   const commitRouteTransition = useCallback((view, targetSection = '', pushHistory = true) => {
     const canonicalView = view === 'resume' ? 'curriculum-vitae' : view;
+
+    if (
+      canonicalView === 'curriculum-vitae' &&
+      !isCvHost &&
+      typeof window !== 'undefined' &&
+      shouldRedirectCvToExternalHost(window.location.hostname)
+    ) {
+      window.location.assign(CV_EXTERNAL_URL);
+      return;
+    }
+
+    if (isCvHost) {
+      currentViewRef.current = 'curriculum-vitae';
+      setCurrentView('curriculum-vitae');
+      if (pushHistory && window.location.pathname !== '/') {
+        window.history.pushState(null, '', window.location.search ? `/${window.location.search}` : '/');
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (window.lenis) {
+        window.lenis.scrollTo(0, { immediate: true });
+      }
+      return;
+    }
 
     if (canonicalView === 'not-found') {
       currentViewRef.current = 'not-found';
@@ -149,15 +201,20 @@ export default function App() {
         window.lenis.scrollTo(0, { immediate: true });
       }
     }
-  }, []);
+  }, [isCvHost]);
 
   // Handle browser Back/Forward buttons and hash changes
   useEffect(() => {
     const handleLocationChange = () => {
       const { view: nextView, section: hashSection } = resolveRoute(
         window.location.pathname,
-        window.location.hash
+        window.location.hash,
+        { isCvHost }
       );
+      if (isCvHost) {
+        commitRouteTransition('curriculum-vitae', '', false);
+        return;
+      }
       const cleanPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
       const cleanHash = window.location.hash.trim().toLowerCase();
       if (cleanPath === '/resume' || cleanHash === '#resume' || cleanHash === '#/resume') {
@@ -175,7 +232,7 @@ export default function App() {
       window.removeEventListener('popstate', handleLocationChange);
       window.removeEventListener('hashchange', handleLocationChange);
     };
-  }, [commitRouteTransition]);
+  }, [commitRouteTransition, isCvHost]);
 
   const navigateTo = useCallback((view, targetSection = '') => {
     setIsCommandOpen(false);
@@ -318,8 +375,8 @@ export default function App() {
         return;
       }
 
-      // ⌘K or Ctrl+K -> Command Palette
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      // ⌘K or Ctrl+K -> Command Palette (disabled on standalone CV host)
+      if (!isCvHost && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         sound.playClick();
         setIsShareOpen(false);
@@ -352,7 +409,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleCopyEmail, theme, showToast, handleThemeChange]);
+  }, [handleCopyEmail, theme, showToast, handleThemeChange, isCvHost]);
 
   // Initialize Lenis Smooth Scrolling (ossium.in inertial scroll engine)
   useEffect(() => {
@@ -408,35 +465,41 @@ export default function App() {
       {/* Subtle Adaptive Scroll Edge Vignettes (Top & Bottom Blur) */}
       <ScrollEdgeVignettes />
 
-      {/* Sticky Navigation Bar (Desktop) */}
-      <Navbar
-        theme={theme}
-        setTheme={handleThemeChange}
-        font={font}
-        onShare={handleToggleShare}
-        isShareOpen={isShareOpen}
-        onOpenCommand={handleOpenCommand}
-        onToggleSettings={() => {
-          setIsShareOpen(false);
-          setIsSettingsOpen((prev) => !prev);
-        }}
-        isSettingsOpen={isSettingsOpen}
-        currentView={currentView}
-        onNavigate={navigateTo}
-      />
+      {/* Sticky Navigation Bar (Desktop — omitted on standalone ayusharyan.cv host) */}
+      {!isCvHost && (
+        <Navbar
+          theme={theme}
+          setTheme={handleThemeChange}
+          font={font}
+          onShare={handleToggleShare}
+          isShareOpen={isShareOpen}
+          onOpenCommand={handleOpenCommand}
+          onToggleSettings={() => {
+            setIsShareOpen(false);
+            setIsSettingsOpen((prev) => !prev);
+          }}
+          isSettingsOpen={isSettingsOpen}
+          currentView={currentView}
+          onNavigate={navigateTo}
+        />
+      )}
 
-      {/* Mobile Bottom Navigation Pill & Expandable Menu (srbh.site reference) */}
-      <MobileBottomNav
-        isCopiedActive={isCopiedActive}
-        currentView={currentView}
-        onNavigate={navigateTo}
-        onOpenCommand={handleOpenCommand}
-        theme={theme}
-        setTheme={handleThemeChange}
-      />
+      {/* Mobile Bottom Navigation Pill & Expandable Menu (omitted on standalone ayusharyan.cv host) */}
+      {!isCvHost && (
+        <MobileBottomNav
+          isCopiedActive={isCopiedActive}
+          currentView={currentView}
+          onNavigate={navigateTo}
+          onOpenCommand={handleOpenCommand}
+          theme={theme}
+          setTheme={handleThemeChange}
+        />
+      )}
 
       {/* Header layout spacer so page flow begins naturally beneath fixed navbar on desktop */}
-      <div className="navbar-spacer" style={{ height: 'var(--header-height)' }} aria-hidden="true" />
+      {!isCvHost && (
+        <div className="navbar-spacer" style={{ height: 'var(--header-height)' }} aria-hidden="true" />
+      )}
 
       {/* Main Content Assembly */}
       <main style={{ position: 'relative', zIndex: 1 }}>
@@ -469,6 +532,9 @@ export default function App() {
             onCopyEmail={handleCopyEmail}
             showToast={showToast}
             onNavigate={navigateTo}
+            isStandaloneCvHost={isCvHost}
+            theme={theme}
+            onToggleTheme={() => handleThemeChange((prev) => (prev === 'dark' ? 'light' : 'dark'))}
           />
         ) : currentView === 'privacy' ? (
           <PrivacyPage

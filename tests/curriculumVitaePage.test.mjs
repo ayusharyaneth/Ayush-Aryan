@@ -2,11 +2,63 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { VALID_PAGE_ROUTES, resolveRoute } from '../src/utils/routing.js';
+import {
+  VALID_PAGE_ROUTES,
+  resolveRoute,
+  isStandaloneCvHost,
+  shouldRedirectCvToExternalHost
+} from '../src/utils/routing.js';
 import { portfolioData } from '../src/data/portfolioData.js';
 
 const root = process.cwd();
 const read = (relPath) => fs.readFileSync(path.join(root, relPath), 'utf8');
+
+test('Standalone ayusharyan.cv host routing and ayusharyan.in external CV redirect rules are configured', () => {
+  assert.equal(isStandaloneCvHost('ayusharyan.cv'), true);
+  assert.equal(isStandaloneCvHost('www.ayusharyan.cv'), true);
+  assert.equal(isStandaloneCvHost('ayusharyan.in'), false);
+  assert.equal(isStandaloneCvHost('localhost', '?cv=1'), true);
+  assert.equal(isStandaloneCvHost('localhost', ''), false);
+
+  assert.equal(shouldRedirectCvToExternalHost('ayusharyan.in'), true);
+  assert.equal(shouldRedirectCvToExternalHost('www.ayusharyan.in'), true);
+  assert.equal(shouldRedirectCvToExternalHost('ayusharyan.cv'), false);
+  assert.equal(shouldRedirectCvToExternalHost('localhost'), false);
+
+  assert.deepEqual(resolveRoute('/', '', { isCvHost: true }), {
+    view: 'curriculum-vitae',
+    section: ''
+  });
+  assert.deepEqual(resolveRoute('/unknown-path', '', { isCvHost: true }), {
+    view: 'curriculum-vitae',
+    section: ''
+  });
+
+  const vercelConfig = JSON.parse(read('vercel.json'));
+  const redirects = vercelConfig.redirects || [];
+  assert.ok(
+    redirects.some(
+      (r) =>
+        r.source === '/curriculum-vitae' &&
+        r.destination === 'https://ayusharyan.cv' &&
+        r.has?.some((h) => h.type === 'host' && h.value === 'ayusharyan.in')
+    ),
+    'Expected vercel.json redirect from ayusharyan.in/curriculum-vitae to https://ayusharyan.cv'
+  );
+  assert.ok(
+    redirects.some(
+      (r) =>
+        r.source === '/resume' &&
+        r.destination === 'https://ayusharyan.cv' &&
+        r.has?.some((h) => h.type === 'host' && h.value === 'ayusharyan.in')
+    ),
+    'Expected vercel.json redirect from ayusharyan.in/resume to https://ayusharyan.cv'
+  );
+
+  const app = read('src/App.jsx');
+  assert.match(app, /\{!isCvHost && \(\s*<Navbar/);
+  assert.match(app, /\{!isCvHost && \(\s*<MobileBottomNav/);
+});
 
 test('Curriculum Vitae route is registered and legacy /resume resolves to it cleanly', () => {
   assert.ok(

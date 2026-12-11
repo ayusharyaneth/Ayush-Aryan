@@ -17,7 +17,9 @@ import {
 import { GithubIcon, LinkedinIcon, TelegramIcon, TwitterIcon } from '../../components/Icons';
 import { ScrollReveal } from '../../components/ScrollReveal';
 import BendingPageNav from '../../components/BendingPageNav';
+import ThemeToggleButton from '../../components/ThemeToggleButton';
 import { sound } from '../../utils/soundEffects';
+import { CV_EXTERNAL_URL, PORTFOLIO_EXTERNAL_URL } from '../../utils/routing';
 import './CurriculumVitaePage.css';
 
 const PROTOCOL_WWW_PATTERN = /^https?:\/\/(www\.)?/;
@@ -38,7 +40,10 @@ export default function CurriculumVitaePage({
   socials = [],
   onCopyEmail,
   showToast,
-  onNavigate
+  onNavigate,
+  isStandaloneCvHost = false,
+  theme = 'dark',
+  onToggleTheme
 }) {
   const frameRef = useRef(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -53,7 +58,7 @@ export default function CurriculumVitaePage({
     const nextDescription =
       cvData?.summaryLead ||
       'Curriculum Vitae — academic background, skills, work experience, and projects.';
-    const nextUrl = 'https://ayusharyan.in/curriculum-vitae';
+    const nextUrl = isStandaloneCvHost ? CV_EXTERNAL_URL : 'https://ayusharyan.in/curriculum-vitae';
 
     document.title = nextTitle;
 
@@ -82,7 +87,7 @@ export default function CurriculumVitaePage({
         }
       });
     };
-  }, [personal.name, cvData?.summaryLead]);
+  }, [personal.name, cvData?.summaryLead, isStandaloneCvHost]);
 
   const skillGroups = useMemo(() => skillsData?.groups || [], [skillsData]);
   const educationList = useMemo(() => cvData?.education || [], [cvData]);
@@ -184,28 +189,48 @@ export default function CurriculumVitaePage({
   ];
 
   return (
-    <article className="cv-page">
+    <article className={`cv-page${isStandaloneCvHost ? ' cv-page--standalone' : ''}`}>
       <BendingPageNav sections={cvSections} ariaLabel="Curriculum Vitae page sections" />
 
       {/* Screen-only Top Bar: Back + Download / Save as PDF */}
       <div className="cv-utility-bar cv-print-hide">
-        <button
-          type="button"
-          className="cv-back-btn"
-          onClick={() => {
-            sound.playClick();
-            onNavigate?.('home');
-          }}
-        >
-          <ArrowLeft size={14} />
-          <span>Home</span>
-        </button>
+        {isStandaloneCvHost ? (
+          <a
+            href={PORTFOLIO_EXTERNAL_URL}
+            className="cv-back-btn"
+            onClick={() => sound.playClick()}
+          >
+            <ArrowLeft size={14} />
+            <span>ayusharyan.in</span>
+          </a>
+        ) : (
+          <button
+            type="button"
+            className="cv-back-btn"
+            onClick={() => {
+              sound.playClick();
+              onNavigate?.('home');
+            }}
+          >
+            <ArrowLeft size={14} />
+            <span>Home</span>
+          </button>
+        )}
 
         <div className="cv-utility-actions">
           <div className="cv-title-badge">
             <span className="cv-title-slash">//</span>
             <span>curriculum vitae</span>
           </div>
+
+          {isStandaloneCvHost && onToggleTheme && (
+            <ThemeToggleButton
+              theme={theme}
+              onToggle={onToggleTheme}
+              className="btn-icon cv-standalone-theme-btn"
+              size={14}
+            />
+          )}
 
           <a
             href="/Ayush_Aryan_CV.pdf"

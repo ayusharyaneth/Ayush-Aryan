@@ -13,6 +13,15 @@
   z-index: 1;
 }
 
+.cv-page--standalone {
+  padding-top: 28px;
+}
+
+.cv-standalone-theme-btn {
+  width: 30px;
+  height: 30px;
+}
+
 /* Screen Utility Bar */
 .cv-utility-bar {
   display: flex;

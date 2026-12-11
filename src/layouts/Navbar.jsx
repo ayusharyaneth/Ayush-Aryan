@@ -9,6 +9,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import ThemeToggleButton from '../components/ThemeToggleButton';
 import { sound } from '../utils/soundEffects';
 import { smoothScrollTo, cancelSmoothScroll } from '../utils/smoothScroll';
+import { CV_EXTERNAL_URL, shouldRedirectCvToExternalHost } from '../utils/routing';
 import './Navbar.css';
 
 // Continuous smoothstep curve mapping scrollY (6px -> 76px) to attached/floating progress [0..1]
@@ -402,6 +403,8 @@ export default function Navbar({
 
   const isLegalView = LEGAL_VIEWS.has(currentView);
   const navItems = isLegalView ? LEGAL_NAV_ITEMS : DEFAULT_NAV_ITEMS;
+  const useExternalCvHref =
+    typeof window !== 'undefined' && shouldRedirectCvToExternalHost(window.location.hostname);
 
   return (
     <header ref={headerRef} className={`navbar-header ${isScrolled ? 'scrolled' : ''}`}>
@@ -454,32 +457,36 @@ export default function Navbar({
 
         {/* Section Navigation Links */}
         <nav ref={navRef} className="navbar-nav">
-          {navItems.map((item) => (
-            <a
-              key={item.id}
-              href={item.href}
-              onClick={(e) => {
-                if (item.id === 'home') {
-                  handleNavClick(e, 'top');
-                  return;
-                }
-                e.preventDefault();
-                sound.playClick();
-                onNavigate?.(item.id);
-              }}
-              onMouseEnter={() => sound.playHover()}
-              className={`navbar-link ${currentView === item.id ? 'active' : ''}`}
-            >
-              <span
-                ref={(el) => {
-                  navItemRefs.current[item.id] = el;
+          {navItems.map((item) => {
+            const resolvedHref =
+              item.id === 'curriculum-vitae' && useExternalCvHref ? CV_EXTERNAL_URL : item.href;
+            return (
+              <a
+                key={item.id}
+                href={resolvedHref}
+                onClick={(e) => {
+                  if (item.id === 'home') {
+                    handleNavClick(e, 'top');
+                    return;
+                  }
+                  e.preventDefault();
+                  sound.playClick();
+                  onNavigate?.(item.id);
                 }}
-                className="navbar-link-text"
+                onMouseEnter={() => sound.playHover()}
+                className={`navbar-link ${currentView === item.id ? 'active' : ''}`}
               >
-                {item.label}
-              </span>
-            </a>
-          ))}
+                <span
+                  ref={(el) => {
+                    navItemRefs.current[item.id] = el;
+                  }}
+                  className="navbar-link-text"
+                >
+                  {item.label}
+                </span>
+              </a>
+            );
+          })}
         </nav>
 
         {/* Right Control Cluster: Divider anchored cleanly beside action buttons */}
