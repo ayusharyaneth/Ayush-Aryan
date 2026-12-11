@@ -146,6 +146,7 @@ test('CurriculumVitaePage renders structured sections, BendingPageNav, and real 
     'cv-summary',
     'cv-education',
     'cv-experience',
+    'cv-currently-working',
     'cv-projects',
     'cv-skills',
     'cv-contact'
@@ -154,6 +155,11 @@ test('CurriculumVitaePage renders structured sections, BendingPageNav, and real 
     assert.match(mobileNav, new RegExp(`id:\\s*'${sectionId}'`), `Missing mobile section '${sectionId}' in CURRICULUM_VITAE_SECTIONS`);
   }
   assert.match(jsx, /<BendingPageNav\s+sections=\{cvSections\}/);
+  assert.ok(
+    Array.isArray(portfolioData.curriculumVitae.currentlyWorkingOn) &&
+      portfolioData.curriculumVitae.currentlyWorkingOn.some((item) => item.name === 'Still Thinking of Name'),
+    'Expected Still Thinking of Name in curriculumVitae.currentlyWorkingOn'
+  );
 
   // Download CV points directly to the generated static A4 PDF asset
   assert.match(jsx, /Download CV/);

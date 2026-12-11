@@ -92,6 +92,7 @@ export default function CurriculumVitaePage({
   const skillGroups = useMemo(() => skillsData?.groups || [], [skillsData]);
   const educationList = useMemo(() => cvData?.education || [], [cvData]);
   const experienceList = useMemo(() => cvData?.experience || [], [cvData]);
+  const currentlyWorkingList = useMemo(() => cvData?.currentlyWorkingOn || [], [cvData]);
   const certificationsList = useMemo(
     () => (cvData?.certifications || []).filter(Boolean),
     [cvData]
@@ -117,6 +118,9 @@ export default function CurriculumVitaePage({
     if (experienceList.length > 0) {
       sections.push({ id: 'cv-experience', label: 'Experience' });
     }
+    if (currentlyWorkingList.length > 0) {
+      sections.push({ id: 'cv-currently-working', label: 'Working On' });
+    }
     if (projects.length > 0) {
       sections.push({ id: 'cv-projects', label: 'Projects' });
     }
@@ -132,6 +136,7 @@ export default function CurriculumVitaePage({
     cvData,
     educationList.length,
     experienceList.length,
+    currentlyWorkingList.length,
     projects.length,
     skillGroups.length,
     certificationsList.length
@@ -621,6 +626,35 @@ export default function CurriculumVitaePage({
                         </div>
                       );
                     })}
+                  </div>
+                </section>
+              )}
+
+              {/* Currently Working On */}
+              {currentlyWorkingList.length > 0 && (
+                <section id="cv-currently-working" className="cv-main-section">
+                  <h2 className="cv-section-eyebrow">Currently Working On</h2>
+                  <div className="cv-projects-list">
+                    {currentlyWorkingList.map((item, idx) => (
+                      <article key={item.name || idx} className="cv-project-card">
+                        {(item.stack || item.status) && (
+                          <div className="cv-project-meta">
+                            {item.stack && (
+                              <span className="cv-project-kicker">{item.stack}</span>
+                            )}
+                            {item.status && (
+                              <span className="cv-project-stack">{item.status}</span>
+                            )}
+                          </div>
+                        )}
+                        <div className="cv-project-title-row">
+                          <h3 className="cv-entry-title">{item.name}</h3>
+                        </div>
+                        {item.description && (
+                          <p className="cv-project-tagline">{item.description}</p>
+                        )}
+                      </article>
+                    ))}
                   </div>
                 </section>
               )}

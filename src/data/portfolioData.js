@@ -346,6 +346,15 @@ export const portfolioData = {
         ]
       }
     ],
+    currentlyWorkingOn: [
+      {
+        name: "Still Thinking of Name",
+        stack: "Rust · Desktop Utility",
+        status: "In Development",
+        description:
+          "A Rust desktop customization utility featuring a fluid hover-animated dock and a customizable desktop day-and-date widget."
+      }
+    ],
     certifications: []
   },
 

@@ -1369,14 +1369,20 @@
     border-top: 1px dashed var(--border-dashed);
   }
 
-  #cv-projects {
+  #cv-currently-working {
     order: 6;
     padding-top: 18px;
     border-top: 1px dashed var(--border-dashed);
   }
 
-  #cv-certifications {
+  #cv-projects {
     order: 7;
+    padding-top: 18px;
+    border-top: 1px dashed var(--border-dashed);
+  }
+
+  #cv-certifications {
+    order: 8;
     padding-top: 18px;
     border-top: 1px dashed var(--border-dashed);
   }

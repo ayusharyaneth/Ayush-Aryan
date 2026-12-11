@@ -74,6 +74,7 @@ const CURRICULUM_VITAE_SECTIONS = [
   { id: 'cv-education', label: 'Education' },
   { id: 'cv-skills', label: 'Skills' },
   { id: 'cv-experience', label: 'Experience' },
+  { id: 'cv-currently-working', label: 'Working On' },
   { id: 'cv-projects', label: 'Projects' },
   { id: 'cv-contact', label: 'Contact' }
 ];
