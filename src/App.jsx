@@ -81,9 +81,10 @@ export default function App() {
   });
   const currentViewRef = useRef(currentView);
 
-  // Synchronize smooth scroll engine dimensions whenever view switches
+  // Synchronize smooth scroll engine dimensions and root view marker whenever view switches
   useEffect(() => {
     currentViewRef.current = currentView;
+    document.documentElement.setAttribute('data-view', currentView);
     resizeSmoothScroll();
     const timer = setTimeout(() => {
       resizeSmoothScroll();
