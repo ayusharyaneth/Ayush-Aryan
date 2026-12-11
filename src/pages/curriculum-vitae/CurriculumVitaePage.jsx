@@ -197,44 +197,50 @@ export default function CurriculumVitaePage({
     <article className={`cv-page${isStandaloneCvHost ? ' cv-page--standalone' : ''}`}>
       <BendingPageNav sections={cvSections} ariaLabel="Curriculum Vitae page sections" />
 
-      {/* Screen-only Top Bar: Back + Download / Save as PDF */}
+      {/* Screen-only Top Bar: Navigation + Route Marker + Theme / Download */}
       <div className="cv-utility-bar cv-print-hide">
-        {isStandaloneCvHost ? (
-          <a
-            href={PORTFOLIO_EXTERNAL_URL}
-            className="cv-back-btn"
-            onClick={() => sound.playClick()}
-          >
-            <ArrowLeft size={14} />
-            <span>ayusharyan.in</span>
-          </a>
-        ) : (
-          <button
-            type="button"
-            className="cv-back-btn"
-            onClick={() => {
-              sound.playClick();
-              onNavigate?.('home');
-            }}
-          >
-            <ArrowLeft size={14} />
-            <span>Home</span>
-          </button>
-        )}
+        <div className="cv-utility-left">
+          {isStandaloneCvHost ? (
+            <a
+              href={PORTFOLIO_EXTERNAL_URL}
+              className="cv-back-btn"
+              onClick={() => sound.playClick()}
+              title="Back to Ayush Aryan portfolio"
+            >
+              <ArrowLeft size={13} className="cv-back-icon" aria-hidden="true" />
+              <span>ayusharyan.in</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              className="cv-back-btn"
+              onClick={() => {
+                sound.playClick();
+                onNavigate?.('home');
+              }}
+            >
+              <ArrowLeft size={13} className="cv-back-icon" aria-hidden="true" />
+              <span>Home</span>
+            </button>
+          )}
+        </div>
+
+        <div className="cv-title-badge" aria-hidden="true">
+          <span className="cv-title-slash">//</span>
+          <span>curriculum vitae</span>
+        </div>
 
         <div className="cv-utility-actions">
-          <div className="cv-title-badge">
-            <span className="cv-title-slash">//</span>
-            <span>curriculum vitae</span>
-          </div>
-
           {isStandaloneCvHost && onToggleTheme && (
-            <ThemeToggleButton
-              theme={theme}
-              onToggle={onToggleTheme}
-              className="btn-icon cv-standalone-theme-btn"
-              size={14}
-            />
+            <>
+              <ThemeToggleButton
+                theme={theme}
+                onToggle={onToggleTheme}
+                className="btn-icon cv-standalone-theme-btn"
+                size={14}
+              />
+              <span className="cv-utility-divider" aria-hidden="true" />
+            </>
           )}
 
           <a
@@ -246,7 +252,7 @@ export default function CurriculumVitaePage({
             aria-label="Download Curriculum Vitae PDF"
             title="Download Ayush_Aryan_CV.pdf"
           >
-            <Download size={14} aria-hidden="true" />
+            <Download size={13} aria-hidden="true" />
             <span>Download CV</span>
           </a>
         </div>

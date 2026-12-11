@@ -14,73 +14,128 @@
 }
 
 .cv-page--standalone {
-  padding-top: 28px;
-}
-
-.cv-standalone-theme-btn {
-  width: 30px;
-  height: 30px;
+  padding-top: 24px;
 }
 
 /* Screen Utility Bar */
 .cv-utility-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 7px 9px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.14);
+}
+
+.cv-utility-left {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
+  justify-self: start;
+  min-width: 0;
 }
 
 .cv-back-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-secondary);
+  background: var(--bg-muted);
   font-family: var(--font-family-mono);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color var(--duration-fast) var(--ease-smooth),
+    background-color var(--duration-fast) var(--ease-smooth),
+    border-color var(--duration-fast) var(--ease-smooth);
+}
+
+.cv-back-icon {
+  flex-shrink: 0;
   color: var(--text-muted);
-  padding: 4px 0;
-  transition: color var(--duration-fast) var(--ease-smooth);
+  transition:
+    transform var(--duration-fast) var(--ease-spring),
+    color var(--duration-fast) var(--ease-smooth);
 }
 
 .cv-back-btn:hover {
-  color: var(--accent);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border-color: var(--border-line);
 }
 
-.cv-utility-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
+.cv-back-btn:hover .cv-back-icon {
+  color: var(--accent);
+  transform: translateX(-2px);
 }
 
 .cv-title-badge {
+  justify-self: center;
   font-family: var(--font-family-mono), monospace;
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
+  user-select: none;
+  white-space: nowrap;
 }
 
 .cv-title-slash {
   color: var(--accent);
 }
 
+.cv-utility-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
+}
+
+.cv-standalone-theme-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border-color: var(--border-primary);
+}
+
+.cv-utility-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--border-line);
+  flex-shrink: 0;
+}
+
 .cv-download-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 14px;
-  border-radius: var(--radius-md);
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--accent-border);
   background: var(--accent-tint);
   color: var(--text-primary);
   font-family: var(--font-family-mono);
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     transform var(--duration-fast) var(--ease-spring),
@@ -1234,6 +1289,34 @@
   }
 }
 
+@media screen and (max-width: 560px) {
+  .cv-title-badge {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 420px) {
+  .cv-utility-bar {
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .cv-back-btn {
+    padding: 0 8px;
+    font-size: 0.68rem;
+  }
+
+  .cv-utility-actions {
+    gap: 5px;
+  }
+
+  .cv-download-btn {
+    padding: 0 9px;
+    font-size: 0.68rem;
+    gap: 5px;
+  }
+}
+
 /* ==========================================================================
    RESPONSIVE MOBILE LAYOUT
    ========================================================================== */
@@ -1245,18 +1328,40 @@
   }
 
   .cv-utility-bar {
-    flex-wrap: wrap;
-    gap: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
     margin-bottom: 12px;
   }
 
+  .cv-back-btn,
+  .cv-standalone-theme-btn,
+  .cv-download-btn {
+    height: 30px;
+  }
+
+  .cv-back-btn {
+    padding: 0 9px;
+    font-size: 0.7rem;
+  }
+
+  .cv-standalone-theme-btn {
+    width: 30px;
+  }
+
+  .cv-title-badge {
+    font-size: 0.7rem;
+  }
+
   .cv-utility-actions {
-    gap: 10px;
+    gap: 6px;
   }
 
   .cv-download-btn {
-    padding: 6px 12px;
-    font-size: 0.71rem;
+    padding: 0 10px;
+    font-size: 0.7rem;
   }
 
   .cv-masthead {
